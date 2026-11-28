@@ -10,13 +10,14 @@ pub enum SemType {
     Bool,
     Str,
     Unit,
+    Qubit,
     Linear(Box<SemType>),
     Custom(String),
 }
 
 impl SemType {
     pub fn is_linear(&self) -> bool {
-        matches!(self, SemType::Linear(_))
+        matches!(self, SemType::Linear(_) | SemType::Qubit)
     }
 }
 

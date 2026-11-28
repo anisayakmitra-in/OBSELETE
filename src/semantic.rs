@@ -100,6 +100,7 @@ impl TypeChecker {
                 "f32" => SemType::F32,
                 "f64" => SemType::F64,
                 "bool" => SemType::Bool,
+                "qubit" => SemType::Qubit,
                 "String" | "string" => SemType::Str,
                 _ => SemType::Custom(name.clone()),
             },
@@ -434,9 +435,28 @@ impl TypeChecker {
                 }
             }
             ExprKind::Call { callee, args } => {
-                if let ExprKind::Ident(ref fn_name) = callee.kind
-                    && let Some(cap_kind) = crate::capabilities::is_io_operation(fn_name)
-                {
+                if let ExprKind::Ident(ref fn_name) = callee.kind {
+                    if fn_name == "q_measure" {
+                        if args.len() != 1 {
+                            return Err(TypeError::new(
+                                TypeErrorKind::Custom("q_measure expects exactly 1 qubit argument".into()),
+                                expr.span,
+                            ));
+                        }
+                        let arg_ty = self.check_expression(&args[0])?;
+                        if arg_ty != SemType::Qubit {
+                            return Err(TypeError::new(
+                                TypeErrorKind::TypeMismatch {
+                                    expected: SemType::Qubit,
+                                    found: arg_ty,
+                                },
+                                args[0].span,
+                            ));
+                        }
+                        return Ok(SemType::Bool);
+                    }
+
+                    if let Some(cap_kind) = crate::capabilities::is_io_operation(fn_name) {
                     let expected_cap = cap_kind.required_type_name();
                     let mut found_cap_arg = None;
 
@@ -473,6 +493,7 @@ impl TypeChecker {
                         }
                     }
                 }
+            }
 
                 let callee_ty = self.check_expression(callee)?;
                 for arg in args {
