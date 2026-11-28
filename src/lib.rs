@@ -10,6 +10,7 @@ pub mod capabilities;
 pub mod slop_filter;
 pub mod wasm_emitter;
 pub mod native_emitter;
+pub mod flow;
 
 pub use token::{Span, Token, TokenKind};
 pub use lexer::{tokenize, LexError, LexErrorKind};

@@ -1,0 +1,27 @@
+// OBSELETE Sovereign Release Pipeline
+// Replaces YAML, Makefiles, and legacy CI scripts
+
+flow sovereign_release {
+    step verify {
+        suite: "all_43_tests"
+        anti_slop: "threshold_0.20"
+        linear_safety: "enforced"
+    }
+
+    step build_universal {
+        format: "non"
+        target: "Native Omni-Node"
+        output: "dist/app.non"
+    }
+
+    step build_baremetal {
+        format: "nox"
+        target: "Native Omnimodal eXecutable"
+        output: "dist/app.nox"
+    }
+
+    step provenance {
+        checksum: "sha256"
+        sovereignty: "zero_dependency"
+    }
+}

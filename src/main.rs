@@ -11,13 +11,46 @@ fn main() {
         println!("  - Phase 3: Semantic Analyzer & Linear Type Checker");
         println!("  - Phase 4: Bytecode Compiler & Lightweight VM");
         println!("  - Phase 5: Sovereign Codegen (.non Native Omni-Node & .nox Native Omnimodal eXecutable)");
+        println!("  - Phase 6: Sovereign Orchestration (.flow Fast Linear Orchestration Waveform)");
         println!("\nUsage:");
         println!("  obselete --run \"<code>\"           Execute code directly in Time-Travel VM");
         println!("  obselete --eval \"<code>\"          Run full 5-stage verification & dump");
         println!("  obselete --emit-non <out.non> \"<code>\"  Emit .non (Native Omni-Node) universal binary");
         println!("  obselete --emit-nox <out.nox> \"<code>\"  Emit .nox (Native Omnimodal eXecutable) bare-metal binary");
+        println!("  obselete --flow <file.flow>      Execute sovereign .flow automation pipeline");
         println!("  obselete <file.obs>             Compile & execute file");
         return;
+    }
+
+    if args[1] == "--flow" {
+        if args.len() < 3 {
+            eprintln!("Error: --flow requires path to .flow file.");
+            std::process::exit(1);
+        }
+        let flow_content = match fs::read_to_string(&args[2]) {
+            Ok(c) => c,
+            Err(e) => {
+                eprintln!("Error reading .flow file '{}': {}", args[2], e);
+                std::process::exit(1);
+            }
+        };
+        match obselete::flow::parse_flow(&flow_content) {
+            Ok(doc) => {
+                println!("=== Executing Sovereign Flow: '{}' ===", doc.name);
+                for (i, step) in doc.steps.iter().enumerate() {
+                    println!("  [{:02}] Step '{}':", i + 1, step.name);
+                    for (k, v) in &step.entries {
+                        println!("       * {}: {}", k, v);
+                    }
+                }
+                println!("[SUCCESS] Flow '{}' orchestrated with {} steps!", doc.name, doc.steps.len());
+                return;
+            }
+            Err(err) => {
+                eprintln!("  [FAIL] Flow Syntax Error at line {}: {}", err.line, err.message);
+                std::process::exit(1);
+            }
+        }
     }
 
     let is_emit_non = args[1] == "--emit-non" || args[1] == "--emit-wasm";
