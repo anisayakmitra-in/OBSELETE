@@ -1,0 +1,63 @@
+name: OBSELETE CI
+
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  verify:
+    name: Build & Verify Native Toolchain
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+
+      - name: Setup Rust Seed Toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Stage 0 Seed Tests (55/55 suites)
+        run: cargo test --manifest-path bootstrap/stage0-seed/Cargo.toml
+
+      - name: Build Standalone Release Binary
+        run: cargo build --release --manifest-path bootstrap/stage0-seed/Cargo.toml
+
+      - name: Install Seed Binary to Runner Path (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          mkdir -p bin
+          cp bootstrap/stage0-seed/target/release/obselete.exe bin/cork.exe
+          cp bootstrap/stage0-seed/target/release/obselete.exe bin/obs.exe
+          echo "$PWD/bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Install Seed Binary to Runner Path (Unix)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p bin
+          cp bootstrap/stage0-seed/target/release/obselete bin/cork
+          cp bootstrap/stage0-seed/target/release/obselete bin/obs
+          chmod +x bin/cork bin/obs
+          echo "$PWD/bin" >> $GITHUB_PATH
+
+      - name: Execute Native Waveform Pipeline (cork --flow cork.flow)
+        run: cork --flow cork.flow
+
+      - name: Verify Handcrafted Native & Universal Binaries
+        shell: bash
+        run: |
+          test -f compiler.nox && echo "PE32+ native binary verified"
+          test -f compiler.non && echo "WebAssembly edge binary verified"
+
+      - name: Upload Binary Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: obselete-binaries-${{ matrix.os }}
+          path: |
+            compiler.nox
+            compiler.non

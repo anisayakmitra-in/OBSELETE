@@ -1,0 +1,41 @@
+{
+  "name": "obselete-syntax",
+  "displayName": "OBSELETE Language Support",
+  "description": "Syntax highlighting and language support for OBSELETE (.obs) and Waveform Orchestration (.flow)",
+  "version": "0.0.1",
+  "publisher": "obselete-lang",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "obselete",
+        "aliases": ["OBSELETE", "obselete", "obs"],
+        "extensions": [".obs"],
+        "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "flow",
+        "aliases": ["Fast Linear Orchestration Waveform", "flow"],
+        "extensions": [".flow"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "obselete",
+        "scopeName": "source.obselete",
+        "path": "./syntaxes/obselete.tmLanguage.json"
+      },
+      {
+        "language": "flow",
+        "scopeName": "source.flow",
+        "path": "./syntaxes/flow.tmLanguage.json"
+      }
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+// vault/crypto.obs - OBSELETE Cryptographic Primitives & Entropy Synthesis
+// Written in pure OBSELETE (.obs)
+
+form CipherState {
+    entropy_pool: quant,
+    cycle_counter: quant,
+}
+
+ani derive_session_key(seed_material: strand, salt_factor: quant) -> quant {
+    let raw_shroud: strand = achlys(seed_material);
+    let entropy: quant = nyx();
+    let perturbed: quant = chaos(entropy);
+    let derived: quant = (entropy * 31) + (salt_factor * 17) + (perturbed % 256);
+    emit derived;
+}
+
+ani zeroize_credential_buffer(slot: quant) -> quant {
+    let sanitized: quant = lethes(slot);
+    emit sanitized;
+}
+
+ani apex() -> quant {
+    let session_key: quant = derive_session_key("master_entropy_seed", 9);
+    lament(session_key != 0, "Derived session key cannot be zero");
+
+    let scrubbed: quant = zeroize_credential_buffer(session_key);
+    lament(scrubbed == 0, "Cryptographic memory scrub failed");
+
+    let entropy_sample: quant = nyx();
+    let perturbed_sample: quant = chaos(entropy_sample);
+    let diff: quant = perturbed_sample - entropy_sample;
+
+    emit diff;
+}

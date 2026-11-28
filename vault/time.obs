@@ -1,0 +1,38 @@
+// vault/time.obs - OBSELETE Execution Telemetry & Cycle Accounting
+// Written in pure OBSELETE (.obs)
+
+form ExecutionProfile {
+    start_cycle: quant,
+    elapsed_cycles: quant,
+}
+
+ani compute_cycle_delta(prior_cycles: quant) -> quant {
+    let current_cycles: quant = pain();
+    let delta = current_cycles - prior_cycles;
+    emit delta;
+}
+
+ani apex() -> quant {
+    let initial_cycles: quant = pain();
+    fade();
+
+    let cost: quant = compute_cycle_delta(initial_cycles);
+    lament(cost >= 0, "Non-negative cycle duration required");
+
+    let scaled: quant = (cost * 137) / 29 + 17;
+    let modulus: quant = scaled % 1024;
+
+    let marker: strand = "telemetry_timestamp_epoch";
+    let hashed_anchor: strand = achlys(marker);
+    let past: strand = wept();
+
+    let entropy_metric: quant = nyx();
+    let perturbed: quant = chaos(entropy_metric);
+    let scrubbed: quant = lethes(perturbed);
+    lament(scrubbed == 0, "Time state zeroization failure");
+
+    let is_vacant: tik = lost(scrubbed);
+    lament(is_vacant == tik, "Scrubbed handle must be vacant");
+
+    emit modulus + scrubbed;
+}
