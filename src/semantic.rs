@@ -94,14 +94,14 @@ impl TypeChecker {
     fn resolve_type(&self, ty: &Type) -> SemType {
         match ty {
             Type::Named(name) => match name.as_str() {
-                "i32" => SemType::I32,
+                "i32" | "quant" => SemType::I32,
                 "i64" => SemType::I64,
                 "u64" => SemType::U64,
                 "f32" => SemType::F32,
                 "f64" => SemType::F64,
-                "bool" => SemType::Bool,
+                "bool" | "tik" | "thik" => SemType::Bool,
                 "qubit" => SemType::Qubit,
-                "String" | "string" => SemType::Str,
+                "String" | "string" | "rasta" => SemType::Str,
                 _ => SemType::Custom(name.clone()),
             },
             Type::Linear(inner) => SemType::Linear(Box::new(self.resolve_type(inner))),
