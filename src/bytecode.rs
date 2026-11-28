@@ -30,6 +30,8 @@ pub enum OpCode {
     GreaterEqual,
     Not,
     Neg,
+    And,
+    Or,
 
     // Control Flow
     Jump(usize),

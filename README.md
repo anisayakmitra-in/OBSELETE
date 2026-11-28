@@ -1,4 +1,4 @@
-# The OBSELETE Programming Language
+# OBSELETE
 
 ```text
    ____  ____  _____ ______ __    ________________
@@ -8,98 +8,118 @@
 \____/_____//____/_____//_____/_____/ /_/ /_____/   
 ```
 
-> *"Zero dependencies. Zero external linkers. Zero legacy compromises. A self-contained sovereign systems language designed to render 50 years of software debt obsolete."*
+An independent, zero-dependency systems programming language and toolchain featuring affine linear types, quantum-inspired safety invariants, handcrafted PE32+ and WebAssembly binary synthesis, and an adjoint time-travel execution runtime.
 
 ---
 
-## 1. What is OBSELETE?
+## Technical Overview
 
-**Source Code Extension:** `.obs`  
-**Sovereign Compiled Output Formats:**
-- **`.non`** (**N**ative **O**mni-**N**ode): Universal sandboxed format (Replaces legacy `.wasm`, runs in browser, canvas, edge).
-- **`.nox`** (**N**ative **O**mnimodal e**X**ecutable): Bare-metal native format (Replaces legacy `.exe`, runs directly on CPU silicon).
-
-**Full Form of OBSELETE:**
-
-| Letter | Principle | Architectural Meaning |
-| :---: | :--- | :--- |
-| **O** | **Omni-Modal** | Fluid Modality (`@mode`): Transmute seamlessly between script ease, strict affine safety, and raw baremetal. |
-| **B** | **Binary-Native** | Zero-dependency binary synthesis: Emits raw Windows PE32+ (`.exe`) and WebAssembly (`.wasm`) directly from byte streams without LLVM or MSVC. |
-| **S** | **Sovereign** | 100% self-contained: Literal **0 external dependencies** in `Cargo.toml`. Complete technological self-reliance. |
-| **E** | **Execution-Reversible** | Time-Travel debugging: Adjoint memory state history allows backward stepping (`step_back`) without external loggers. |
-| **L** | **Linear-Safe** | Affine linear typing: Guarantees resource consumption exactly once without borrow-checker fighting or garbage collection pauses. |
-| **E** | **Entropy-Verified** | Built-in Anti-Slop Filter: AST information density meter rejects AI-generated hallucinated wrappers and dead boilerplate at compile time. |
-| **T** | **Trustless-Capability** | Hardware-grade capability security: All I/O operations require explicit linear capability tokens (`linear NetworkCap`), eliminating supply-chain malware. |
-| **E** | **Engine** | High-performance Pratt parser and stack VM running sub-millisecond execution loops. |
+- **Source Format:** `.obs` (OBSELETE Source)
+- **Native Target (`.nox`):** Handcrafted PE32+ (x86_64) standalone binary emitter generating machine code with zero external linker dependencies.
+- **Universal Edge Target (`.non`):** Handcrafted WebAssembly binary synthesizer targeting universal edge and browser sandboxes.
+- **Orchestration (`.flow`):** Fast Linear Orchestration Waveform automation runner.
+- **Runtime (`L.I.V.E.`):** Adjoint vector environment supporting forward stepping and step-back time-travel state rewind.
 
 ---
 
-## 2. Core Capabilities
+## Architectural Principles
 
-### A. Sovereign Handcrafted Codegen (No LLVM, No GCC, No MSVC)
-- **Universal Sandbox Target (`.non`)**: Handcrafted Native Omni-Node binary emitter (`--emit-non app.non`). Replaces `.wasm`.
-- **Baremetal Native Target (`.nox`)**: Handcrafted Native Omnimodal eXecutable binary emitter (`--emit-nox app.nox`). Replaces `.exe`.
-- **Time-Travel VM Target**: Interactive stack-based execution engine with state rewind capability (`--run "<code>"`).
+| Component | Technical Specification |
+| :--- | :--- |
+| **Affine Linear Safety** | Single-consumption resource tracking enforcing hardware-level safety without garbage collection pauses or runtime reference counting. |
+| **Zero-Linker Synthesis** | Direct byte-level generation of PE32+ and WebAssembly binaries without requiring LLVM, GCC, or MSVC. |
+| **Zero External Dependencies** | Built with pure standard libraries (0 external crates in `Cargo.toml`). |
+| **Adjoint Time-Travel VM** | Reversible stack machine capturing state snapshots for deterministic reverse debugging. |
+| **Information Density Meter** | AST density filter evaluating $\frac{\text{Unique State Transitions}}{\text{Total AST Nodes}} \ge 0.20$ to reject dead boilerplate. |
+| **Capability Security** | Zero-trust linear I/O capabilities (`NetworkCap`, `FsCap`) verifying privilege boundaries at compile time. |
 
-### B. Anti-Slop Filter
-Measures AST information density:
-$$\text{Density} = \frac{\text{Unique State Transitions}}{\text{Total AST Nodes}}$$
-Bloated forwarding chains and hallucinated AI wrappers are rejected at compile time:
-```text
-[REJECTED] Anti-Slop Violation: Low information density (0.00 < 0.20): bloated forwarding/slop detected
+---
+
+## Quick Start
+
+### Build & Installation
+```powershell
+# Compile the toolchain
+cargo build --release
+
+# Run test suite (55 tests across 14 suites)
+cargo test
 ```
 
-### C. Zero-Trust Linear Capabilities
-Functions cannot perform unauthorized I/O:
+### CLI Commands (`cork` / `obs` / `shade`)
+```powershell
+# 1. Execute code immediately in S.H.A.D.E.
+shade "ani apex() -> quant { emit 42; }"
+
+# 2. Build standalone native machine executable (.nox)
+cork --emit-nox app.nox app.obs
+
+# 3. Build universal edge sandbox binary (.non)
+cork --emit-non app.non app.obs
+
+# 4. Launch interactive time-travel cockpit
+cork --live
+
+# 5. Run declarative orchestration pipeline
+cork --flow ci/release.flow
+```
+
+---
+
+## Code Example
+
 ```obselete
-// Compile-time guarantee: No unauthorized network exfiltration
-fn send_data(payload: string, cap: linear NetworkCap) -> i32 {
-    net_send(payload, cap);
-    return 200;
+form Packet {
+    id: quant,
+    payload_hash: rasta,
+}
+
+prism ExecutionState {
+    Active,
+    Idle,
+    Terminated,
+}
+
+ani process_payload(raw_seed: quant) -> quant {
+    let entropy: quant = nyx();
+    let sanitized: quant = lethes(raw_seed + entropy);
+    lament(sanitized == 0, "Sanitization invariant violated");
+
+    emit sanitized + 100;
+}
+
+ani apex() -> quant {
+    let result = process_payload(50);
+    emit result;
 }
 ```
 
 ---
 
-## 3. Quick Start & CLI Usage
+## Test Verification
 
-```powershell
-# 1. Execute directly in the sandboxed Time-Travel VM
-cargo run -- --run "fn main() -> i32 { return 40 + 2; }"
-# Output: Int(42)
+```text
+running 55 tests across 14 test suites:
+- ani_keyword_tests: 5 passed
+- capability_tests: 3 passed
+- codegen_emitter_tests: 2 passed
+- flow_tests: 1 passed
+- lexer_tests: 8 passed
+- live_tests: 2 passed
+- parser_tests: 9 passed
+- primordial_tests: 5 passed
+- quantum_tests: 2 passed
+- semantic_tests: 10 passed
+- slop_tests: 2 passed
+- sovereign_types_tests: 2 passed
+- time_travel_tests: 2 passed
+- vm_tests: 6 passed
 
-# 2. Run recursive Fibonacci in VM
-cargo run -- --run "fn fib(n: i32) -> i32 { if n <= 1 { return n; } else { return fib(n - 1) + fib(n - 2); } } fn main() -> i32 { return fib(6); }"
-# Output: Int(8)
-
-# 3. Emit pure standalone .non (Native Omni-Node) universal binary
-cargo run -- --emit-non app.non "fn main() -> i32 { return 42; }"
-
-# 4. Emit pure standalone .nox (Native Omnimodal eXecutable) bare-metal binary
-cargo run -- --emit-nox app.nox "fn main() -> i32 { return 42; }"
-
-# 5. Run full 5-stage verification & AST density dump
-cargo run -- --eval "fn main() -> i32 { let mut x = 20; x = x + 22; return x; }"
+result: ok. 55 passed; 0 failed; 0 ignored; finished in 0.04s
 ```
 
 ---
 
-## 4. Test Suite Verification
+## License
 
-```powershell
-$ cargo test
-running 42 tests across 7 test suites:
-- lexer_tests: 8 passed
-- parser_tests: 9 passed
-- semantic_tests: 10 passed
-- capability_tests: 3 passed
-- slop_tests: 2 passed
-- time_travel_tests: 2 passed
-- vm_tests: 6 passed
-- codegen_emitter_tests: 2 passed
-
-test result: ok. 42 passed; 0 failed; 0 ignored; finished in 0.00s
-
-$ cargo clippy
-Finished `dev` profile (0 warnings, 100% clean)
-```
+MIT License.

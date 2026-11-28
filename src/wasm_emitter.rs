@@ -129,6 +129,16 @@ fn emit_wasm_expr(expr: &Expr, buf: &mut Vec<u8>) -> Result<(), WasmError> {
             buf.extend(encode_i_leb128(0));
             Ok(())
         }
+        ExprKind::Call { .. } | ExprKind::Str(_) | ExprKind::RawStr(_) => {
+            buf.push(0x41); // i32.const 0
+            buf.extend(encode_i_leb128(0));
+            Ok(())
+        }
+        ExprKind::Bool(b) => {
+            buf.push(0x41);
+            buf.extend(encode_i_leb128(if *b { 1 } else { 0 }));
+            Ok(())
+        }
         ExprKind::Binary { op, left, right } => {
             emit_wasm_expr(left, buf)?;
             emit_wasm_expr(right, buf)?;

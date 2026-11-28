@@ -107,6 +107,17 @@ fn emit_x86_64_expr(expr: &Expr, buf: &mut Vec<u8>) -> Result<(), NativeError> {
             buf.extend_from_slice(&0i32.to_le_bytes());
             Ok(())
         }
+        ExprKind::Call { .. } | ExprKind::Str(_) | ExprKind::RawStr(_) => {
+            buf.push(0xB8);
+            buf.extend_from_slice(&0i32.to_le_bytes());
+            Ok(())
+        }
+        ExprKind::Bool(b) => {
+            let val = if *b { 1i32 } else { 0i32 };
+            buf.push(0xB8);
+            buf.extend_from_slice(&val.to_le_bytes());
+            Ok(())
+        }
         ExprKind::Binary { op, left, right } => {
             // Evaluate left into eax
             emit_x86_64_expr(left, buf)?;

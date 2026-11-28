@@ -233,6 +233,8 @@ impl Compiler {
                     BinaryOp::LtEq => instructions.push(OpCode::LessEqual),
                     BinaryOp::Gt => instructions.push(OpCode::GreaterThan),
                     BinaryOp::GtEq => instructions.push(OpCode::GreaterEqual),
+                    BinaryOp::And => instructions.push(OpCode::And),
+                    BinaryOp::Or => instructions.push(OpCode::Or),
                     _ => {}
                 }
                 Ok(())
@@ -472,6 +474,16 @@ impl<'a> Vm<'a> {
             OpCode::Not => {
                 let val = self.pop_bool()?;
                 self.stack.push(VmValue::Bool(!val));
+            }
+            OpCode::And => {
+                let right = self.pop_bool()?;
+                let left = self.pop_bool()?;
+                self.stack.push(VmValue::Bool(left && right));
+            }
+            OpCode::Or => {
+                let right = self.pop_bool()?;
+                let left = self.pop_bool()?;
+                self.stack.push(VmValue::Bool(left || right));
             }
             OpCode::Neg => {
                 let val = self.pop_int()?;

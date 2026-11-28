@@ -1,5 +1,5 @@
-# The Master Sovereign Dictionary & Technical Manual
-## OBSELETE Universe: Zero Legacy Relics
+# OBSELETE Language Specification & Technical Reference Manual
+## Version 0.0.1
 
 ```text
    ____  ____  _____ ______ __    ________________
@@ -9,205 +9,152 @@
 \____/_____//____/_____//_____/_____/ /_/ /_____/   
 ```
 
-> *"Every 1970s relic — from `cd`, `ls`, and `cat` to `.exe`, `.wasm`, `.yml`, `eval`, `fn`, `return`, `struct`, `enum`, `while`, and `main` — has been purged and superseded by pure, classic, sovereign systems architecture."*
+This manual defines the formal syntax, execution model, standard primitives, and CLI toolchain for OBSELETE v0.0.1.
 
 ---
 
-## 1. The Sovereign Shell Commands (Replacing Legacy CMD & Unix Tools)
+## 1. Toolchain & Command-Line Interface
 
-These commands are natively registered in your global environment. No legacy tools required:
+The OBSELETE toolchain compiles, verifies, and executes programs with zero external runtime dependencies.
 
-| Legacy Command | Sovereign Command | Full Form | Identity & Purpose | Example |
-| :---: | :---: | :--- | :--- | :--- |
-| **`cd`** | **`gab`** | **G**lobal **A**ddress **B**ridge | Shifts spatial working anchor across space without 1970s path friction. | `gab Desktop` |
-| **`ls` / `dir`** | **`dekho`** | **D**ynamic **E**ntity & **K**ernel **H**ierarchy **O**bserver | Scans and lists spatial entities, files, and realms in current anchor. | `dekho` |
-| **`cat` / `type`** | **`poro`** | **P**rotocol for **O**rganized **R**esource **O**bservation | Streams and inspects contents of any file or data resource. | `poro main.obs` |
-| **`mkdir`** | **`ghor`** | **G**eometric **H**ierarchical **O**bject **R**ealm | Establishes a new spatial directory realm. | `ghor my_project` |
-| **`rm` / `del`** | **`fele`** | **F**ast **E**rasure of **L**inear **E**ntities | Reclaims disk space and purges entities cleanly. | `fele temp_dir` |
-| **`echo`** | **`bolo`** | **B**idirectional **O**utput & **L**inear **O**racle | Outputs text, messages, or oracle telemetry directly to stdout. | `bolo "Quantum Ready"` |
-| **`clear` / `cls`**| **`saaf`** | **S**patial **A**scii **A**rena **F**lusher | Clears visual buffer and resets the screen. | `saaf` |
-| **`pwd`** | **`kothay`** | **K**ernel **O**perational **T**opology & **H**ierarchy **A**nchor **Y**ield | Yields current active spatial coordinate. | `kothay` |
-| **`cmd` / `bash`** | **`live`** | **L**ive **I**nvertible **V**ector **E**nvironment | Launches interactive time-travel cockpit shell. | `live` |
-| **`cargo` / `npm`** | **`cork`** | **C**ore **O**rchestration & **R**untime **K**ernel | Compiles, tests, and orchestrates sovereign projects. | `cork --live` |
-| **`eval` / `run`** | **`shade`** | **S**overeign **H**euristic **A**nalysis & **D**ynamic **E**xecution | Immediately executes code within five-stage sovereign pipeline. | `shade "ani apex() -> quant { emit 42; }"` |
+| Command | Identifier | Full Form | Technical Description | Example Usage |
+| :--- | :--- | :--- | :--- | :--- |
+| **`cork`** | **C.O.R.K.** | **C**ore **O**rchestration & **R**untime **K**ernel | Primary build tool and execution manager. | `cork --shade "ani apex() -> quant { emit 42; }"` |
+| **`obs`** | **O.B.S.** | **O**BSELETE **B**inary **S**ynthesizer | Direct compiler driver targeting `.nox` and `.non`. | `obs --emit-nox app.nox main.obs` |
+| **`shade`** | **S.H.A.D.E.** | **S**tructured **H**euristic **A**nalysis & **D**ynamic **E**xecution | Five-stage immediate verification and execution engine. | `shade "ani apex() -> quant { emit 100; }"` |
+| **`live`** | **L.I.V.E.** | **L**ive **I**nvertible **V**ector **E**nvironment | Interactive adjoint cockpit with time-travel rewind. | `live` |
 
 ---
 
-## 2. The Sovereign File Formats (Replacing Legacy Extensions)
+## 2. File & Distribution Formats
 
-| Legacy Format | Sovereign Format | Full Form | Purpose |
-| :---: | :---: | :--- | :--- |
-| **`.py` / `.rs` / `.c`** | **`.obs`** | **O**BSELETE **B**inary **S**ource | Source code format (human & agent readable). |
-| **`.wasm`** | **`.non`** | **N**ative **O**mni-**N**ode | Universal sandboxed bytecode for Browser, Canvas & Edge. |
-| **`.exe` / `.bin`** | **`.nox`** | **N**ative **O**mnimodal e**X**ecutable | Bare-metal standalone machine code binary for CPU silicon. |
-| **`.yml` / `Makefile`**| **`.flow`** | **F**ast **L**inear **O**rchestration **W**aveform | Declarative pipeline and automation workflows. |
-
----
-
-## 3. The Sovereign Syntax Hierarchy & Classic Keywords (Zero Archaic Tokens)
-
-Every syntactic keyword in OBSELETE is clean, classic, and backed by a foundational systems backronym:
-
-| Sovereign Keyword | Archaic Legacy | Sovereign Identity | Full Form | Computational Meaning |
-| :---: | :---: | :---: | :--- | :--- |
-| **`ani`** | `fn` | **A.N.I.** | **A**tomic **N**odal **I**nstruction | Declares an invokable sovereign function routine / node. |
-| **`apex`** / **`nexus`**| `main` | **A.P.E.X.** | **A**rchitectural **P**rimary **EX**ecution | Canonical root execution entry point of the binary. |
-| **`emit`** | `return` | **E.M.I.T.** | **E**xecution **M**emory & **I**nstruction **T**ransfer | Yields computed stack frame value cleanly to caller. |
-| **`form`** | `struct` | **F.O.R.M.** | **F**ixed **O**rdinal **R**ecord **M**atrix | Heterogeneous record data layout template. |
-| **`prism`** | `enum` | **P.R.I.S.M.** | **P**olymorphic **R**epresentation of **I**ndexed **S**tate **M**odes | Algebraic sum type with distinct tagged state variants. |
-| **`axiom`** | `type` | **A.X.I.O.M.** | **A**bstract **X**-type **I**nvariant **O**perational **M**odel | Type alias and signature declaration. |
-| **`canon`** | `const` | **C.A.N.O.N.** | **C**ompile-time **A**ligned **N**umeric & **O**rdinal **N**ode | Compile-time immutable constant scalar. |
-| **`spin`** | `while` | **S.P.I.N.** | **S**tate **P**redicate **I**terative **N**exus | Predicate-driven iterative execution loop. |
-| **`scan`** | `for` | **S.C.A.N.** | **S**equential **C**omputation & **A**ddress **N**avigation | Monotonic range iterator. |
-| **`over`** | `in` | **O.V.E.R.** | **O**rdinal **V**ector **E**lement **R**ange | Domain traversal anchor. |
-| **`let`** | `let` | **L.E.T.** | **L**inear **E**ntity **T**ether | Binds an immutable value anchor to an identifier slot. |
-| **`mut`** | `mut` | **M.U.T.** | **M**utable **U**pdate **T**oken | Grants explicit state-modification permission to a slot. |
-| **`if`** | `if` | **I.F.** | **I**nvariant **F**ork | Conditional binary branch evaluating predicate condition. |
-| **`else`** | `else` | **E.L.S.E.** | **E**ntity **L**ogic **S**witch **E**xecution | Alternative branch when fork predicate fails. |
-| **`match`** | `match` | **M.A.T.C.H.** | **M**odel **A**lignment & **T**ree **C**ondition **H**andler | Pattern-matching destructuring over sum types. |
-| **`actor`** | `actor` | **A.C.T.O.R.** | **A**synchronous **C**oncurrent **T**hreaded **O**bject **R**outer | Isolated state container communicating strictly via messages. |
-| **`spawn`** | `spawn` | **S.P.A.W.N.** | **S**ubroutine **P**arallel **A**synchronous **W**orker **N**ode | Instantiates an actor fiber on hardware threadpool. |
-| **`send`** | `send` | **S.E.N.D.** | **S**tream **E**xternal **N**odal **D**elivery | Transmits message envelope across actor mailboxes. |
-| **`msg`** | `msg` | **M.S.G.** | **M**essage **S**tructure **G**enerator | Defines asynchronous payload envelope schema. |
-| **`region`** | `region` | **R.E.G.I.O.N.** | **R**untime **E**xecution **G**uaranteed **I**solation & **O**rdinal **N**amespace | Zero-overhead scoped arena memory lifetime. |
-| **`linear`** | `linear` | **L.I.N.E.A.R.** | **L**ogic of **I**nvariant **N**o-cloning **E**xactly-once **A**ffine **R**esource | Guarantees resource is consumed exactly once. |
-| **`comptime`**| `comptime`| **C.O.M.P.T.I.M.E.** | **C**ompile-time **O**ptimization & **M**acro **P**hase **T**ransformation **I**nvariant **M**achine **E**mitter | Evaluates expressions purely during compilation. |
-| **`asm`** | `asm` | **A.S.M.** | **A**rchitectural **S**ilicon **M**achine-code | Bare-metal inline assembly directly targeting silicon registers. |
-| **`tik`** | `true` | **T.I.K.** | **T**ruth **I**nvariant **K**ernel | Positive binary boolean invariant truth state. |
-| **`bhool`** | `false` | **B.H.O.O.L.** | **B**inary **H**alt & **O**pposite **O**utcome **L**ogic | Negative binary boolean invariant falsity state. |
+| Format | Identifier | Full Form | Technical Specification |
+| :--- | :--- | :--- | :--- |
+| **`.obs`** | **O.B.S.** | **O**BSELETE **B**inary **S**ource | UTF-8 source code representation parsed by the compiler. |
+| **`.non`** | **N.O.N.** | **N**ative **O**mni-**N**ode | Universal sandboxed WebAssembly bytecode container for edge execution. |
+| **`.nox`** | **N.O.X.** | **N**ative **O**mnimodal e**X**ecutable | Standalone PE32+ (x86_64) native binary for bare-metal silicon. |
+| **`.flow`** | **F.L.O.W.** | **F**ast **L**inear **O**rchestration **W**aveform | Declarative pipeline definition describing build, test, and release steps. |
 
 ---
 
-## 4. The Sovereign Type System (Replacing Archaic Types)
+## 3. Syntax Hierarchy & Core Keywords
 
-| Legacy Type | Sovereign Type | Full Form | Semantic Behavior |
-| :---: | :---: | :--- | :--- |
-| **`int` / `i32`** | **`quant`** | **Q**uantum **U**nified **A**rithmetic **N**umeric **T**ype | Discrete, high-precision numeric scalar. |
-| **`path` / `string`**| **`rasta`** | **R**esource **A**ddress & **S**patial **T**rajectory **A**nchor | Address coordinates for memory, network, and disk. |
-| **`bool`** | **`tik`** | **T**ruth **I**nvariant **K**ernel | Binary truth invariant (`tik` vs `bhool`). |
-| **`float` / `double`**| **`dhar`** | **D**ynamic **H**igh-precision **A**ccuracy **R**eal | Continuous floating-point real numbers. |
-| **New Physics** | **`qubit`** | **Q**uantum **B**it | Native superposition state with compile-time No-Cloning law. |
-
----
-
-## 5. The Polar Opposite Inversion Lexicon (The Antipodal Dialect)
-
-Every legacy computing concept has an inverted, poetic **Polar Opposite**:
-
-| Legacy Relic | Polar Opposite | Full Form | Polar Philosophy |
-| :---: | :---: | :--- | :--- |
-| **`cat`** | **`dog`** | **D**ocument **O**bservation **G**ateway | Feline `cat` inverted to loyal, guardian `dog`. |
-| **`type`** | **`same`** | **S**ynchronous **A**rtifact **M**atching **E**ngine | Varied `type` inverted to identical `same`. |
-| **`rm`** | **`hn`** | **H**old **N**ode | Destroy `rm` inverted to holding state. |
-| **`del`** | **`sav`** | **S**patial **A**rchive **V**ault | Delete inverted to saving and reclaiming. |
-| **`echo`** | **`mute`** | **M**essage **U**tility **T**ransmission **E**mission | Loud echo inverted to quiet transmission. |
-| **`pwd`** | **`gen`** | **G**eographic **E**ntity **N**avigator | Static current working directory inverted to genesis origin. |
-| **`path`** | **`still`** | **S**patial **T**rajectory **I**mmutable **L**ocation **L**ink | Wandering path inverted to frozen anchor (`still`). |
-| **`string`** | **`hunk`** | **H**ierarchical **U**nified **N**on-volatile **K**ernel | Thin dynamic string inverted to solid block (`hunk`). |
-| **`float`** | **`sink`** | **S**ub-**I**ntegral **N**umeric **K**not | Floating on surface inverted to deep grounded anchor (`sink`). |
-| **`double`** | **`single`**| **S**calar **I**nvariant **N**umeric **G**rounded **L**ine-**E**ntity | Double size inverted to atomic pure scalar (`single`). |
-
----
-
-## 6. The Primordial Chthonic Standard Library (All 28 Acronyms & Semantics)
-
-Built natively into the OBSELETE compiler and runtime, these 28 operations harness Greek Chthonic mythos with complete systems acronyms:
-
-| Primordial Name | Mythic Root & Identity | Acronym Identity | Full Form | Sovereign System Semantics |
-| :--- | :--- | :---: | :--- | :--- |
-| **`achlys`** | Mist of Death / Primeval Shroud | **A.C.H.L.Y.S.** | **A**symmetric **C**ryptographic **H**ashing & **L**inear **Y**ield **S**hroud | Irreversible 64-bit cryptographic avalanche hash masking. |
-| **`nyx`** | Primordial Goddess of Cosmic Night | **N.Y.X.** | **N**on-linear **Y**ield **X**orshift | High-entropy monotonic clock + Galois xorshift64* pseudo-random generation. |
-| **`moros`** | Personification of Inescapable Doom | **M.O.R.O.S.** | **M**andatory **O**perational **R**untime **O**verride & **S**hutdown | Sovereign catastrophic panic; immediate terminal VM judgment execution. |
-| **`lethes`** | River of Oblivion | **L.E.T.H.E.S.** | **L**inear **E**ntropy **T**runcation & **H**ard **E**rasure **S**crubber | Secure zeroization; scrubs memory/state permanently to 0. |
-| **`oizys`** | Goddess of Misery and Distress | **O.I.Z.Y.S.** | **O**ut-of-band **I**nterrupt & **Z**ero-trust **Y**ield **S**ignal | Distress signal emitter; error propagation & exception handling marker. |
-| **`acheron`** | River of Woe / Gateway to Hades | **A.C.H.E.R.O.N.** | **A**synchronous **C**ross-domain **H**ost **E**xecution & **R**emote **O**S **N**exus | Sovereign Foreign Function Interface (FFI) & syscall boundary crossing. |
-| **`penthos`** | Spirit of Grief and Mourning | **P.E.N.T.H.O.S.** | **P**urge **E**ntity & **N**ullify **T**ethered **H**eap **O**bject **S**tate | Explicit affine destructor / linear resource disposal. |
-| **`hypnos`** | God of Sleep | **H.Y.P.N.O.S.** | **H**ardware **Y**ield & **P**reemptive **N**odal **O**scillation **S**uspension | Cooperative fiber suspension and microsecond thread sleep. |
-| **`luctus`** | Personification of Sorrow | **L.U.C.T.U.S.** | **L**ogged **U**nchecked **C**ondition & **T**race **U**ser **S**ignal | Non-fatal diagnostic warning logger (`[LUCTUS WARNING]`). |
-| **`erebus`** | Primordial Subterranean Darkness | **E.R.E.B.U.S.** | **E**ncapsulated **R**untime **E**nclave for **B**lack-box **U**nverified **S**andboxes | Sandboxed subterranean dark execution realm identifier. |
-| **`oneiros`** | Personification of Dreams | **O.N.E.I.R.O.S.** | **O**rchestrated **N**on-committal **E**xecution & **I**n-flight **R**ollback **O**ptimistic **S**imulation | Speculative execution simulation checkpoint marker. |
-| **`cocytus`** | River of Wailing in the Underworld | **C.O.C.Y.T.U.S.** | **C**all-stack **O**bservation & **C**hain-of-custody **Y**ield **T**race **U**nroller **S**ubsystem | Live call stack backtrace inspector and frame unroller. |
-| **`void`** | The Primordial Void Before Creation | **V.O.I.D.** | **V**acant **O**rdinal **I**nvariant **D**omain | Absolute empty value sentinel / canonical unit type. |
-| **`mourn`** | Post-Mortem State Capture | **M.O.U.R.N.** | **M**emory **O**verview & **U**nhandled **R**untime **N**ecropsy | Post-mortem autopsy recorder and crash diagnostic dumper. |
-| **`elegy`** | Song of Lamentation and Remembrance| **E.L.E.G.Y.** | **E**vent-driven **L**ogging & **E**xecution **G**raph **Y**ield | Structured telemetry trace span emitter (`elegy://span/<event>`). |
-| **`noir`** | Total Cosmic Blackness | **N.O.I.R.** | **N**ull **O**ffset & **I**nvalid **R**eference | Canonical null/black handle sentinel (`noir#0`). |
-| **`ash`** | Residue Left After Destruction | **A.S.H.** | **A**llocation **S**cavenging & **H**eap-reclamation | Total count of reclaimed stack frames and allocations. |
-| **`lament`** | Expression of Grievance | **L.A.M.E.N.T.** | **L**inear **A**ssertion of **M**andatory **E**xecution & **N**odal **T**ruth | Invariant assertion trap; halts execution if `cond == bhool`. |
-| **`morbid`** | Fascination with Death / Vitality | **M.O.R.B.I.D.** | **M**alfunction & **O**scillation **R**ate **B**reakdown **I**nspection **D**aemon | Livelock / deadlock watchdog timer heartbeat. |
-| **`cry`** | Vocal Outcry and Scream | **C.R.Y.** | **C**ritical **R**untime **Y**owl | Direct unbuffered stderr transmission. |
-| **`fall`** | Cascading Descent | **F.A.L.L.** | **F**ault-tolerant **A**lternative & **L**inear **L**ogic | Graceful degradation trigger and fallback execution path. |
-| **`lost`** | Unreachable State | **L.O.S.T.** | **L**acking **O**rdinal **S**tate **T**est | Option/empty predicate; returns `tik` if entity is absent/zero. |
-| **`pain`** | Nociceptive Signal of Strain | **P.A.I.N.** | **P**rocessor **A**ctivity & **I**nstruction-cycle **N**ociception | Execution cycle counter / thermal compute cost meter. |
-| **`fade`** | Gradual Attenuation | **F.A.D.E.** | **F**ractional **A**ttenuation & **D**ecay of **E**xecution | Signal attenuation and exponential backoff delay. |
-| **`wept`** | Recorded History of Grief | **W.E.P.T.** | **W**aveform **E**xecution **P**ast **T**imeline | Time-travel snapshot query in execution timeline journal. |
-| **`tears`** | Droplets of Sorrow Over Lost Memory| **T.E.A.R.S.** | **T**racked **E**xpended **A**llocations & **R**esidual **S**tate | Leaked memory counter (**always 0** in sovereign OBSELETE). |
-| **`sin`** | Transgression Against Invariants | **S.I.N.** | **S**tate **I**nvariant **N**egation | Sovereign false invariant constant (`sin == bhool`). |
-| **`chaos`** | The Infinite Abyss of Non-Determinism | **C.H.A.O.S.** | **C**omputational **H**azard & **A**synchronous **O**scillation **S**ynthesizer | Fuzzing perturbation injector; bitwise cosmic noise mask. |
+| Keyword | Acronym | Full Form | Technical Semantics |
+| :--- | :---: | :--- | :--- |
+| **`ani`** | **A.N.I.** | **A**tomic **N**odal **I**nstruction | Function and callable routine declaration. |
+| **`apex`** / **`nexus`** | **A.P.E.X.** | **A**rchitectural **P**rimary **EX**ecution | Program entry point evaluated at startup. |
+| **`emit`** | **E.M.I.T.** | **E**xecution **M**emory & **I**nstruction **T**ransfer | Terminates frame execution and returns value to caller stack. |
+| **`form`** | **F.O.R.M.** | **F**ixed **O**rdinal **R**ecord **M**atrix | Composite record data layout containing typed named fields. |
+| **`prism`** | **P.R.I.S.M.** | **P**olymorphic **R**epresentation of **I**ndexed **S**tate **M**odes | Sum type definition consisting of discrete state variants. |
+| **`axiom`** | **A.X.I.O.M.** | **A**bstract **X**-type **I**nvariant **O**perational **M**odel | Type alias and signature declaration. |
+| **`canon`** | **C.A.N.O.N.** | **C**ompile-time **A**ligned **N**umeric & **O**rdinal **N**ode | Immutable constant evaluated during compilation. |
+| **`spin`** | **S.P.I.N.** | **S**tate **P**redicate **I**terative **N**exus | Conditional loop evaluated continuously while condition remains true. |
+| **`scan`** | **S.C.A.N.** | **S**equential **C**omputation & **A**ddress **N**avigation | Monotonic range iterator traversing discrete intervals. |
+| **`over`** | **O.V.E.R.** | **O**rdinal **V**ector **E**lement **R**ange | Domain binding keyword for interval traversal. |
+| **`let`** | **L.E.T.** | **L**inear **E**ntity **T**ether | Binds a variable identifier to an evaluated expression slot. |
+| **`mut`** | **M.U.T.** | **M**utable **U**pdate **T**oken | Permits subsequent state reassignment on the variable binding. |
+| **`if`** | **I.F.** | **I**nvariant **F**ork | Conditional execution branch testing a Boolean invariant. |
+| **`else`** | **E.L.S.E.** | **E**ntity **L**ogic **S**witch **E**xecution | Fallback execution branch when fork predicate resolves false. |
+| **`match`** | **M.A.T.C.H.** | **M**odel **A**lignment & **T**ree **C**ondition **H**andler | Pattern-matching construct over structured types. |
+| **`actor`** | **A.C.T.O.R.** | **A**synchronous **C**oncurrent **T**hreaded **O**bject **R**outer | Isolated state container processing incoming asynchronous mailboxes. |
+| **`spawn`** | **S.P.A.W.N.** | **S**ubroutine **P**arallel **A**synchronous **W**orker **N**ode | Allocates an actor instance on the background threadpool. |
+| **`send`** | **S.E.N.D.** | **S**tream **E**xternal **N**odal **D**elivery | Dispatches an asynchronous message envelope to a target actor. |
+| **`msg`** | **M.S.G.** | **M**essage **S**tructure **G**enerator | Message handler signature within an actor body. |
+| **`region`** | **R.E.G.I.O.N.** | **R**untime **E**xecution **G**uaranteed **I**solation & **O**rdinal **N**amespace | Scoped lexical arena boundary for deterministic allocation lifetimes. |
+| **`linear`** | **L.I.N.E.A.R.** | **L**ogic of **I**nvariant **N**o-cloning **E**xactly-once **A**ffine **R**esource | Enforces affine typing where a value must be consumed exactly once. |
+| **`comptime`** | **C.O.M.P.T.I.M.E.** | **C**ompile-time **O**ptimization & **M**acro **P**hase **T**ransformation **I**nvariant **M**achine **E**mitter | Computes expressions entirely at compile time. |
+| **`asm`** | **A.S.M.** | **A**rchitectural **S**ilicon **M**achine-code | Direct inline assembly injection for target CPU architectures. |
+| **`tik`** | **T.I.K.** | **T**ruth **I**nvariant **K**ernel | Truth value invariant literal representing positive Boolean state. |
+| **`bhool`** | **B.H.O.O.L.** | **B**inary **H**alt & **O**pposite **O**utcome **L**ogic | False value invariant literal representing negative Boolean state. |
 
 ---
 
-## 7. Full Sovereignty Code Demonstration (Pure Zero-Archaic Syntax)
+## 4. Fundamental Type System
 
+| Type | Full Form | Memory Model & Characteristics |
+| :--- | :--- | :--- |
+| **`quant`** | **Q**uantum **U**nified **A**rithmetic **N**umeric **T**ype | 64-bit signed integer scalar representation. |
+| **`rasta`** | **R**esource **A**ddress & **S**patial **T**rajectory **A**nchor | Monotonic UTF-8 byte sequence and spatial address descriptor. |
+| **`tik`** | **T**ruth **I**nvariant **K**ernel | 1-bit discrete Boolean truth state (`tik` vs `bhool`). |
+| **`dhar`** | **D**ynamic **H**igh-precision **A**ccuracy **R**eal | 64-bit IEEE 754 double-precision floating-point real scalar. |
+| **`qubit`** | **Q**uantum **B**it | Hardware-modeled superposition state verified with compile-time No-Cloning. |
+
+---
+
+## 5. Standard Library Operations (28 Built-in Primitives)
+
+These 28 operations are built directly into the compiler, semantic type checker, and bytecode runtime:
+
+| Name | Acronym | Full Form | Technical Specification & Semantics |
+| :--- | :---: | :--- | :--- |
+| **`achlys`** | **A.C.H.L.Y.S.** | **A**symmetric **C**ryptographic **H**ashing & **L**inear **Y**ield **S**hroud | `ani achlys(seed: rasta) -> rasta`<br>Computes an irreversible 64-bit cryptographic avalanche hash mask. |
+| **`nyx`** | **N.Y.X.** | **N**on-linear **Y**ield **X**orshift | `ani nyx() -> quant`<br>Generates high-entropy pseudo-random numbers via clock-mixed Galois xorshift. |
+| **`moros`** | **M.O.R.O.S.** | **M**andatory **O**perational **R**untime **O**verride & **S**hutdown | `ani moros(msg: rasta) -> void`<br>Halts virtual machine execution immediately with an unrecoverable panic. |
+| **`lethes`** | **L.E.T.H.E.S.** | **L**inear **E**ntropy **T**runcation & **H**ard **E**rasure **S**crubber | `ani lethes(target: quant) -> quant`<br>Performs secure memory zeroization, resetting state buffers to zero. |
+| **`oizys`** | **O.I.Z.Y.S.** | **O**ut-of-band **I**nterrupt & **Z**ero-trust **Y**ield **S**ignal | `ani oizys() -> void`<br>Emits a caught distress interrupt for diagnostic tracing and recovery hooks. |
+| **`acheron`** | **A.C.H.E.R.O.N.** | **A**synchronous **C**ross-domain **H**ost **E**xecution & **R**emote **O**S **N**exus | `ani acheron(endpoint: rasta) -> rasta`<br>Foreign Function Interface (FFI) boundary crossing into host operating system syscalls. |
+| **`penthos`** | **P.E.N.T.H.O.S.** | **P**urge **E**ntity & **N**ullify **T**ethered **H**eap **O**bject **S**tate | `ani penthos() -> void`<br>Explicit destructor invoking immediate affine deallocation of resource handles. |
+| **`hypnos`** | **H.Y.P.N.O.S.** | **H**ardware **Y**ield & **P**reemptive **N**odal **O**scillation **S**uspension | `ani hypnos(ms: quant) -> void`<br>Suspends active thread or fiber execution for specified duration in milliseconds. |
+| **`luctus`** | **L.U.C.T.U.S.** | **L**ogged **U**nchecked **C**ondition & **T**race **U**ser **S**ignal | `ani luctus(warn: rasta) -> void`<br>Emits a non-fatal diagnostic warning message to the stderr stream. |
+| **`erebus`** | **E.R.E.B.U.S.** | **E**ncapsulated **R**untime **E**nclave for **B**lack-box **U**nverified **S**andboxes | `ani erebus() -> rasta`<br>Returns a dark isolated execution enclave token isolating memory contexts. |
+| **`oneiros`** | **O.N.E.I.R.O.S.** | **O**rchestrated **N**on-committal **E**xecution & **I**n-flight **R**ollback **O**ptimistic **S**imulation | `ani oneiros() -> void`<br>Marks speculative execution checkpoints that can roll back without committing state. |
+| **`cocytus`** | **C.O.C.Y.T.U.S.** | **C**all-stack **O**bservation & **C**hain-of-custody **Y**ield **T**race **U**nroller **S**ubsystem | `ani cocytus() -> rasta`<br>Inspects and formats the active call stack backtrace into a structured trace string. |
+| **`void`** | **V.O.I.D.** | **V**acant **O**rdinal **I**nvariant **D**omain | `void`<br>Represents an empty tuple or unit value denoting no meaningful return. |
+| **`mourn`** | **M.O.U.R.N.** | **M**emory **O**verview & **U**nhandled **R**untime **N**ecropsy | `ani mourn() -> void`<br>Dumps active stack frames and register diagnostics during crash analysis. |
+| **`elegy`** | **E.L.E.G.Y.** | **E**vent-driven **L**ogging & **E**xecution **G**raph **Y**ield | `ani elegy(event: rasta) -> rasta`<br>Emits a structured telemetry span event to connected telemetry collectors. |
+| **`noir`** | **N.O.I.R.** | **N**ull **O**ffset & **I**nvalid **R**eference | `rasta`<br>Constant null reference sentinel (`noir#0`). |
+| **`ash`** | **A.S.H.** | **A**llocation **S**cavenging & **H**eap-reclamation | `ani ash() -> quant`<br>Returns the total count of reclaimed local stack allocations. |
+| **`lament`** | **L.A.M.E.N.T.** | **L**inear **A**ssertion of **M**andatory **E**xecution & **N**odal **T**ruth | `ani lament(cond: tik, msg: rasta) -> void`<br>Invariant assertion trap that halts execution if `cond` is false (`bhool`). |
+| **`morbid`** | **M.O.R.B.I.D.** | **M**alfunction & **O**scillation **R**ate **B**reakdown **I**nspection **D**aemon | `ani morbid() -> void`<br>Heartbeat tick verifying deadlock detection and watchdog timer health. |
+| **`cry`** | **C.R.Y.** | **C**ritical **R**untime **Y**owl | `ani cry(msg: rasta) -> void`<br>Writes directly to the standard error stream without buffering. |
+| **`fall`** | **F.A.L.L.** | **F**ault-tolerant **A**lternative & **L**inear **L**ogic | `ani fall() -> void`<br>Triggers a graceful degradation path when primary execution encounters a fault. |
+| **`lost`** | **L.O.S.T.** | **L**acking **O**rdinal **S**tate **T**est | `ani lost(entity: quant) -> tik`<br>Evaluates whether an entity handle is vacant, zero, or uninitialized. |
+| **`pain`** | **P.A.I.N.** | **P**rocessor **A**ctivity & **I**nstruction-cycle **N**ociception | `ani pain() -> quant`<br>Reports the total execution cycle count consumed by the current process. |
+| **`fade`** | **F.A.D.E.** | **F**ractional **A**ttenuation & **D**ecay of **E**xecution | `ani fade() -> void`<br>Calculates backoff delay and signal attenuation for network and retry loops. |
+| **`wept`** | **W.E.P.T.** | **W**aveform **E**xecution **P**ast **T**imeline | `ani wept() -> rasta`<br>Retrieves historical timeline snapshot coordinates from the adjoint VM. |
+| **`tears`** | **T.E.A.R.S.** | **T**racked **E**xpended **A**llocations & **R**esidual **S**tate | `ani tears() -> quant`<br>Reports outstanding memory leak allocations (returns 0 under deterministic reclamation). |
+| **`sin`** | **S.I.N.** | **S**tate **I**nvariant **N**egation | `tik`<br>Constant representing an invalid or false invariant state. |
+| **`chaos`** | **C.H.A.O.S.** | **C**omputational **H**azard & **A**synchronous **O**scillation **S**ynthesizer | `ani chaos(base: quant) -> quant`<br>Injects controlled bitwise pseudo-random perturbations for fuzzing and chaos tests. |
+
+---
+
+## 6. Execution Examples
+
+### Standalone Program
 ```obselete
-// sovereign_service.obs - Pure Sovereign Syntax
-form PacketHeader {
-    route_id: quant,
-    payload_hash: hunk,
+// app.obs
+form Point {
+    x: quant,
+    y: quant,
 }
 
-prism ExecutionTier {
-    Standard,
-    Accelerated,
-    Subterranean,
+prism State {
+    Running,
+    Idle,
+    Terminated,
 }
 
-ani orchestrate_service(entropy_seed: quant, is_live: tik, q: qubit) -> quant {
-    // Assert sovereign invariant
-    lament(is_live, "Service cannot run in unverified state");
-
-    // Sample cosmic entropy from Nyx
-    let cosmic_rand: quant = nyx();
-
-    // Perturb through Chaos engine
-    let perturbed_seed: quant = chaos(entropy_seed + cosmic_rand);
-
-    // Verify memory integrity (zero leaks)
-    let leak_count: quant = tears();
-    lament(leak_count == 0, "Memory leak detected in sovereign realm");
-
-    // Single quantum measurement obeying No-Cloning theorem
-    let q_state: tik = q_measure(q);
-
-    if q_state {
-        // Scrub intermediate entropy in River Lethes
-        let scrubbed: quant = lethes(perturbed_seed);
-        emit scrubbed + 777;
-    } else {
-        // Log telemetry span
-        elegy("quantum_collapse_zero");
-        emit 0;
-    }
+ani compute_distance_squared(p: Point) -> quant {
+    emit p.x * p.x + p.y * p.y;
 }
 
 ani apex() -> quant {
-    emit 1337;
+    let entropy: quant = nyx();
+    let verified: quant = lethes(entropy);
+    lament(verified == 0, "Zeroization invariant failed");
+
+    emit verified + 42;
 }
 ```
 
-### Build, Test & Execute:
+### Build & Run
 ```powershell
-# 1. Run sovereign code in S.H.A.D.E. (replaces legacy eval)
+# Evaluate immediately in S.H.A.D.E.
 shade "ani apex() -> quant { emit 42; }"
 
-# 2. Compile to baremetal native .nox
-cork --emit-nox service.nox sovereign_service.obs
+# Build native PE32+ binary
+cork --emit-nox app.nox app.obs
 
-# 3. Compile to universal browser/edge sandbox .non
-cork --emit-non service.non sovereign_service.obs
-
-# 4. Time-travel live interactive inspection
-cork --live
-
-# 5. Declarative pipeline orchestration
-cork --flow ci/release.flow
+# Build universal WebAssembly binary
+cork --emit-non app.non app.obs
 ```

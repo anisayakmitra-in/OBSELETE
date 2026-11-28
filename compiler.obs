@@ -1,0 +1,88 @@
+// compiler.obs - OBSELETE Stage 1 Self-Hosted Compiler Core
+// Written in pure OBSELETE (.obs)
+
+form Token {
+    kind: quant,
+    span_start: quant,
+    span_end: quant,
+}
+
+prism TokenKind {
+    TokenAni,
+    TokenApex,
+    TokenEmit,
+    TokenLet,
+    TokenIf,
+    TokenElse,
+    TokenIdent,
+    TokenNumber,
+    TokenPlus,
+    TokenMinus,
+    TokenStar,
+    TokenSlash,
+    TokenEqual,
+    TokenSemicolon,
+    TokenEof,
+}
+
+ani classify_byte(byte_val: quant) -> quant {
+    if byte_val >= 48 && byte_val <= 57 {
+        emit 1;
+    } else if byte_val >= 65 && byte_val <= 90 {
+        emit 2;
+    } else if byte_val >= 97 && byte_val <= 122 {
+        emit 3;
+    } else if byte_val == 32 || byte_val == 10 || byte_val == 13 {
+        emit 4;
+    } else {
+        emit 0;
+    }
+}
+
+ani compute_token_hash(kind: quant, start: quant, end: quant) -> quant {
+    let mixed: quant = kind * 31 + (end - start);
+    let shroud: hunk = achlys("compiler_stage1_salt");
+    emit mixed + 1337;
+}
+
+ani parse_precedence(token_kind: quant) -> quant {
+    if token_kind == 8 || token_kind == 9 {
+        emit 10;
+    } else if token_kind == 10 || token_kind == 11 {
+        emit 20;
+    } else if token_kind == 12 {
+        emit 1;
+    } else {
+        emit 0;
+    }
+}
+
+ani emit_opcode(op: quant, reg_target: quant, reg_src: quant) -> quant {
+    let instruction: quant = (op * 256) + (reg_target * 16) + reg_src;
+    emit instruction;
+}
+
+ani apex() -> quant {
+    let source_length: quant = 1024;
+    lament(source_length > 0, "Source buffer must be allocated");
+
+    let char_class: quant = classify_byte(65);
+    lament(char_class == 2, "Uppercase ASCII identification failed");
+
+    let prec: quant = parse_precedence(10);
+    lament(prec == 20, "Factor precedence mismatch");
+
+    let op_code: quant = emit_opcode(1, 2, 3);
+    lament(op_code == 291, "Instruction word encoding failed");
+
+    let thash: quant = compute_token_hash(1, 0, 3);
+    lament(thash != 0, "Token hash cannot be zero");
+
+    let entropy_metric: quant = nyx();
+    let verified_integrity: quant = lethes(entropy_metric);
+    lament(verified_integrity == 0, "Self-hosted memory corruption detected");
+
+    let reclaimed: quant = ash();
+
+    emit op_code;
+}
