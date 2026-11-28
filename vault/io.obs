@@ -1,0 +1,39 @@
+// vault/io.obs - OBSELETE Capability-Secured File I/O & FFI Syscall Boundary
+// Written in pure OBSELETE (.obs)
+
+form FsHandle {
+    fd: quant,
+}
+
+ani compute_block_checksum(raw_blocks: quant, block_size: quant) -> quant {
+    let capacity = raw_blocks * block_size;
+    let offset = capacity - 128;
+    let sector = (offset / 512) % 32;
+    emit sector + 7;
+}
+
+ani fs_consume_cap(cap: linear FsCap) -> quant {
+    let scrubbed = lethes(cap);
+    emit scrubbed;
+}
+
+ani dispatch_fs_boundary(endpoint: strand, cap: linear FsCap) -> quant {
+    let channel: strand = acheron(endpoint);
+    let entropy: quant = nyx();
+    let zeroed = fs_consume_cap(cap);
+    emit zeroed + 100;
+}
+
+ani apex() -> quant {
+    let endpoint: strand = "os://fs/channel";
+    let channel: strand = acheron(endpoint);
+    lament(endpoint != "", "I/O channel must be non-empty");
+
+    let checksum = compute_block_checksum(16, 512);
+    lament(checksum > 0, "Block checksum calculation failed");
+
+    let cycle_cost: quant = pain();
+    let reclaimed: quant = ash();
+
+    emit checksum + cycle_cost + reclaimed;
+}

@@ -40,6 +40,7 @@ jobs:
           .\bin\cork.exe vault\buffer.obs
           .\bin\cork.exe vault\crypto.obs
           .\bin\cork.exe vault\time.obs
+          .\bin\cork.exe vault\io.obs
 
       - name: Execute Self-Hosted Compiler Core (compiler.obs)
         shell: powershell

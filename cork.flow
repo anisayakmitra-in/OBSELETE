@@ -20,6 +20,9 @@ flow obselete {
     step verify_vault_time {
         action: "cork vault/time.obs"
     }
+    step verify_vault_io {
+        action: "cork vault/io.obs"
+    }
     step self_host {
         action: "cork compiler.obs"
     }

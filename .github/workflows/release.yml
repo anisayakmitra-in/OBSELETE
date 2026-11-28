@@ -1,0 +1,45 @@
+name: OBSELETE Release Publisher
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: 'Release Tag (e.g. v0.0.1)'
+        required: true
+        default: 'v0.0.1'
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Build & Publish Release Assets
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Codebase
+        uses: actions/checkout@v4
+
+      - name: Build Standalone Executables
+        shell: powershell
+        run: |
+          .\bin\cork.exe --flow cork.flow
+          .\bin\cork.exe --emit-nox compiler.nox compiler.obs
+          .\bin\cork.exe --emit-non compiler.non compiler.obs
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag_name || github.ref_name }}
+          name: "OBSELETE Release ${{ github.event.inputs.tag_name || github.ref_name }}"
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          files: |
+            bin/cork.exe
+            bin/obs.exe
+            compiler.nox
+            compiler.non
