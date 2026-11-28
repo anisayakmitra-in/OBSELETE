@@ -1,9 +1,9 @@
 use obselete::{check, parse, tokenize};
 
 #[test]
-fn test_sovereign_types_quant_hunk_tik() {
+fn test_sovereign_types_quant_strand_tik() {
     let src = r#"
-        fn verify_system(id: quant, location: hunk, is_valid: tik) -> quant {
+        fn verify_system(id: quant, location: strand, is_valid: tik) -> quant {
             if is_valid {
                 return id + 1;
             } else {

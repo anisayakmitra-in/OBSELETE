@@ -74,7 +74,7 @@ The OBSELETE toolchain compiles, verifies, and executes programs with zero exter
 | Type | Full Form | Memory Model & Characteristics |
 | :--- | :--- | :--- |
 | **`quant`** | **Q**uantum **U**nified **A**rithmetic **N**umeric **T**ype | 64-bit signed integer scalar representation. |
-| **`hunk`** | **H**eap-free **U**TF-8 **N**odal **K**ernel | Immutable UTF-8 text slice and continuous memory block (also aliases `still`). |
+| **`strand`** | **S**equential **T**ext **R**ange & **A**ddress **N**ode **D**escriptor | Immutable UTF-8 text slice and continuous memory block (aliases `hunk`, `still`). |
 | **`tik`** | **T**ruth **I**nvariant **K**ernel | 1-bit discrete Boolean truth state (`tik` vs `bhool`). |
 | **`sink`** | **S**ingle-precision **I**EEE **N**umeric **K**ernel | 32-bit IEEE 754 single-precision floating-point real scalar. |
 | **`single`** | **S**tandard **I**EEE 64-bit **N**umeric **G**eometric **L**ogic **E**ntity | 64-bit IEEE 754 double-precision floating-point real scalar. |
@@ -88,31 +88,31 @@ These 28 operations are built directly into the compiler, semantic type checker,
 
 | Name | Acronym | Full Form | Technical Specification & Semantics |
 | :--- | :---: | :--- | :--- |
-| **`achlys`** | **A.C.H.L.Y.S.** | **A**symmetric **C**ryptographic **H**ashing & **L**inear **Y**ield **S**hroud | `ani achlys(seed: hunk) -> hunk`<br>Computes an irreversible 64-bit cryptographic avalanche hash mask. |
+| **`achlys`** | **A.C.H.L.Y.S.** | **A**symmetric **C**ryptographic **H**ashing & **L**inear **Y**ield **S**hroud | `ani achlys(seed: strand) -> strand`<br>Computes an irreversible 64-bit cryptographic avalanche hash mask. |
 | **`nyx`** | **N.Y.X.** | **N**on-linear **Y**ield **X**orshift | `ani nyx() -> quant`<br>Generates high-entropy pseudo-random numbers via clock-mixed Galois xorshift. |
-| **`moros`** | **M.O.R.O.S.** | **M**andatory **O**perational **R**untime **O**verride & **S**hutdown | `ani moros(msg: hunk) -> void`<br>Halts virtual machine execution immediately with an unrecoverable panic. |
+| **`moros`** | **M.O.R.O.S.** | **M**andatory **O**perational **R**untime **O**verride & **S**hutdown | `ani moros(msg: strand) -> void`<br>Halts virtual machine execution immediately with an unrecoverable panic. |
 | **`lethes`** | **L.E.T.H.E.S.** | **L**inear **E**ntropy **T**runcation & **H**ard **E**rasure **S**crubber | `ani lethes(target: quant) -> quant`<br>Performs secure memory zeroization, resetting state buffers to zero. |
 | **`oizys`** | **O.I.Z.Y.S.** | **O**ut-of-band **I**nterrupt & **Z**ero-trust **Y**ield **S**ignal | `ani oizys() -> void`<br>Emits a caught distress interrupt for diagnostic tracing and recovery hooks. |
-| **`acheron`** | **A.C.H.E.R.O.N.** | **A**synchronous **C**ross-domain **H**ost **E**xecution & **R**emote **O**S **N**exus | `ani acheron(endpoint: hunk) -> hunk`<br>Foreign Function Interface (FFI) boundary crossing into host operating system syscalls. |
+| **`acheron`** | **A.C.H.E.R.O.N.** | **A**synchronous **C**ross-domain **H**ost **E**xecution & **R**emote **O**S **N**exus | `ani acheron(endpoint: strand) -> strand`<br>Foreign Function Interface (FFI) boundary crossing into host operating system syscalls. |
 | **`penthos`** | **P.E.N.T.H.O.S.** | **P**urge **E**ntity & **N**ullify **T**ethered **H**eap **O**bject **S**tate | `ani penthos() -> void`<br>Explicit destructor invoking immediate affine deallocation of resource handles. |
 | **`hypnos`** | **H.Y.P.N.O.S.** | **H**ardware **Y**ield & **P**reemptive **N**odal **O**scillation **S**uspension | `ani hypnos(ms: quant) -> void`<br>Suspends active thread or fiber execution for specified duration in milliseconds. |
-| **`luctus`** | **L.U.C.T.U.S.** | **L**ogged **U**nchecked **C**ondition & **T**race **U**ser **S**ignal | `ani luctus(warn: hunk) -> void`<br>Emits a non-fatal diagnostic warning message to the stderr stream. |
-| **`erebus`** | **E.R.E.B.U.S.** | **E**ncapsulated **R**untime **E**nclave for **B**lack-box **U**nverified **S**andboxes | `ani erebus() -> hunk`<br>Returns a dark isolated execution enclave token isolating memory contexts. |
+| **`luctus`** | **L.U.C.T.U.S.** | **L**ogged **U**nchecked **C**ondition & **T**race **U**ser **S**ignal | `ani luctus(warn: strand) -> void`<br>Emits a non-fatal diagnostic warning message to the stderr stream. |
+| **`erebus`** | **E.R.E.B.U.S.** | **E**ncapsulated **R**untime **E**nclave for **B**lack-box **U**nverified **S**andboxes | `ani erebus() -> strand`<br>Returns a dark isolated execution enclave token isolating memory contexts. |
 | **`oneiros`** | **O.N.E.I.R.O.S.** | **O**rchestrated **N**on-committal **E**xecution & **I**n-flight **R**ollback **O**ptimistic **S**imulation | `ani oneiros() -> void`<br>Marks speculative execution checkpoints that can roll back without committing state. |
-| **`cocytus`** | **C.O.C.Y.T.U.S.** | **C**all-stack **O**bservation & **C**hain-of-custody **Y**ield **T**race **U**nroller **S**ubsystem | `ani cocytus() -> hunk`<br>Inspects and formats the active call stack backtrace into a structured trace string. |
+| **`cocytus`** | **C.O.C.Y.T.U.S.** | **C**all-stack **O**bservation & **C**hain-of-custody **Y**ield **T**race **U**nroller **S**ubsystem | `ani cocytus() -> strand`<br>Inspects and formats the active call stack backtrace into a structured trace string. |
 | **`void`** | **V.O.I.D.** | **V**acant **O**rdinal **I**nvariant **D**omain | `void`<br>Represents an empty tuple or unit value denoting no meaningful return. |
 | **`mourn`** | **M.O.U.R.N.** | **M**emory **O**verview & **U**nhandled **R**untime **N**ecropsy | `ani mourn() -> void`<br>Dumps active stack frames and register diagnostics during crash analysis. |
-| **`elegy`** | **E.L.E.G.Y.** | **E**vent-driven **L**ogging & **E**xecution **G**raph **Y**ield | `ani elegy(event: hunk) -> hunk`<br>Emits a structured telemetry span event to connected telemetry collectors. |
-| **`noir`** | **N.O.I.R.** | **N**ull **O**ffset & **I**nvalid **R**eference | `hunk`<br>Constant null reference sentinel (`noir#0`). |
+| **`elegy`** | **E.L.E.G.Y.** | **E**vent-driven **L**ogging & **E**xecution **G**raph **Y**ield | `ani elegy(event: strand) -> strand`<br>Emits a structured telemetry span event to connected telemetry collectors. |
+| **`noir`** | **N.O.I.R.** | **N**ull **O**ffset & **I**nvalid **R**eference | `strand`<br>Constant null reference sentinel (`noir#0`). |
 | **`ash`** | **A.S.H.** | **A**llocation **S**cavenging & **H**eap-reclamation | `ani ash() -> quant`<br>Returns the total count of reclaimed local stack allocations. |
-| **`lament`** | **L.A.M.E.N.T.** | **L**inear **A**ssertion of **M**andatory **E**xecution & **N**odal **T**ruth | `ani lament(cond: tik, msg: hunk) -> void`<br>Invariant assertion trap that halts execution if `cond` is false (`bhool`). |
+| **`lament`** | **L.A.M.E.N.T.** | **L**inear **A**ssertion of **M**andatory **E**xecution & **N**odal **T**ruth | `ani lament(cond: tik, msg: strand) -> void`<br>Invariant assertion trap that halts execution if `cond` is false (`bhool`). |
 | **`morbid`** | **M.O.R.B.I.D.** | **M**alfunction & **O**scillation **R**ate **B**reakdown **I**nspection **D**aemon | `ani morbid() -> void`<br>Heartbeat tick verifying deadlock detection and watchdog timer health. |
-| **`cry`** | **C.R.Y.** | **C**ritical **R**untime **Y**owl | `ani cry(msg: hunk) -> void`<br>Writes directly to the standard error stream without buffering. |
+| **`cry`** | **C.R.Y.** | **C**ritical **R**untime **Y**owl | `ani cry(msg: strand) -> void`<br>Writes directly to the standard error stream without buffering. |
 | **`fall`** | **F.A.L.L.** | **F**ault-tolerant **A**lternative & **L**inear **L**ogic | `ani fall() -> void`<br>Triggers a graceful degradation path when primary execution encounters a fault. |
 | **`lost`** | **L.O.S.T.** | **L**acking **O**rdinal **S**tate **T**est | `ani lost(entity: quant) -> tik`<br>Evaluates whether an entity handle is vacant, zero, or uninitialized. |
 | **`pain`** | **P.A.I.N.** | **P**rocessor **A**ctivity & **I**nstruction-cycle **N**ociception | `ani pain() -> quant`<br>Reports the total execution cycle count consumed by the current process. |
 | **`fade`** | **F.A.D.E.** | **F**ractional **A**ttenuation & **D**ecay of **E**xecution | `ani fade() -> void`<br>Calculates backoff delay and signal attenuation for network and retry loops. |
-| **`wept`** | **W.E.P.T.** | **W**aveform **E**xecution **P**ast **T**imeline | `ani wept() -> hunk`<br>Retrieves historical timeline snapshot coordinates from the adjoint VM. |
+| **`wept`** | **W.E.P.T.** | **W**aveform **E**xecution **P**ast **T**imeline | `ani wept() -> strand`<br>Retrieves historical timeline snapshot coordinates from the adjoint VM. |
 | **`tears`** | **T.E.A.R.S.** | **T**racked **E**xpended **A**llocations & **R**esidual **S**tate | `ani tears() -> quant`<br>Reports outstanding memory leak allocations (returns 0 under deterministic reclamation). |
 | **`sin`** | **S.I.N.** | **S**tate **I**nvariant **N**egation | `tik`<br>Constant representing an invalid or false invariant state. |
 | **`chaos`** | **C.H.A.O.S.** | **C**omputational **H**azard & **A**synchronous **O**scillation **S**ynthesizer | `ani chaos(base: quant) -> quant`<br>Injects controlled bitwise pseudo-random perturbations for fuzzing and chaos tests. |

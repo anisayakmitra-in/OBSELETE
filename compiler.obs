@@ -41,7 +41,7 @@ ani classify_byte(byte_val: quant) -> quant {
 
 ani compute_token_hash(kind: quant, start: quant, end: quant) -> quant {
     let mixed: quant = kind * 31 + (end - start);
-    let shroud: hunk = achlys("compiler_stage1_salt");
+    let shroud: strand = achlys("compiler_stage1_salt");
     emit mixed + 1337;
 }
 

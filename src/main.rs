@@ -13,7 +13,7 @@ fn main() {
         println!("  - Phase 5: Codegen (.non Native Omni-Node & .nox Native Omnimodal eXecutable)");
         println!("  - Phase 6: Orchestration (.flow Fast Linear Orchestration Waveform)");
         println!("  - Phase 7: Quantum Affine No-Cloning Superposition");
-        println!("  - Phase 8: Core Types (quant, hunk, tik, sink, single)");
+        println!("  - Phase 8: Core Types (quant, strand, tik, sink, single)");
         println!("  - Phase 9: 28 Standard Library Operations (achlys, nyx, moros, lethes, chaos)");
         println!("\nUsage:");
         println!("  cork / obs --live                  Launch L.I.V.E. (Live Invertible Vector Environment)");

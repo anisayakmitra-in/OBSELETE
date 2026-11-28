@@ -101,7 +101,7 @@ impl TypeChecker {
                 "f64" | "single" => SemType::F64,
                 "bool" | "tik" | "thik" => SemType::Bool,
                 "qubit" => SemType::Qubit,
-                "String" | "string" | "rasta" | "still" | "hunk" => SemType::Str,
+                "String" | "string" | "strand" | "hunk" | "still" => SemType::Str,
                 _ => SemType::Custom(name.clone()),
             },
             Type::Linear(inner) => SemType::Linear(Box::new(self.resolve_type(inner))),

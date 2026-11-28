@@ -1,0 +1,19 @@
+// cork.flow - OBSELETE Native Project Orchestration Waveform
+// Zero TOML. Zero YAML. 100% Native Waveform Syntax.
+
+flow obselete {
+    step verify {
+        action: "cork --shade \"ani apex() -> quant { emit 42; }\""
+    }
+    step self_host {
+        action: "cork compiler.obs"
+    }
+    step build_native {
+        target: "compiler.nox"
+        src: "compiler.obs"
+    }
+    step build_edge {
+        target: "compiler.non"
+        src: "compiler.obs"
+    }
+}
