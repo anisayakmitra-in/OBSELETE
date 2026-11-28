@@ -74,40 +74,87 @@ Every legacy computing concept has an inverted, poetic **Polar Opposite**:
 
 ---
 
-## 5. Live Code Demonstration
+## 5. The Primordial Chthonic Standard Library (28 Mythic Operations)
+
+Built natively into the OBSELETE compiler and runtime, these 28 operations harness Greek Chthonic mythos to govern systems reliability, zero-trust boundaries, entropy, and crash diagnostics:
+
+| Primordial Name | Mythic Root & Identity | Signature & Type | Sovereign System Semantics |
+| :--- | :--- | :--- | :--- |
+| **`achlys`** | Mist of Death / Primeval Shroud | `fn achlys(seed: hunk) -> hunk` | Irreversible 64-bit cryptographic shroud/hash masking. |
+| **`nyx`** | Primordial Goddess of Cosmic Night | `fn nyx() -> quant` | High-entropy monotonic pseudo-random generation. |
+| **`moros`** | Personification of Inescapable Doom | `fn moros(doom_msg: hunk) -> void` | Sovereign catastrophic panic; immediate terminal judgment. |
+| **`lethes`** | River of Oblivion | `fn lethes(target: quant) -> quant` | Secure zeroization; scrubs memory/state permanently to 0. |
+| **`oizys`** | Goddess of Misery and Distress | `fn oizys() -> void` | Distress signal emitter; error propagation marker. |
+| **`acheron`** | River of Woe / Gateway to Hades | `fn acheron(endpoint: hunk) -> hunk` | Sovereign Foreign Function Interface (FFI) & syscall boundary. |
+| **`penthos`** | Spirit of Grief and Mourning | `fn penthos() -> void` | Explicit affine destructor / linear resource disposal. |
+| **`hypnos`** | God of Sleep | `fn hypnos(ms: quant) -> void` | Cooperative fiber suspension and microsecond thread sleep. |
+| **`luctus`** | Personification of Sorrow | `fn luctus(warn: hunk) -> void` | Non-fatal diagnostic warning logger. |
+| **`erebus`** | Primordial Subterranean Darkness | `fn erebus() -> hunk` | Sandboxed dark execution realm boundary identifier. |
+| **`oneiros`** | Personification of Dreams | `fn oneiros() -> void` | Speculative branch simulation marker. |
+| **`cocytus`** | River of Wailing in the Underworld | `fn cocytus() -> hunk` | Live call stack backtrace inspector and frame unroller. |
+| **`void`** | The Primordial Void Before Creation | `void` (Value / Unit) | Absolute empty value sentinel / canonical unit type. |
+| **`mourn`** | Post-Mortem State Capture | `fn mourn() -> void` | Post-mortem autopsy recorder and crash diagnostic dumper. |
+| **`elegy`** | Song of Lamentation and Remembrance | `fn elegy(event: hunk) -> hunk` | Structured telemetry trace span emitter. |
+| **`noir`** | Total Cosmic Blackness | `hunk` (Constant) | Canonical null/black handle sentinel (`noir#0`). |
+| **`ash`** | Residue Left After Destruction | `fn ash() -> quant` | Total count of reclaimed stack frames and allocations. |
+| **`lament`** | Expression of Grievance | `fn lament(cond: tik, msg: hunk) -> void` | Invariant assertion trap; halts execution if `cond == bhool`. |
+| **`morbid`** | Fascination with Death / Vitality | `fn morbid() -> void` | Livelock / deadlock watchdog timer heartbeat. |
+| **`cry`** | Vocal Outcry and Scream | `fn cry(msg: hunk) -> void` | Direct unbuffered stderr transmission. |
+| **`fall`** | Cascading Descent | `fn fall() -> void` | Graceful degradation trigger and fallback execution path. |
+| **`lost`** | Unreachable State | `fn lost(entity: quant) -> tik` | Option/empty predicate; returns `tik` if entity is absent/zero. |
+| **`pain`** | Nociceptive Signal of Strain | `fn pain() -> quant` | Execution cycle counter / thermal compute cost meter. |
+| **`fade`** | Gradual Attenuation | `fn fade() -> void` | Signal attenuation and exponential backoff delay. |
+| **`wept`** | Recorded History of Grief | `fn wept() -> hunk` | Time-travel snapshot query in execution timeline journal. |
+| **`tears`** | Droplets of Sorrow Over Lost Memory | `fn tears() -> quant` | Leaked memory counter (always 0 in sovereign OBSELETE). |
+| **`sin`** | Transgression Against Invariants | `tik` (Constant) | Sovereign false invariant constant (`sin == bhool`). |
+| **`chaos`** | The Infinite Abyss of Non-Determinism | `fn chaos(base: quant) -> quant` | Fuzzing perturbation injector; bitwise cosmic noise mask. |
+
+---
+
+## 6. Full Sovereignty Code Demonstration
 
 ```obselete
-// main.obs - Sovereign Quantum Router with Polar Opposite Types
-fn route_quantum(
-    id: quant, 
-    path_coord: still, 
-    raw_payload: hunk, 
-    fast_acc: sink, 
-    deep_acc: single, 
-    is_active: tik, 
-    q: qubit
-) -> sink {
-    if is_active {
-        let measured: tik = q_measure(q);
-        if measured {
-            return fast_acc;
-        } else {
-            return 0.0;
-        }
+// sovereign_service.obs - High-Resilience Quantum Engine
+fn orchestrate_service(entropy_seed: quant, is_live: tik, q: qubit) -> quant {
+    // Assert sovereign invariant
+    lament(is_live, "Service cannot run in unverified state");
+
+    // Sample cosmic entropy from Nyx
+    let cosmic_rand = nyx();
+
+    // Perturb through Chaos engine
+    let perturbed_seed = chaos(entropy_seed + cosmic_rand);
+
+    // Verify memory integrity (zero leaks)
+    let leak_count = tears();
+    lament(leak_count == 0, "Memory leak detected in sovereign realm");
+
+    // Single quantum measurement obeying No-Cloning theorem
+    let q_state: tik = q_measure(q);
+
+    if q_state {
+        // Scrub intermediate entropy in River Lethes
+        let scrubbed = lethes(perturbed_seed);
+        return scrubbed + 777;
     } else {
-        return 0.0;
+        // Log telemetry span
+        elegy("quantum_collapse_zero");
+        return 0;
     }
 }
 ```
 
-### Build & Orchestration:
+### Build, Test & Execute:
 ```powershell
-# 1. Compile to sovereign .nox (Baremetal Native)
-cork --emit-nox app.nox main.obs
+# 1. Compile to baremetal native .nox
+cork --emit-nox service.nox sovereign_service.obs
 
-# 2. Compile to sovereign .non (Universal Sandbox)
-cork --emit-non app.non main.obs
+# 2. Compile to universal browser/edge sandbox .non
+cork --emit-non service.non sovereign_service.obs
 
-# 3. Run full sovereign release pipeline
+# 3. Time-travel live interactive inspection
+cork --live
+
+# 4. Declarative pipeline orchestration
 cork --flow ci/release.flow
 ```

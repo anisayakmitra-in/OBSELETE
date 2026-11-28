@@ -191,6 +191,9 @@ impl Compiler {
                 if let Some(&slot) = locals.get(name) {
                     instructions.push(OpCode::LoadLocal(slot));
                     Ok(())
+                } else if let Some((prim_op, _)) = crate::primordial::lookup_primordial(name) {
+                    instructions.push(OpCode::Primordial(prim_op, 0));
+                    Ok(())
                 } else {
                     Err(CodegenError::new(format!("Undefined local variable: {}", name)))
                 }
@@ -238,13 +241,17 @@ impl Compiler {
                 for arg in args {
                     self.compile_expression(arg, locals, instructions)?;
                 }
-                if let ExprKind::Ident(ref fn_name) = callee.kind
-                    && let Some(&fn_idx) = self.fn_indices.get(fn_name)
-                {
-                    instructions.push(OpCode::Call(fn_idx, args.len() as u32));
-                    return Ok(());
+                if let ExprKind::Ident(ref fn_name) = callee.kind {
+                    if let Some(&fn_idx) = self.fn_indices.get(fn_name) {
+                        instructions.push(OpCode::Call(fn_idx, args.len() as u32));
+                        return Ok(());
+                    }
+                    if let Some((prim_op, _)) = crate::primordial::lookup_primordial(fn_name) {
+                        instructions.push(OpCode::Primordial(prim_op, args.len() as u32));
+                        return Ok(());
+                    }
                 }
-                Err(CodegenError::new("Function call target not found"))
+                Err(CodegenError::new(format!("Function call target not found: {:?}", callee.kind)))
             }
             ExprKind::If { cond, then_branch, else_branch } => {
                 self.compile_expression(cond, locals, instructions)?;
@@ -300,6 +307,7 @@ pub struct Vm<'a> {
     stack: Vec<VmValue>,
     frames: Vec<CallFrame>,
     history: Vec<VmSnapshot>,
+    pub cycle_count: u64,
 }
 
 impl<'a> Vm<'a> {
@@ -309,6 +317,7 @@ impl<'a> Vm<'a> {
             stack: Vec::with_capacity(1024),
             frames: Vec::with_capacity(64),
             history: Vec::new(),
+            cycle_count: 0,
         }
     }
 
@@ -358,6 +367,8 @@ impl<'a> Vm<'a> {
         if self.frames.is_empty() {
             return Ok(None);
         }
+
+        self.cycle_count = self.cycle_count.wrapping_add(1);
 
         // Record adjoint history snapshot
         self.history.push(VmSnapshot {
@@ -488,6 +499,29 @@ impl<'a> Vm<'a> {
                     ip: 0,
                     base_pointer,
                 });
+            }
+            OpCode::Primordial(op, arity) => {
+                let mut args = Vec::with_capacity(arity as usize);
+                for _ in 0..arity {
+                    args.push(self.stack.pop().unwrap_or(VmValue::Unit));
+                }
+                args.reverse();
+
+                let frame_depth = self.frames.len();
+                let ip = self.frames.last().map(|f| f.ip).unwrap_or(0);
+                let stack_len = self.stack.len();
+                let history_len = self.history.len();
+
+                let res = crate::primordial::execute_primordial(
+                    op,
+                    &args,
+                    self.cycle_count,
+                    frame_depth,
+                    ip,
+                    stack_len,
+                    history_len,
+                )?;
+                self.stack.push(res);
             }
             OpCode::Ret | OpCode::Return => {
                 let ret_val = self.stack.pop().unwrap_or(VmValue::Unit);

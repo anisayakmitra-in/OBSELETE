@@ -1,3 +1,5 @@
+use crate::primordial::PrimordialOp;
+
 #[derive(Debug, Clone, PartialEq)]
 pub enum Value {
     Int(i64),
@@ -37,6 +39,9 @@ pub enum OpCode {
     // Function Calls
     Call(u32, u32), // fn_index, arg_count
     Ret,
+
+    // Primordial Chthonic Primitives
+    Primordial(PrimordialOp, u32), // op, arg_count
 
     // Concurrency
     SpawnActor(u32),
