@@ -55,20 +55,47 @@ These commands are natively registered in your global environment. No legacy too
 
 ---
 
-## 4. Live Code Demonstration
+## 4. The Polar Opposite Inversion Lexicon (The Antipodal Dialect)
+
+Every legacy computing concept has an inverted, poetic **Polar Opposite**:
+
+| Legacy Relic | Polar Opposite | Full Form | Polar Philosophy |
+| :---: | :---: | :--- | :--- |
+| **`cat`** | **`dog`** | **D**ocument **O**bservation **G**ateway | Feline `cat` inverted to loyal, guardian `dog`. |
+| **`type`** | **`same`** | **S**ynchronous **A**rtifact **M**atching **E**ngine | Varied `type` inverted to identical `same`. |
+| **`rm`** | **`hn`** | **H**old **N**ode | Destroy `rm` inverted to holding state. |
+| **`del`** | **`sav`** | **S**patial **A**rchive **V**ault | Delete inverted to saving and reclaiming. |
+| **`echo`** | **`mute`** | **M**essage **U**tility **T**ransmission **E**mission | Loud echo inverted to quiet transmission. |
+| **`pwd`** | **`gen`** | **G**eographic **E**ntity **N**avigator | Static current working directory inverted to genesis origin. |
+| **`path`** | **`still`** | **S**patial **T**rajectory **I**mmutable **L**ocation **L**ink | Wandering path inverted to frozen anchor (`still`). |
+| **`string`** | **`hunk`** | **H**ierarchical **U**nified **N**on-volatile **K**ernel | Thin dynamic string inverted to solid block (`hunk`). |
+| **`float`** | **`sink`** | **S**ub-**I**ntegral **N**umeric **K**not | Floating on surface inverted to deep grounded anchor (`sink`). |
+| **`double`** | **`single`**| **S**calar **I**nvariant **N**umeric **G**rounded **L**ine-**E**ntity | Double size inverted to atomic pure scalar (`single`). |
+
+---
+
+## 5. Live Code Demonstration
 
 ```obselete
-// main.obs - Sovereign Quantum Router
-fn route_quantum(id: quant, target: rasta, is_active: tik, q: qubit) -> quant {
+// main.obs - Sovereign Quantum Router with Polar Opposite Types
+fn route_quantum(
+    id: quant, 
+    path_coord: still, 
+    raw_payload: hunk, 
+    fast_acc: sink, 
+    deep_acc: single, 
+    is_active: tik, 
+    q: qubit
+) -> sink {
     if is_active {
-        let measured: tik = q_measure(q); // Quantum measurement collapses to tik
+        let measured: tik = q_measure(q);
         if measured {
-            return id + 10;
+            return fast_acc;
         } else {
-            return id;
+            return 0.0;
         }
     } else {
-        return 0;
+        return 0.0;
     }
 }
 ```
