@@ -4,22 +4,31 @@ use obselete::{check, compile_to_bytecode, parse, run_vm, tokenize};
 
 fn main() {
     let args: Vec<String> = env::args().collect();
-    if args.len() < 2 {
-        println!("OBSELETE Stage 0 Compiler & VM");
-        println!("  - Phase 1: Lexer & Tokenizer");
-        println!("  - Phase 2: Pratt Parser & AST");
+    if args.len() < 2 || args[1] == "--help" || args[1] == "-h" {
+        println!("OBSELETE Stage 0 Sovereign Compiler & VM (cork/obs)");
+        println!("  - Phase 1: Lexer & Monotonic Tokenizer");
+        println!("  - Phase 2: Pratt Precedence Parser & Monomorphic AST");
         println!("  - Phase 3: Semantic Analyzer & Linear Type Checker");
-        println!("  - Phase 4: Bytecode Compiler & Lightweight VM");
+        println!("  - Phase 4: Bytecode Compiler & Lightweight Adjoint VM");
         println!("  - Phase 5: Sovereign Codegen (.non Native Omni-Node & .nox Native Omnimodal eXecutable)");
         println!("  - Phase 6: Sovereign Orchestration (.flow Fast Linear Orchestration Waveform)");
+        println!("  - Phase 7: Quantum Affine No-Cloning Superposition");
+        println!("  - Phase 8: Sovereign Types (quant, rasta, tik, still, hunk, sink, single)");
+        println!("  - Phase 9: 28 Primordial Chthonic Primitives (achlys, nyx, moros, lethes, chaos)");
         println!("\nUsage:");
-        println!("  obselete --run \"<code>\"           Execute code directly in Time-Travel VM");
-        println!("  obselete --eval \"<code>\"          Run full 5-stage verification & dump");
-        println!("  obselete --emit-non <out.non> \"<code>\"  Emit .non (Native Omni-Node) universal binary");
-        println!("  obselete --emit-nox <out.nox> \"<code>\"  Emit .nox (Native Omnimodal eXecutable) bare-metal binary");
-        println!("  obselete --flow <file.flow>      Execute sovereign .flow automation pipeline");
-        println!("  obselete --live                  Launch L.I.V.E. (Live Invertible Vector Environment)");
-        println!("  obselete <file.obs>             Compile & execute file");
+        println!("  cork / obs --live                  Launch L.I.V.E. (Live Invertible Vector Environment)");
+        println!("  cork / obs --flow <file.flow>      Execute sovereign .flow automation pipeline");
+        println!("  cork / obs --run \"<code>\"           Execute code directly in Time-Travel VM");
+        println!("  cork / obs --eval \"<code>\"          Run full verification & VM execution");
+        println!("  cork / obs --emit-non <out.non> \"<code>\"  Emit .non (Native Omni-Node) universal binary");
+        println!("  cork / obs --emit-nox <out.nox> \"<code>\"  Emit .nox (Native Omnimodal eXecutable) binary");
+        println!("  cork / obs <file.obs>              Compile & execute sovereign file");
+        return;
+    }
+
+    if args[1] == "--version" || args[1] == "-v" {
+        println!("OBSELETE Sovereign Engine v0.1.0-alpha (cork/obs)");
+        println!("Architecture: Pure 0-dependency | Physics: Quantum Affine Superposition | Runtime: L.I.V.E.");
         return;
     }
 
