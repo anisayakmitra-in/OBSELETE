@@ -18,7 +18,13 @@ fn main() {
         println!("  obselete --emit-non <out.non> \"<code>\"  Emit .non (Native Omni-Node) universal binary");
         println!("  obselete --emit-nox <out.nox> \"<code>\"  Emit .nox (Native Omnimodal eXecutable) bare-metal binary");
         println!("  obselete --flow <file.flow>      Execute sovereign .flow automation pipeline");
+        println!("  obselete --live                  Launch L.I.V.E. (Live Invertible Vector Environment)");
         println!("  obselete <file.obs>             Compile & execute file");
+        return;
+    }
+
+    if args[1] == "--live" || args[1] == "live" {
+        obselete::live::start_live_cockpit();
         return;
     }
 
