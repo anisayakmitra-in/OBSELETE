@@ -493,6 +493,10 @@ impl<'a> Parser<'a> {
                 self.advance();
                 Ok(Type::Named(name))
             }
+            TokenKind::True => {
+                self.advance();
+                Ok(Type::Named("tik".to_string()))
+            }
             _ => Err(ParseError::new(
                 format!("Expected type name, found {:?}", tok.kind),
                 tok.span,

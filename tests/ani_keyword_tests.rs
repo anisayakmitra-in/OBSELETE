@@ -57,3 +57,23 @@ fn test_ani_with_primordial_and_sovereign_types() {
     let res = run_vm(&bc).unwrap();
     assert_eq!(res, VmValue::Int(100));
 }
+
+#[test]
+fn test_pure_sovereign_syntax_with_ferot_and_tik() {
+    let src = r#"
+        ani apex() -> quant {
+            let is_valid: tik = tik;
+            if is_valid {
+                ferot 888;
+            } else {
+                ferot 0;
+            }
+        }
+    "#;
+    let tokens = tokenize(src).unwrap();
+    let ast = parse(&tokens).unwrap();
+    let typed = check(&ast).unwrap();
+    let bc = compile_to_bytecode(&typed).unwrap();
+    let res = run_vm(&bc).unwrap();
+    assert_eq!(res, VmValue::Int(888));
+}
