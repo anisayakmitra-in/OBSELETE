@@ -12,6 +12,7 @@ pub mod wasm_emitter;
 pub mod native_emitter;
 pub mod flow;
 pub mod live;
+pub mod primordial;
 
 pub use token::{Span, Token, TokenKind};
 pub use lexer::{tokenize, LexError, LexErrorKind};

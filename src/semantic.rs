@@ -357,6 +357,8 @@ impl TypeChecker {
                         sym.consumed = true;
                     }
                     Ok(sym.ty.clone())
+                } else if let Some((_, ret_ty)) = crate::primordial::lookup_primordial(name) {
+                    Ok(ret_ty)
                 } else {
                     Err(TypeError::new(
                         TypeErrorKind::UndefinedSymbol(name.clone()),
@@ -454,6 +456,13 @@ impl TypeChecker {
                             ));
                         }
                         return Ok(SemType::Bool);
+                    }
+
+                    if let Some((_, ret_ty)) = crate::primordial::lookup_primordial(fn_name) {
+                        for arg in args {
+                            self.check_expression(arg)?;
+                        }
+                        return Ok(ret_ty);
                     }
 
                     if let Some(cap_kind) = crate::capabilities::is_io_operation(fn_name) {
