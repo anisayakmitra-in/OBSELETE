@@ -1,0 +1,21 @@
+pub mod token;
+pub mod lexer;
+pub mod ast;
+pub mod parser;
+pub mod types;
+pub mod semantic;
+pub mod bytecode;
+pub mod vm;
+pub mod capabilities;
+pub mod slop_filter;
+pub mod wasm_emitter;
+pub mod native_emitter;
+
+pub use token::{Span, Token, TokenKind};
+pub use lexer::{tokenize, LexError, LexErrorKind};
+pub use ast::*;
+pub use parser::{parse, parse_expr, parse_block, ParseError};
+pub use types::*;
+pub use semantic::check;
+pub use bytecode::{BytecodeModule, CodegenError, CompiledFunction, OpCode, Value};
+pub use vm::{compile_to_bytecode, run_vm, Vm, VmError, VmValue};

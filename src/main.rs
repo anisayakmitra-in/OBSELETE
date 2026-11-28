@@ -1,0 +1,196 @@
+use std::env;
+use std::fs;
+use obselete::{check, compile_to_bytecode, parse, run_vm, tokenize};
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 2 {
+        println!("OBSELETE Stage 0 Compiler & VM");
+        println!("  - Phase 1: Lexer & Tokenizer");
+        println!("  - Phase 2: Pratt Parser & AST");
+        println!("  - Phase 3: Semantic Analyzer & Linear Type Checker");
+        println!("  - Phase 4: Bytecode Compiler & Lightweight VM");
+        println!("  - Phase 5: Universal Codegen (Native .exe & WebAssembly .wasm)");
+        println!("\nUsage:");
+        println!("  obselete --run \"<code>\"           Execute code directly in VM");
+        println!("  obselete --eval \"<code>\"          Run full 5-stage verification & dump");
+        println!("  obselete --emit-wasm <out.wasm> \"<code>\"  Emit raw Wasm binary from scratch");
+        println!("  obselete --emit-exe <out.exe> \"<code>\"    Emit raw PE32+ .exe binary from scratch");
+        println!("  obselete <file.obs>             Compile & execute file");
+        return;
+    }
+
+    let is_emit_wasm = args[1] == "--emit-wasm";
+    let is_emit_exe = args[1] == "--emit-exe";
+    let is_run_mode = args[1] == "--run";
+    let is_eval_mode = args[1] == "--eval";
+
+    let (source, output_target) = if is_emit_wasm || is_emit_exe {
+        if args.len() < 4 {
+            eprintln!("Error: --emit flag requires output file path and code argument.");
+            std::process::exit(1);
+        }
+        (args[3].clone(), Some(args[2].clone()))
+    } else if is_run_mode || is_eval_mode {
+        if args.len() < 3 {
+            eprintln!("Error: flag requires code string argument.");
+            std::process::exit(1);
+        }
+        (args[2].clone(), None)
+    } else {
+        match fs::read_to_string(&args[1]) {
+            Ok(content) => (content, None),
+            Err(e) => {
+                eprintln!("Error reading file '{}': {}", args[1], e);
+                std::process::exit(1);
+            }
+        }
+    };
+
+    if !is_run_mode {
+        println!("=== Stage 1: Tokenizing Source ===");
+    }
+    let tokens = match tokenize(&source) {
+        Ok(t) => {
+            if !is_run_mode {
+                println!("  [OK] Successfully lexed {} tokens.", t.len());
+            }
+            t
+        }
+        Err(err) => {
+            eprintln!(
+                "  [FAIL] Lexer Error: {:?} at line {}:{} (bytes {}..{})",
+                err.kind, err.span.line, err.span.col, err.span.start, err.span.end
+            );
+            std::process::exit(1);
+        }
+    };
+
+    if !is_run_mode {
+        println!("\n=== Stage 2: Parsing into AST ===");
+    }
+    let program = match parse(&tokens) {
+        Ok(p) => {
+            if !is_run_mode {
+                println!("  [OK] Successfully parsed {} top-level items.", p.items.len());
+            }
+            p
+        }
+        Err(err) => {
+            eprintln!(
+                "  [FAIL] Parser Error: {} at line {}:{} (bytes {}..{})",
+                err.message, err.span.line, err.span.col, err.span.start, err.span.end
+            );
+            std::process::exit(1);
+        }
+    };
+
+    if !is_run_mode {
+        println!("\n=== Stage 2.5: Anti-Slop AST Density Analysis ===");
+    }
+    match obselete::slop_filter::analyze_slop(&program, 0.20) {
+        Ok(metrics) => {
+            if !is_run_mode {
+                println!(
+                    "  [OK] AST Information Density: {:.2} (Total Nodes: {}, Unique Transitions: {})",
+                    metrics.density, metrics.total_nodes, metrics.unique_transitions
+                );
+            }
+        }
+        Err(err) => {
+            eprintln!("  [REJECTED] Anti-Slop Violation: {}", err.message);
+            std::process::exit(1);
+        }
+    }
+
+    if !is_run_mode {
+        println!("\n=== Stage 3: Semantic & Linear Safety Verification ===");
+    }
+    let typed_program = match check(&program) {
+        Ok(tp) => {
+            if !is_run_mode && !is_emit_wasm && !is_emit_exe {
+                println!(
+                    "  [OK] Successfully verified {} function(s) with full linear memory safety!",
+                    tp.functions.len()
+                );
+                for func in &tp.functions {
+                    println!("    * fn {}: return type {:?}", func.name, func.ret_type);
+                }
+            }
+            tp
+        }
+        Err(err) => {
+            eprintln!(
+                "  [FAIL] Type/Semantic Error: {:?} at line {}:{} (bytes {}..{})",
+                err.kind, err.span.line, err.span.col, err.span.start, err.span.end
+            );
+            std::process::exit(1);
+        }
+    };
+
+    if is_emit_wasm {
+        let wasm_bytes = match obselete::wasm_emitter::emit_wasm(&typed_program) {
+            Ok(bytes) => bytes,
+            Err(e) => {
+                eprintln!("  [FAIL] WebAssembly Emission Error: {:?}", e);
+                std::process::exit(1);
+            }
+        };
+        let out_path = output_target.expect("target file path");
+        fs::write(&out_path, &wasm_bytes).expect("Failed to write wasm output");
+        println!("[SUCCESS] Emitted {} bytes of raw WebAssembly to '{}'", wasm_bytes.len(), out_path);
+        return;
+    }
+
+    if is_emit_exe {
+        let exe_bytes = match obselete::native_emitter::emit_pe_exe(&typed_program) {
+            Ok(bytes) => bytes,
+            Err(e) => {
+                eprintln!("  [FAIL] Native PE .exe Emission Error: {:?}", e);
+                std::process::exit(1);
+            }
+        };
+        let out_path = output_target.expect("target file path");
+        fs::write(&out_path, &exe_bytes).expect("Failed to write exe output");
+        println!("[SUCCESS] Emitted {} bytes of raw standalone PE32+ .exe to '{}'", exe_bytes.len(), out_path);
+        return;
+    }
+
+    if !is_run_mode {
+        println!("\n=== Stage 4: Bytecode Compilation ===");
+    }
+    let bytecode = match compile_to_bytecode(&typed_program) {
+        Ok(bc) => {
+            if !is_run_mode {
+                println!(
+                    "  [OK] Compiled {} function(s) with {} constant(s).",
+                    bc.functions.len(),
+                    bc.constants.len()
+                );
+            }
+            bc
+        }
+        Err(err) => {
+            eprintln!("  [FAIL] Codegen Error: {}", err.message);
+            std::process::exit(1);
+        }
+    };
+
+    if !is_run_mode {
+        println!("\n=== Stage 5: VM Execution ===");
+    }
+    match run_vm(&bytecode) {
+        Ok(val) => {
+            if is_run_mode {
+                println!("{:?}", val);
+            } else {
+                println!("  [VM Result]: {:?}", val);
+                println!("\n[SUCCESS] OBSELETE Stage 0 Compilation & VM Execution Complete!");
+            }
+        }
+        Err(err) => {
+            eprintln!("  [VM Runtime Error]: {}", err.message);
+            std::process::exit(1);
+        }
+    }
+}
