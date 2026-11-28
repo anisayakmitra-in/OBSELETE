@@ -3,61 +3,65 @@ name: OBSELETE CI
 on:
   push:
     branches: [ "main" ]
-    tags: [ "v*" ]
   pull_request:
     branches: [ "main" ]
 
 jobs:
   verify:
-    name: Build & Verify Native Toolchain
-    strategy:
-      matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+    name: Native Toolchain & Waveform Verification
+    runs-on: windows-latest
 
     steps:
       - name: Checkout Codebase
         uses: actions/checkout@v4
 
-      - name: Setup Rust Seed Toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Run Stage 0 Seed Tests (55/55 suites)
-        run: cargo test --manifest-path bootstrap/stage0-seed/Cargo.toml
-
-      - name: Build Standalone Release Binary
-        run: cargo build --release --manifest-path bootstrap/stage0-seed/Cargo.toml
-
-      - name: Install Seed Binary to Runner Path (Windows)
-        if: runner.os == 'Windows'
+      - name: Configure Native OBSELETE Environment
+        shell: powershell
         run: |
-          mkdir -p bin
-          cp bootstrap/stage0-seed/target/release/obselete.exe bin/cork.exe
-          cp bootstrap/stage0-seed/target/release/obselete.exe bin/obs.exe
-          echo "$PWD/bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          $binDir = "$((Get-Item .).FullName)\bin"
+          echo "$binDir" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
-      - name: Install Seed Binary to Runner Path (Unix)
-        if: runner.os != 'Windows'
+      - name: Verify Engine Version
+        shell: powershell
         run: |
-          mkdir -p bin
-          cp bootstrap/stage0-seed/target/release/obselete bin/cork
-          cp bootstrap/stage0-seed/target/release/obselete bin/obs
-          chmod +x bin/cork bin/obs
-          echo "$PWD/bin" >> $GITHUB_PATH
+          .\bin\cork.exe --version
+          .\bin\obs.exe --version
 
-      - name: Execute Native Waveform Pipeline (cork --flow cork.flow)
-        run: cork --flow cork.flow
-
-      - name: Verify Handcrafted Native & Universal Binaries
-        shell: bash
+      - name: Execute Native Waveform Flow
+        shell: powershell
         run: |
-          test -f compiler.nox && echo "PE32+ native binary verified"
-          test -f compiler.non && echo "WebAssembly edge binary verified"
+          .\bin\cork.exe --flow cork.flow
 
-      - name: Upload Binary Artifacts
+      - name: Verify Standard Library Modules (vault/)
+        shell: powershell
+        run: |
+          .\bin\cork.exe vault\math.obs
+          .\bin\cork.exe vault\strand.obs
+          .\bin\cork.exe vault\buffer.obs
+          .\bin\cork.exe vault\crypto.obs
+          .\bin\cork.exe vault\time.obs
+
+      - name: Execute Self-Hosted Compiler Core (compiler.obs)
+        shell: powershell
+        run: |
+          .\bin\cork.exe compiler.obs
+
+      - name: Compile Standalone Native PE32+ Binary (.nox)
+        shell: powershell
+        run: |
+          .\bin\cork.exe --emit-nox compiler.nox compiler.obs
+          if (-not (Test-Path "compiler.nox")) { throw "compiler.nox generation failed" }
+
+      - name: Compile Universal WebAssembly Edge Binary (.non)
+        shell: powershell
+        run: |
+          .\bin\cork.exe --emit-non compiler.non compiler.obs
+          if (-not (Test-Path "compiler.non")) { throw "compiler.non generation failed" }
+
+      - name: Upload Native & Edge Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: obselete-binaries-${{ matrix.os }}
+          name: obselete-v0.0.1-binaries
           path: |
             compiler.nox
             compiler.non

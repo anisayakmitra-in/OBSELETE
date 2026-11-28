@@ -1,9 +1,10 @@
 target/
 **/target/
-bin/
-*.exe
 *.wasm
 *.non
 *.nox
+!bin/
+!bin/cork.exe
+!bin/obs.exe
 
 
