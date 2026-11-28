@@ -9,7 +9,7 @@
 \____/_____//____/_____//_____/_____/ /_/ /_____/   
 ```
 
-> *"Every 1970s relic — from `cd`, `ls`, and `cat` to `.exe`, `.wasm`, `.yml`, `eval`, `fn`, `return`, `struct`, and `main` — has been purged and superseded by pure sovereign architecture."*
+> *"Every 1970s relic — from `cd`, `ls`, and `cat` to `.exe`, `.wasm`, `.yml`, `eval`, `fn`, `return`, `struct`, `enum`, `while`, and `main` — has been purged and superseded by pure, classic, sovereign systems architecture."*
 
 ---
 
@@ -29,7 +29,7 @@ These commands are natively registered in your global environment. No legacy too
 | **`pwd`** | **`kothay`** | **K**ernel **O**perational **T**opology & **H**ierarchy **A**nchor **Y**ield | Yields current active spatial coordinate. | `kothay` |
 | **`cmd` / `bash`** | **`live`** | **L**ive **I**nvertible **V**ector **E**nvironment | Launches interactive time-travel cockpit shell. | `live` |
 | **`cargo` / `npm`** | **`cork`** | **C**ore **O**rchestration & **R**untime **K**ernel | Compiles, tests, and orchestrates sovereign projects. | `cork --live` |
-| **`eval` / `run`** | **`shade`** | **S**overeign **H**euristic **A**nalysis & **D**ynamic **E**xecution | Immediately executes code within five-stage sovereign pipeline. | `shade "ani apex() -> quant { ferot 42; }"` |
+| **`eval` / `run`** | **`shade`** | **S**overeign **H**euristic **A**nalysis & **D**ynamic **E**xecution | Immediately executes code within five-stage sovereign pipeline. | `shade "ani apex() -> quant { emit 42; }"` |
 
 ---
 
@@ -44,23 +44,22 @@ These commands are natively registered in your global environment. No legacy too
 
 ---
 
-## 3. The Sovereign Syntax Hierarchy & Keywords (All Full Forms)
+## 3. The Sovereign Syntax Hierarchy & Classic Keywords (Zero Archaic Tokens)
 
-Every syntactic token in OBSELETE carries a foundational sovereign full form:
+Every syntactic keyword in OBSELETE is clean, classic, and backed by a foundational systems backronym:
 
 | Sovereign Keyword | Archaic Legacy | Sovereign Identity | Full Form | Computational Meaning |
 | :---: | :---: | :---: | :--- | :--- |
 | **`ani`** | `fn` | **A.N.I.** | **A**tomic **N**odal **I**nstruction | Declares an invokable sovereign function routine / node. |
-| **`main`** | `main` | **M.A.I.N.** | **M**aster **A**ctivation & **I**nvariant **N**exus | Canonical root execution entry point of the binary. |
-| **`nexus`** / **`apex`**| `main` | **N.E.X.U.S.** | **N**etwork **E**ntry **X**-point & **U**nified **S**tate | Sovereign alias for root entry point. |
-| **`ferot`** | `return` | **F.E.R.O.T.** | **F**rame **E**xecution **R**esult **O**utput **T**ransfer | Yields computed stack frame value to caller. |
-| **`dhaat`** | `struct` | **D.H.A.A.T.** | **D**ata **H**ierarchy & **A**llocation **A**ggregate **T**emplate | Heterogeneous record data layout template. |
-| **`bhed`** | `enum` | **B.H.E.D.** | **B**ranching **H**eterogeneous **E**ntity **D**isjunction | Algebraic sum type with distinct tagged variants. |
-| **`jaat`** | `type` | **J.A.A.T.** | **J**unction & **A**bstract **A**xiomatic **T**ype | Type alias and signature declaration. |
-| **`sthir`** | `const` | **S.T.H.I.R.** | **S**tatic **T**ruth & **H**ardware **I**nvariant **R**egister | Compile-time immutable constant scalar. |
-| **`jawtokh`** | `while` | **J.A.W.T.O.K.H.** | **J**ourney & **A**ssertion **W**aveform **T**ill **O**perator **K**ey **H**alt | Predicate-driven iterative execution loop. |
-| **`chalo`** | `for` | **C.H.A.L.O.** | **C**ontinuous **H**ierarchical **A**ddress **L**oop **O**perator | Monotonic range iterator. |
-| **`maajhe`** | `in` | **M.A.A.J.H.E.** | **M**emory **A**ddress **A**rray **J**unction & **H**op **E**lement | Membership and domain traversal anchor. |
+| **`apex`** / **`nexus`**| `main` | **A.P.E.X.** | **A**rchitectural **P**rimary **EX**ecution | Canonical root execution entry point of the binary. |
+| **`emit`** | `return` | **E.M.I.T.** | **E**xecution **M**emory & **I**nstruction **T**ransfer | Yields computed stack frame value cleanly to caller. |
+| **`form`** | `struct` | **F.O.R.M.** | **F**ixed **O**rdinal **R**ecord **M**atrix | Heterogeneous record data layout template. |
+| **`prism`** | `enum` | **P.R.I.S.M.** | **P**olymorphic **R**epresentation of **I**ndexed **S**tate **M**odes | Algebraic sum type with distinct tagged state variants. |
+| **`axiom`** | `type` | **A.X.I.O.M.** | **A**bstract **X**-type **I**nvariant **O**perational **M**odel | Type alias and signature declaration. |
+| **`canon`** | `const` | **C.A.N.O.N.** | **C**ompile-time **A**ligned **N**umeric & **O**rdinal **N**ode | Compile-time immutable constant scalar. |
+| **`spin`** | `while` | **S.P.I.N.** | **S**tate **P**redicate **I**terative **N**exus | Predicate-driven iterative execution loop. |
+| **`scan`** | `for` | **S.C.A.N.** | **S**equential **C**omputation & **A**ddress **N**avigation | Monotonic range iterator. |
+| **`over`** | `in` | **O.V.E.R.** | **O**rdinal **V**ector **E**lement **R**ange | Domain traversal anchor. |
 | **`let`** | `let` | **L.E.T.** | **L**inear **E**ntity **T**ether | Binds an immutable value anchor to an identifier slot. |
 | **`mut`** | `mut` | **M.U.T.** | **M**utable **U**pdate **T**oken | Grants explicit state-modification permission to a slot. |
 | **`if`** | `if` | **I.F.** | **I**nvariant **F**ork | Conditional binary branch evaluating predicate condition. |
@@ -151,6 +150,17 @@ Built natively into the OBSELETE compiler and runtime, these 28 operations harne
 
 ```obselete
 // sovereign_service.obs - Pure Sovereign Syntax
+form PacketHeader {
+    route_id: quant,
+    payload_hash: hunk,
+}
+
+prism ExecutionTier {
+    Standard,
+    Accelerated,
+    Subterranean,
+}
+
 ani orchestrate_service(entropy_seed: quant, is_live: tik, q: qubit) -> quant {
     // Assert sovereign invariant
     lament(is_live, "Service cannot run in unverified state");
@@ -171,23 +181,23 @@ ani orchestrate_service(entropy_seed: quant, is_live: tik, q: qubit) -> quant {
     if q_state {
         // Scrub intermediate entropy in River Lethes
         let scrubbed: quant = lethes(perturbed_seed);
-        ferot scrubbed + 777;
+        emit scrubbed + 777;
     } else {
         // Log telemetry span
         elegy("quantum_collapse_zero");
-        ferot 0;
+        emit 0;
     }
 }
 
 ani apex() -> quant {
-    ferot 1337;
+    emit 1337;
 }
 ```
 
 ### Build, Test & Execute:
 ```powershell
 # 1. Run sovereign code in S.H.A.D.E. (replaces legacy eval)
-shade "ani apex() -> quant { let ok: tik = tik; if ok { ferot 777; } else { ferot 0; } }"
+shade "ani apex() -> quant { emit 42; }"
 
 # 2. Compile to baremetal native .nox
 cork --emit-nox service.nox sovereign_service.obs

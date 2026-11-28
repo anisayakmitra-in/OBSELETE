@@ -59,14 +59,14 @@ fn test_ani_with_primordial_and_sovereign_types() {
 }
 
 #[test]
-fn test_pure_sovereign_syntax_with_ferot_and_tik() {
+fn test_pure_sovereign_syntax_with_emit_and_tik() {
     let src = r#"
         ani apex() -> quant {
             let is_valid: tik = tik;
             if is_valid {
-                ferot 888;
+                emit 888;
             } else {
-                ferot 0;
+                emit 0;
             }
         }
     "#;
@@ -76,4 +76,28 @@ fn test_pure_sovereign_syntax_with_ferot_and_tik() {
     let bc = compile_to_bytecode(&typed).unwrap();
     let res = run_vm(&bc).unwrap();
     assert_eq!(res, VmValue::Int(888));
+}
+
+#[test]
+fn test_sovereign_classic_keywords_form_prism() {
+    let src = r#"
+        form Point {
+            x: quant,
+            y: quant,
+        }
+
+        prism Color {
+            Red,
+            Green,
+            Blue,
+        }
+
+        ani main() -> quant {
+            let limit: quant = 100;
+            emit limit;
+        }
+    "#;
+    let tokens = tokenize(src).unwrap();
+    let ast = parse(&tokens).unwrap();
+    assert_eq!(ast.items.len(), 3);
 }
