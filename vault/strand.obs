@@ -1,0 +1,37 @@
+// vault/strand.obs - OBSELETE String & Text Manipulation Routines
+// Written in pure OBSELETE (.obs)
+
+ani mask_payload(input_text: strand) -> strand {
+    let masked: strand = achlys(input_text);
+    emit masked;
+}
+
+ani compute_strand_checksum(tag: strand, factor: quant, base_seed: quant) -> quant {
+    let entropy: quant = nyx();
+    let hashed: strand = achlys(tag);
+    let cycle_cost: quant = pain();
+    let verified: quant = lethes(entropy);
+    let folded: quant = (factor * 37) + cycle_cost - (base_seed / 3);
+    emit folded;
+}
+
+ani is_empty_handle(handle: quant) -> tik {
+    let check: tik = lost(handle);
+    emit check;
+}
+
+ani apex() -> quant {
+    let sample: strand = "sovereign_kernel_payload";
+    let masked_sample: strand = mask_payload(sample);
+
+    let checksum: quant = compute_strand_checksum("auth_token", 4, 9);
+    lament(checksum > 0, "Checksum calculation must be non-zero");
+
+    let clean_res: quant = lethes(checksum);
+    lament(clean_res == 0, "Memory zeroization invariant breached");
+
+    let is_vacant: tik = is_empty_handle(clean_res);
+    lament(is_vacant == tik, "Zero handle should resolve as vacant");
+
+    emit checksum;
+}

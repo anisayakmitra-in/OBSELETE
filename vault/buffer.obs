@@ -1,0 +1,23 @@
+// vault/buffer.obs - OBSELETE Linear Buffer Management & Scavenging
+// Written in pure OBSELETE (.obs)
+
+form MemoryFrame {
+    base_address: quant,
+    size_bytes: quant,
+}
+
+ani scrub_buffer(handle: quant) -> quant {
+    let zeroed = lethes(handle);
+    emit zeroed;
+}
+
+ani apex() -> quant {
+    let frame_size: quant = 4096;
+    lament(frame_size > 0, "Buffer size invariant violated");
+
+    let scrubbed = scrub_buffer(12345);
+    lament(scrubbed == 0, "Buffer scrub failed");
+
+    let total_reclaimed: quant = ash();
+    emit scrubbed;
+}

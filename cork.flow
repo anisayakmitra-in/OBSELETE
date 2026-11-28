@@ -2,8 +2,17 @@
 // Zero TOML. Zero YAML. 100% Native Waveform Syntax.
 
 flow obselete {
-    step verify {
+    step verify_eval {
         action: "cork --shade \"ani apex() -> quant { emit 42; }\""
+    }
+    step verify_vault_math {
+        action: "cork vault/math.obs"
+    }
+    step verify_vault_strand {
+        action: "cork vault/strand.obs"
+    }
+    step verify_vault_buffer {
+        action: "cork vault/buffer.obs"
     }
     step self_host {
         action: "cork compiler.obs"

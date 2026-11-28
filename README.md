@@ -37,27 +37,28 @@ An independent, zero-dependency systems programming language and toolchain featu
 
 ## Quick Start
 
-### Build & Installation
+### Native Orchestration (`cork.flow`)
 ```powershell
-# Compile the toolchain
-cargo build --release
-
-# Run test suite (55 tests across 14 suites)
-cargo test
+# Execute the native OBSELETE project pipeline (Zero TOML, Zero YAML)
+cork --flow cork.flow
 ```
 
-### CLI Commands (`cork` / `obs` / `shade`)
+### Direct Execution & Compilation (`cork` / `obs` / `shade`)
 ```powershell
 # 1. Execute code immediately in S.H.A.D.E.
 shade "ani apex() -> quant { emit 42; }"
 
-# 2. Build standalone native machine executable (.nox)
+# 2. Compile standalone native machine executable (.nox PE32+)
 cork --emit-nox app.nox app.obs
 
-# 3. Build universal edge sandbox binary (.non)
+# 3. Compile universal edge sandbox binary (.non WebAssembly)
 cork --emit-non app.non app.obs
 
-# 4. Launch interactive time-travel cockpit
+# 4. Execute standard library modules in vault/
+cork vault/math.obs
+cork vault/strand.obs
+cork vault/buffer.obs
+```
 cork --live
 
 # 5. Run declarative orchestration pipeline
