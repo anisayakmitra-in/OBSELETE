@@ -10,22 +10,22 @@ fn main() {
         println!("  - Phase 2: Pratt Parser & AST");
         println!("  - Phase 3: Semantic Analyzer & Linear Type Checker");
         println!("  - Phase 4: Bytecode Compiler & Lightweight VM");
-        println!("  - Phase 5: Universal Codegen (Native .exe & WebAssembly .wasm)");
+        println!("  - Phase 5: Sovereign Codegen (.non Native Omni-Node & .nox Native Omnimodal eXecutable)");
         println!("\nUsage:");
-        println!("  obselete --run \"<code>\"           Execute code directly in VM");
+        println!("  obselete --run \"<code>\"           Execute code directly in Time-Travel VM");
         println!("  obselete --eval \"<code>\"          Run full 5-stage verification & dump");
-        println!("  obselete --emit-wasm <out.wasm> \"<code>\"  Emit raw Wasm binary from scratch");
-        println!("  obselete --emit-exe <out.exe> \"<code>\"    Emit raw PE32+ .exe binary from scratch");
+        println!("  obselete --emit-non <out.non> \"<code>\"  Emit .non (Native Omni-Node) universal binary");
+        println!("  obselete --emit-nox <out.nox> \"<code>\"  Emit .nox (Native Omnimodal eXecutable) bare-metal binary");
         println!("  obselete <file.obs>             Compile & execute file");
         return;
     }
 
-    let is_emit_wasm = args[1] == "--emit-wasm";
-    let is_emit_exe = args[1] == "--emit-exe";
+    let is_emit_non = args[1] == "--emit-non" || args[1] == "--emit-wasm";
+    let is_emit_nox = args[1] == "--emit-nox" || args[1] == "--emit-exe";
     let is_run_mode = args[1] == "--run";
     let is_eval_mode = args[1] == "--eval";
 
-    let (source, output_target) = if is_emit_wasm || is_emit_exe {
+    let (source, output_target) = if is_emit_non || is_emit_nox {
         if args.len() < 4 {
             eprintln!("Error: --emit flag requires output file path and code argument.");
             std::process::exit(1);
@@ -108,7 +108,7 @@ fn main() {
     }
     let typed_program = match check(&program) {
         Ok(tp) => {
-            if !is_run_mode && !is_emit_wasm && !is_emit_exe {
+            if !is_run_mode && !is_emit_non && !is_emit_nox {
                 println!(
                     "  [OK] Successfully verified {} function(s) with full linear memory safety!",
                     tp.functions.len()
@@ -128,31 +128,31 @@ fn main() {
         }
     };
 
-    if is_emit_wasm {
-        let wasm_bytes = match obselete::wasm_emitter::emit_wasm(&typed_program) {
+    if is_emit_non {
+        let non_bytes = match obselete::wasm_emitter::emit_wasm(&typed_program) {
             Ok(bytes) => bytes,
             Err(e) => {
-                eprintln!("  [FAIL] WebAssembly Emission Error: {:?}", e);
+                eprintln!("  [FAIL] .non (Native Omni-Node) Emission Error: {:?}", e);
                 std::process::exit(1);
             }
         };
         let out_path = output_target.expect("target file path");
-        fs::write(&out_path, &wasm_bytes).expect("Failed to write wasm output");
-        println!("[SUCCESS] Emitted {} bytes of raw WebAssembly to '{}'", wasm_bytes.len(), out_path);
+        fs::write(&out_path, &non_bytes).expect("Failed to write .non output");
+        println!("[SUCCESS] Emitted {} bytes of sovereign Native Omni-Node binary to '{}'", non_bytes.len(), out_path);
         return;
     }
 
-    if is_emit_exe {
-        let exe_bytes = match obselete::native_emitter::emit_pe_exe(&typed_program) {
+    if is_emit_nox {
+        let nox_bytes = match obselete::native_emitter::emit_pe_exe(&typed_program) {
             Ok(bytes) => bytes,
             Err(e) => {
-                eprintln!("  [FAIL] Native PE .exe Emission Error: {:?}", e);
+                eprintln!("  [FAIL] .nox (Native Omnimodal eXecutable) Emission Error: {:?}", e);
                 std::process::exit(1);
             }
         };
         let out_path = output_target.expect("target file path");
-        fs::write(&out_path, &exe_bytes).expect("Failed to write exe output");
-        println!("[SUCCESS] Emitted {} bytes of raw standalone PE32+ .exe to '{}'", exe_bytes.len(), out_path);
+        fs::write(&out_path, &nox_bytes).expect("Failed to write .nox output");
+        println!("[SUCCESS] Emitted {} bytes of sovereign Native Omnimodal eXecutable binary to '{}'", nox_bytes.len(), out_path);
         return;
     }
 

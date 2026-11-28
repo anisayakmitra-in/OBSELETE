@@ -14,8 +14,12 @@
 
 ## 1. What is OBSELETE?
 
-**File Extension:** `.obs`  
-**Full Form:**
+**Source Code Extension:** `.obs`  
+**Sovereign Compiled Output Formats:**
+- **`.non`** (**N**ative **O**mni-**N**ode): Universal sandboxed format (Replaces legacy `.wasm`, runs in browser, canvas, edge).
+- **`.nox`** (**N**ative **O**mnimodal e**X**ecutable): Bare-metal native format (Replaces legacy `.exe`, runs directly on CPU silicon).
+
+**Full Form of OBSELETE:**
 
 | Letter | Principle | Architectural Meaning |
 | :---: | :--- | :--- |
@@ -33,8 +37,8 @@
 ## 2. Core Capabilities
 
 ### A. Sovereign Handcrafted Codegen (No LLVM, No GCC, No MSVC)
-- **Frontend Target (`.wasm`)**: Handcrafted W3C WebAssembly binary emitter with LEB128 encoders (`--emit-wasm out.wasm`).
-- **Backend/Systems Target (`.exe`)**: Handcrafted Windows PE32+ (AMD64 / x86_64) executable emitter with native machine code instructions (`--emit-exe app.exe`).
+- **Universal Sandbox Target (`.non`)**: Handcrafted Native Omni-Node binary emitter (`--emit-non app.non`). Replaces `.wasm`.
+- **Baremetal Native Target (`.nox`)**: Handcrafted Native Omnimodal eXecutable binary emitter (`--emit-nox app.nox`). Replaces `.exe`.
 - **Time-Travel VM Target**: Interactive stack-based execution engine with state rewind capability (`--run "<code>"`).
 
 ### B. Anti-Slop Filter
@@ -68,11 +72,11 @@ cargo run -- --run "fn main() -> i32 { return 40 + 2; }"
 cargo run -- --run "fn fib(n: i32) -> i32 { if n <= 1 { return n; } else { return fib(n - 1) + fib(n - 2); } } fn main() -> i32 { return fib(6); }"
 # Output: Int(8)
 
-# 3. Emit pure standalone WebAssembly binary (zero external tools)
-cargo run -- --emit-wasm app.wasm "fn main() -> i32 { return 42; }"
+# 3. Emit pure standalone .non (Native Omni-Node) universal binary
+cargo run -- --emit-non app.non "fn main() -> i32 { return 42; }"
 
-# 4. Emit pure standalone Windows PE32+ .exe binary (zero external linker)
-cargo run -- --emit-exe app.exe "fn main() -> i32 { return 42; }"
+# 4. Emit pure standalone .nox (Native Omnimodal eXecutable) bare-metal binary
+cargo run -- --emit-nox app.nox "fn main() -> i32 { return 42; }"
 
 # 5. Run full 5-stage verification & AST density dump
 cargo run -- --eval "fn main() -> i32 { let mut x = 20; x = x + 22; return x; }"
