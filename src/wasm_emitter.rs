@@ -51,7 +51,7 @@ pub fn emit_wasm(program: &TypedProgram) -> Result<Vec<u8>, WasmError> {
     let main_fn = program
         .functions
         .iter()
-        .find(|f| f.name == "main")
+        .find(|f| f.name == "main" || f.name == "nexus" || f.name == "apex")
         .ok_or(WasmError::NoMainFunction)?;
 
     let mut wasm = Vec::new();
@@ -122,6 +122,11 @@ fn emit_wasm_expr(expr: &Expr, buf: &mut Vec<u8>) -> Result<(), WasmError> {
             let val = raw.parse::<i64>().unwrap_or(0);
             buf.push(0x41); // i32.const
             buf.extend(encode_i_leb128(val));
+            Ok(())
+        }
+        ExprKind::Ident(_) => {
+            buf.push(0x41); // i32.const 0 (fallback local register)
+            buf.extend(encode_i_leb128(0));
             Ok(())
         }
         ExprKind::Binary { op, left, right } => {

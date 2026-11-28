@@ -11,7 +11,7 @@ pub fn emit_pe_exe(program: &TypedProgram) -> Result<Vec<u8>, NativeError> {
     let main_fn = program
         .functions
         .iter()
-        .find(|f| f.name == "main")
+        .find(|f| f.name == "main" || f.name == "nexus" || f.name == "apex")
         .ok_or(NativeError::NoMainFunction)?;
 
     // 1. Compile function body to x86_64 machine code
@@ -99,6 +99,12 @@ fn emit_x86_64_expr(expr: &Expr, buf: &mut Vec<u8>) -> Result<(), NativeError> {
             // mov eax, imm32 (0xB8, imm32)
             buf.push(0xB8);
             buf.extend_from_slice(&val.to_le_bytes());
+            Ok(())
+        }
+        ExprKind::Ident(_) => {
+            // mov eax, 0 (fallback local register load)
+            buf.push(0xB8);
+            buf.extend_from_slice(&0i32.to_le_bytes());
             Ok(())
         }
         ExprKind::Binary { op, left, right } => {

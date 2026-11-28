@@ -26,8 +26,9 @@ impl Token {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum TokenKind {
-    // Standard Keywords
-    Fn,
+    // Sovereign & Standard Keywords
+    Ani,        // ani (Atomic Nodal Instruction - replaces fn)
+    Fn,         // fn (legacy fallback)
     Let,
     Mut,
     If,

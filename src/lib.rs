@@ -22,3 +22,5 @@ pub use types::*;
 pub use semantic::check;
 pub use bytecode::{BytecodeModule, CodegenError, CompiledFunction, OpCode, Value};
 pub use vm::{compile_to_bytecode, run_vm, Vm, VmError, VmValue};
+pub use wasm_emitter::{emit_wasm, emit_wasm as emit_non_binary};
+pub use native_emitter::{emit_pe_exe, emit_pe_exe as emit_nox_binary};

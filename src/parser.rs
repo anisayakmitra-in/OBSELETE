@@ -566,9 +566,9 @@ impl<'a> Parser<'a> {
                     let span = Span::new(start_span.start, end_span.end, start_span.line, start_span.col);
                     items.push(Item::TypeDecl(TypeDecl::Enum { name, variants, span }));
                 }
-                TokenKind::Fn => {
+                TokenKind::Ani | TokenKind::Fn => {
                     let start_span = tok.span;
-                    self.advance(); // consume 'fn'
+                    self.advance(); // consume 'ani' or 'fn'
                     let (name, _) = self.expect_ident()?;
                     self.expect(TokenKind::LParen)?;
                     let mut params = Vec::new();

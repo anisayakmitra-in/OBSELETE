@@ -18,8 +18,9 @@ fn main() {
         println!("\nUsage:");
         println!("  cork / obs --live                  Launch L.I.V.E. (Live Invertible Vector Environment)");
         println!("  cork / obs --flow <file.flow>      Execute sovereign .flow automation pipeline");
-        println!("  cork / obs --run \"<code>\"           Execute code directly in Time-Travel VM");
-        println!("  cork / obs --eval \"<code>\"          Run full verification & VM execution");
+        println!("  cork / obs --shade \"<code>\"        Execute code in S.H.A.D.E. (Sovereign Heuristic Analysis & Dynamic Execution)");
+        println!("  cork / obs --run \"<code>\"          Execute code directly in Time-Travel VM");
+        println!("  cork / obs --eval \"<code>\"         Compatibility alias for --shade");
         println!("  cork / obs --emit-non <out.non> \"<code>\"  Emit .non (Native Omni-Node) universal binary");
         println!("  cork / obs --emit-nox <out.nox> \"<code>\"  Emit .nox (Native Omnimodal eXecutable) binary");
         println!("  cork / obs <file.obs>              Compile & execute sovereign file");
@@ -71,7 +72,7 @@ fn main() {
     let is_emit_non = args[1] == "--emit-non" || args[1] == "--emit-wasm";
     let is_emit_nox = args[1] == "--emit-nox" || args[1] == "--emit-exe";
     let is_run_mode = args[1] == "--run";
-    let is_eval_mode = args[1] == "--eval";
+    let is_eval_mode = args[1] == "--shade" || args[1] == "shade" || args[1] == "--eval";
 
     let (source, output_target) = if is_emit_non || is_emit_nox {
         if args.len() < 4 {

@@ -140,6 +140,7 @@ impl<'a> Lexer<'a> {
         }
 
         let kind = match text.as_str() {
+            "ani" => TokenKind::Ani,
             "fn" => TokenKind::Fn,
             "let" => TokenKind::Let,
             "mut" => TokenKind::Mut,

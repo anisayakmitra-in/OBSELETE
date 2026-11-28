@@ -71,7 +71,7 @@ impl Compiler {
         let mut entry_point = None;
 
         for (idx, func) in typed.functions.iter().enumerate() {
-            if func.name == "main" {
+            if func.name == "main" || func.name == "nexus" || func.name == "apex" {
                 entry_point = Some(idx);
             }
             let compiled = self.compile_function(func)?;
