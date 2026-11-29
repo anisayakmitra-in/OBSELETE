@@ -32,6 +32,9 @@ flow obselete {
     step verify_vault_live {
         action: "cork vault/live.obs"
     }
+    step run_benchmarks {
+        action: "cork benchmarks/suite.obs"
+    }
     step self_host {
         action: "cork compiler.obs"
     }

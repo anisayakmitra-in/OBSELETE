@@ -44,6 +44,7 @@ jobs:
           .\bin\cork.exe vault\actor.obs
           .\bin\cork.exe vault\quantum.obs
           .\bin\cork.exe vault\live.obs
+          .\bin\cork.exe benchmarks\suite.obs
 
       - name: Execute Self-Hosted Compiler Core (compiler.obs)
         shell: powershell
