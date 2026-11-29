@@ -130,6 +130,15 @@ The standard library lives under `vault/` and follows strict modular boundaries:
 | **Actor** | `vault/actor.obs` | Concurrent message routing | Deterministic mailbox hash slots & watchdog heartbeats |
 | **Quantum** | `vault/quantum.obs` | Superposition mechanics | Hadamard normalization & compile-time No-Cloning |
 | **Live** | `vault/live.obs` | Adjoint runtime harness | Checkpoint coordinate snapshots & stack rewind |
+| **ELF** | `vault/elf.obs` | Linux binary synthesis | Bare-metal ELF64 header generation & page alignment |
+| **Vector** | `vault/vector.obs` | Dynamic resizable arrays | Geometric memory doubling & continuous bounds check |
+| **Result** | `vault/result.obs` | Sum-type error envelopes | Panic-free error handling & fallback recovery |
+| **OS** | `vault/os.obs` | System call abstractions | Virtual page offsets & linear capability gating |
+| **Verify** | `vault/verify.obs` | Formal invariant checking | Compile-time range proofs & bounds check elimination |
+| **LSP** | `vault/lsp.obs` | Language Server Protocol | JSON-RPC framing & packed diagnostic encoding |
+| **Benchmarks** | `benchmarks/suite.obs` | Performance telemetry | Cycle cost nociception & memory leak assertions |
+| **Packager** | `tools/pack.obs` | Sovereign packaging | Cryptographic bundle manifests & distribution archives |
+| **Showcase** | `apps/vault_gate.obs` | Zero-trust application | Integrated security gate combining all vault capabilities |
 
 ---
 

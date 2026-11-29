@@ -61,14 +61,16 @@ Execute the full native verification pipeline across the entire standard library
 cork --flow cork.flow
 ```
 
-The pipeline executes 13 distinct stages including math verification, capability boundaries, actor routing, quantum simulation, and self-hosted binary compilation.
+The pipeline executes 22 distinct stages including math verification, capability boundaries, actor routing, quantum simulation, data structures, formal verification, and self-hosted binary compilation.
 
-### 3. Immediate Evaluation
+### 3. Immediate Evaluation & Live Web Playground
 Test an expression on the spot without saving a file:
 
 ```powershell
 cork --shade "ani apex() -> quant { emit 100 + 42; }"
 ```
+
+Or run code directly in your browser with zero installation on the [Live WebAssembly Playground](https://anisayakmitra-in.github.io/OBSELETE/).
 
 ---
 
@@ -85,6 +87,15 @@ The standard library lives in `vault/` and is written entirely in `.obs` source 
 * **`vault/actor.obs`**: Sovereign actor routing and reversible adjoint state transitions.
 * **`vault/quantum.obs`**: Superposition modeling with compile-time No-Cloning invariants.
 * **`vault/live.obs`**: Invertible vector checkpoints and interactive state rewind.
+* **`vault/elf.obs`**: Direct Linux ELF64 binary header synthesis without external linkers.
+* **`vault/vector.obs`**: Dynamic resizable vectors with geometric growth and bounds checking.
+* **`vault/result.obs`**: Sum-type error envelopes (`StatusOk`, `StatusErr`) for panic-free recovery.
+* **`vault/os.obs`**: Operating system syscall abstractions and linear capability gating.
+* **`vault/verify.obs`**: Formal range invariant proofs and compile-time bounds elimination.
+* **`vault/lsp.obs`**: Language Server Protocol JSON-RPC framing and diagnostic encoding.
+* **`benchmarks/suite.obs`**: Instruction cycle cost, allocation scavenging, and zero-leak benchmarks.
+* **`tools/pack.obs`**: Sovereign module packaging and cryptographic distribution bundles.
+* **`apps/vault_gate.obs`**: Zero-trust security gate showcase application.
 
 ---
 
