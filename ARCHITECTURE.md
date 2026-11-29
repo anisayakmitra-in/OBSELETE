@@ -8,7 +8,7 @@
 \____/_____//____/_____//_____/_____/ /_/ /_____/   
 ```
 
-This document details the engineering principles, memory invariants, binary synthesis pipelines, and operational constraints powering OBSELETE v0.0.1.
+This document details the engineering principles, memory invariants, binary synthesis pipelines, and operational constraints powering OBSELETE v0.0.4.
 
 ---
 
@@ -19,26 +19,26 @@ Most programming languages accept trade-offs as inevitable facts of life. If you
 OBSELETE rejects this false dichotomy through six concrete structural pillars:
 
 ```text
-┌────────────────────────────────────────────────────────────────────────┐
-│                        OBSELETE Surface Code                           │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │
-                                    ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│                         The Omni-Core Engine                           │
-│                                                                        │
-│  [1. Anti-Slop Filter]    ---> Checks AST Shannon & Kolmogorov Entropy │
-│  [2. Capability Guard]    ---> Validates unforgeable Linear I/O Tokens │
-│  [3. Direct Synthesizer]  ---> Generates machine code without linkers  │
-│  [4. Sovereign Waveform]  ---> Pure native orchestration runner        │
-│  [5. Reversible Runtime]  ---> Inverts linear state transitions        │
-│  [6. Bounded Sandbox]     ---> Graceful degradation for edge cases     │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │
-                                    ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│       Provably Safe, Backward-Steppable, Zero-Waste Machine Code        │
-└────────────────────────────────────────────────────────────────────────┘
++------------------------------------------------------------------------+
+|                        OBSELETE Surface Code                           |
++-----------------------------------+------------------------------------+
+                                    |
+                                    v
++------------------------------------------------------------------------+
+|                         The Omni-Core Engine                           |
+|                                                                        |
+|  [1. Anti-Slop Filter]    ---> Checks AST Shannon & Kolmogorov Entropy |
+|  [2. Capability Guard]    ---> Validates unforgeable Linear I/O Tokens |
+|  [3. Direct Synthesizer]  ---> Generates machine code without linkers  |
+|  [4. Sovereign Waveform]  ---> Pure native orchestration runner        |
+|  [5. Reversible Runtime]  ---> Inverts linear state transitions        |
+|  [6. Bounded Sandbox]     ---> Graceful degradation for edge cases     |
++-----------------------------------+------------------------------------+
+                                    |
+                                    v
++------------------------------------------------------------------------+
+|       Provably Safe, Backward-Steppable, Zero-Waste Machine Code       |
++------------------------------------------------------------------------+
 ```
 
 ---
@@ -156,6 +156,9 @@ flow obselete {
     step verify_vault_math {
         action: "cork vault/math.obs"
     }
+    step verify_vault_io {
+        action: "cork vault/io.obs"
+    }
     step self_host {
         action: "cork compiler.obs"
     }
@@ -166,7 +169,7 @@ flow obselete {
 }
 ```
 
-The runtime executes each step sequentially, streams process output in real time, and aborts immediately if an invariant fails. No YAML parser. No TOML runtime. 100% native syntax.
+The runtime executes all 22 pipeline stages sequentially, streaming process output in real time and aborting immediately if any invariant fails. No YAML parser. No TOML runtime. 100% native syntax.
 
 ---
 

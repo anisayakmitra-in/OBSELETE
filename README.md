@@ -1,7 +1,7 @@
 # OBSELETE
 
 [![OBSELETE CI](https://github.com/anisayakmitra-in/OBSELETE/actions/workflows/ci.yml/badge.svg)](https://github.com/anisayakmitra-in/OBSELETE/actions)
-[![Release v0.0.1](https://img.shields.io/github/v/release/anisayakmitra-in/OBSELETE?color=success&label=release)](https://github.com/anisayakmitra-in/OBSELETE/releases/tag/v0.0.1)
+[![Release v0.0.4](https://img.shields.io/github/v/release/anisayakmitra-in/OBSELETE?color=success&label=release)](https://github.com/anisayakmitra-in/OBSELETE/releases/tag/v0.0.4)
 [![Self-Hosted](https://img.shields.io/badge/toolchain-100%25%20self--hosted-blue)](https://github.com/anisayakmitra-in/OBSELETE)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -46,13 +46,14 @@ OBSELETE takes a different path:
 ## Getting Started
 
 ### 1. Download Pre-Compiled Binaries
-Head over to the [GitHub Releases](https://github.com/anisayakmitra-in/OBSELETE/releases/tag/v0.0.1) page and download:
-* `cork.exe` (Main CLI & orchestrator)
-* `obs.exe` (Direct compiler)
+Head over to the [GitHub Releases v0.0.4](https://github.com/anisayakmitra-in/OBSELETE/releases/tag/v0.0.4) page and grab:
+* `cork.exe` (Main CLI, runner & orchestrator)
+* `obs.exe` (Direct binary synthesizer)
 * `compiler.nox` (Self-hosted PE32+ compiler)
 * `compiler.non` (WebAssembly build)
+* `obselete-syntax-0.0.1.vsix` (VS Code syntax extension)
 
-Drop them into your `PATH` or run them directly from your project directory.
+Drop the executables into your `PATH` or invoke them directly from your project directory.
 
 ### 2. Run the Waveform Pipeline
 Execute the full native verification pipeline across the entire standard library:
@@ -152,10 +153,16 @@ If code contains repeated empty wrappers or vacuous indirection, compilation rej
 
 ## Editor Support
 
-Syntax highlighting for `.obs` and `.flow` files is available in `editors/vscode`:
+Syntax highlighting for `.obs` and `.flow` files is available for Visual Studio Code via `editors/vscode`:
 * Full keyword recognition (`ani`, `form`, `prism`, `strand`, `linear`, `quant`).
 * Bracket matching, comment toggling, and scope formatting.
 * All 28 built-in primordials highlighted (`acheron`, `nyx`, `lethes`, `ash`, `pain`, `lament`, etc.).
+
+Install the pre-built VSIX package directly from the command line:
+
+```powershell
+code --install-extension editors/vscode/obselete-syntax-0.0.1.vsix
+```
 
 ---
 
