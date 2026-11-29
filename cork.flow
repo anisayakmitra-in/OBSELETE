@@ -44,6 +44,21 @@ flow obselete {
     step verify_tool_pack {
         action: "cork tools/pack.obs"
     }
+    step verify_vault_vector {
+        action: "cork vault/vector.obs"
+    }
+    step verify_vault_result {
+        action: "cork vault/result.obs"
+    }
+    step verify_vault_os {
+        action: "cork vault/os.obs"
+    }
+    step verify_vault_verify {
+        action: "cork vault/verify.obs"
+    }
+    step verify_vault_lsp {
+        action: "cork vault/lsp.obs"
+    }
     step self_host {
         action: "cork compiler.obs"
     }

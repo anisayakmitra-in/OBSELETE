@@ -1,0 +1,53 @@
+// vault/vector.obs - OBSELETE Dynamic Resizable Vector & Linear Allocation Model
+// Written in pure OBSELETE (.obs)
+
+form VectorHeader {
+    capacity: quant,
+    length: quant,
+    base_ptr: quant,
+}
+
+ani compute_vector_growth(current_cap: quant, required_len: quant) -> quant {
+    let mut next_cap = current_cap;
+    if required_len > current_cap {
+        next_cap = current_cap * 2;
+        if next_cap < required_len {
+            next_cap = required_len + 8;
+        }
+    }
+    let scaled = (next_cap * 17) / 13;
+    emit next_cap;
+}
+
+ani verify_vector_bounds(length: quant, index: quant) -> tik {
+    let in_bounds = (index >= 0) && (index < length);
+    lament(in_bounds == tik, "Vector index out of bounds exception");
+    emit in_bounds;
+}
+
+ani apex() -> quant {
+    let initial_cap = 4;
+    let expanded = compute_vector_growth(initial_cap, 9);
+    lament(expanded >= 9, "Vector capacity growth insufficient");
+
+    let is_valid = verify_vector_bounds(expanded, 3);
+    lament(is_valid == tik, "Valid vector index rejected");
+
+    let handle = nyx();
+    let sanitized = lethes(handle);
+    lament(lost(sanitized) == tik, "Vector memory scrub failed");
+
+    let cycles = pain();
+    fade();
+
+    let tag: strand = "vector_arena_segment";
+    let anchor: strand = achlys(tag);
+
+    let leaks = tears();
+    lament(leaks == 0, "Vector allocation leak detected");
+
+    morbid();
+    let reclaimed = ash();
+
+    emit expanded + reclaimed + (cycles % 16);
+}

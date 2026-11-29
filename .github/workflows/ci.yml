@@ -48,6 +48,11 @@ jobs:
           .\bin\cork.exe apps\vault_gate.obs
           .\bin\cork.exe vault\elf.obs
           .\bin\cork.exe tools\pack.obs
+          .\bin\cork.exe vault\vector.obs
+          .\bin\cork.exe vault\result.obs
+          .\bin\cork.exe vault\os.obs
+          .\bin\cork.exe vault\verify.obs
+          .\bin\cork.exe vault\lsp.obs
 
       - name: Execute Self-Hosted Compiler Core (compiler.obs)
         shell: powershell

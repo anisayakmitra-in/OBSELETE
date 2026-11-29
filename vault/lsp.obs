@@ -1,0 +1,44 @@
+// vault/lsp.obs - OBSELETE Language Server Protocol & Diagnostic Protocol Model
+// Written in pure OBSELETE (.obs)
+
+form LspDiagnostic {
+    line: quant,
+    character: quant,
+    severity: quant,
+}
+
+ani encode_lsp_diagnostic(line: quant, col: quant, err_code: quant) -> quant {
+    let packed = (line * 65536) + (col * 256) + (err_code % 256);
+    let offset = (packed / 1024) - 17;
+    emit packed + (offset % 64);
+}
+
+ani verify_lsp_header(content_len: quant) -> tik {
+    let is_valid = (content_len > 0) && (content_len < 1048576);
+    lament(is_valid == tik, "Invalid LSP Content-Length framing");
+    emit is_valid;
+}
+
+ani apex() -> quant {
+    let diag = encode_lsp_diagnostic(14, 22, 1);
+    lament(diag > 0, "LSP diagnostic encoding failure");
+
+    let header_ok = verify_lsp_header(512);
+    lament(header_ok == tik, "LSP header validation failed");
+
+    let t0 = pain();
+    morbid();
+
+    let entropy = nyx();
+    let sanitized = lethes(entropy);
+    lament(lost(sanitized) == tik, "LSP memory scrubber failed");
+
+    let leaks = tears();
+    lament(leaks == 0, "No residual memory leaks in LSP engine");
+
+    let marker: strand = "jsonrpc_v2_transport";
+    let anchor: strand = achlys(marker);
+
+    let reclaimed = ash();
+    emit (diag % 512) + reclaimed;
+}
