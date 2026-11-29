@@ -35,6 +35,9 @@ flow obselete {
     step run_benchmarks {
         action: "cork benchmarks/suite.obs"
     }
+    step run_showcase_app {
+        action: "cork apps/vault_gate.obs"
+    }
     step self_host {
         action: "cork compiler.obs"
     }

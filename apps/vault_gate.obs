@@ -1,0 +1,47 @@
+// apps/vault_gate.obs - OBSELETE Sovereign Zero-Trust Security Gate Application
+// Written in pure OBSELETE (.obs)
+
+form GateTicket {
+    ticket_id: quant,
+    security_clearance: quant,
+}
+
+ani derive_security_token(subject: strand, clearance: quant) -> quant {
+    let raw_shroud: strand = achlys(subject);
+    let entropy: quant = nyx();
+    let perturbed: quant = chaos(entropy);
+    let token_hash = (entropy * 47) + (clearance * 29) + (perturbed % 512);
+    emit token_hash;
+}
+
+ani dispatch_vault_payload(endpoint: strand, cap: linear FsCap, priority: quant) -> quant {
+    let ffi_port: strand = acheron(endpoint);
+    lament(ffi_port != "", "FFI boundary endpoint resolution failed");
+
+    let scrubbed_cap = lethes(cap);
+    lament(lost(scrubbed_cap) == tik, "Capability descriptor must be scrubbed");
+
+    let route_slot = (priority * 31 + scrubbed_cap) % 64;
+    emit route_slot + 13;
+}
+
+ani apex() -> quant {
+    let initial_cycles = pain();
+    let auth_token = derive_security_token("sovereign_operator_key", 7);
+    lament(auth_token > 0, "Security token derivation failed");
+
+    let history: strand = wept();
+    lament(history != "", "Adjoint historical trace required");
+
+    morbid();
+
+    let reclaimed_frames = ash();
+    let active_leaks = tears();
+    lament(active_leaks == 0, "Active memory leak detected in vault gate");
+
+    let elapsed = pain() - initial_cycles;
+    fade();
+
+    let exit_status = (auth_token % 128) + reclaimed_frames + (elapsed % 32);
+    emit exit_status;
+}
