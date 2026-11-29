@@ -1,0 +1,189 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "OBSELETE",
+  "scopeName": "source.obselete",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#constants" },
+    { "include": "#keywords" },
+    { "include": "#primordials" },
+    { "include": "#types" },
+    { "include": "#functions" },
+    { "include": "#numbers" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.obselete",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.obselete",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.obselete",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.obselete",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.raw.obselete",
+          "begin": "r#*\"",
+          "end": "\"#*"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.true.obselete",
+          "match": "\\b(tik)\\b"
+        },
+        {
+          "name": "constant.language.boolean.false.obselete",
+          "match": "\\b(bhool|sin)\\b"
+        },
+        {
+          "name": "constant.language.null.obselete",
+          "match": "\\b(noir|void)\\b"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.declaration.function.obselete",
+          "match": "\\b(ani|fn)\\b"
+        },
+        {
+          "name": "keyword.control.flow.return.obselete",
+          "match": "\\b(emit|return)\\b"
+        },
+        {
+          "name": "keyword.declaration.struct.obselete",
+          "match": "\\b(form|struct)\\b"
+        },
+        {
+          "name": "keyword.declaration.enum.obselete",
+          "match": "\\b(prism|enum)\\b"
+        },
+        {
+          "name": "keyword.declaration.type.obselete",
+          "match": "\\b(axiom|type)\\b"
+        },
+        {
+          "name": "keyword.declaration.constant.obselete",
+          "match": "\\b(canon|const)\\b"
+        },
+        {
+          "name": "keyword.control.loop.obselete",
+          "match": "\\b(spin|scan|over|while|for|in)\\b"
+        },
+        {
+          "name": "keyword.control.conditional.obselete",
+          "match": "\\b(if|else|match)\\b"
+        },
+        {
+          "name": "keyword.declaration.variable.obselete",
+          "match": "\\b(let|mut)\\b"
+        },
+        {
+          "name": "keyword.other.concurrency.obselete",
+          "match": "\\b(actor|spawn|send|msg|region|linear|comptime|asm)\\b"
+        },
+        {
+          "name": "entity.name.function.entrypoint.obselete",
+          "match": "\\b(apex|nexus|main)\\b"
+        }
+      ]
+    },
+    "primordials": {
+      "patterns": [
+        {
+          "name": "support.function.primordial.obselete",
+          "match": "\\b(achlys|nyx|moros|lethes|oizys|acheron|penthos|hypnos|luctus|erebus|oneiros|cocytus|mourn|elegy|ash|lament|morbid|cry|fall|lost|pain|fade|wept|tears|chaos)\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "entity.name.type.primitive.obselete",
+          "match": "\\b(quant|strand|hunk|still|sink|single|qubit|i32|i64|u64|f32|f64|bool)\\b"
+        },
+        {
+          "name": "entity.name.type.custom.obselete",
+          "match": "\\b[A-Z][A-Za-z0-9_]*\\b"
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "match": "\\b([a-z_][a-z0-9_]*)\\s*\\(",
+          "captures": {
+            "1": { "name": "entity.name.function.obselete" }
+          }
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.hex.obselete",
+          "match": "\\b0x[0-9a-fA-F_]+\\b"
+        },
+        {
+          "name": "constant.numeric.binary.obselete",
+          "match": "\\b0b[01_]+\\b"
+        },
+        {
+          "name": "constant.numeric.float.obselete",
+          "match": "\\b[0-9][0-9_]*\\.[0-9][0-9_]*([eE][+-]?[0-9_]+)?\\b"
+        },
+        {
+          "name": "constant.numeric.integer.obselete",
+          "match": "\\b[0-9][0-9_]*\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.arrow.obselete",
+          "match": "(->|=>)"
+        },
+        {
+          "name": "keyword.operator.comparison.obselete",
+          "match": "(==|!=|<=|>=|<|>)"
+        },
+        {
+          "name": "keyword.operator.logical.obselete",
+          "match": "(&&|\\|\\||!)"
+        },
+        {
+          "name": "keyword.operator.arithmetic.obselete",
+          "match": "(\\+|-|\\*|/|%)"
+        },
+        {
+          "name": "keyword.operator.assignment.obselete",
+          "match": "(=)"
+        }
+      ]
+    }
+  }
+}

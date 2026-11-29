@@ -43,3 +43,4 @@ jobs:
             bin/obs.exe
             compiler.nox
             compiler.non
+            editors/vscode/obselete-syntax-0.0.1.vsix
