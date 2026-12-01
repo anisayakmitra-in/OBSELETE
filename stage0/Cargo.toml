@@ -1,0 +1,14 @@
+[package]
+name = "obselete"
+version = "0.0.4"
+edition = "2024"
+
+[[bin]]
+name = "cork"
+path = "src/main.rs"
+
+[[bin]]
+name = "obs"
+path = "src/main.rs"
+
+[dependencies]

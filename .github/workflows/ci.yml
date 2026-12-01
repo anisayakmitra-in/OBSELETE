@@ -8,16 +8,32 @@ on:
 
 jobs:
   verify:
-    name: Native Toolchain & Waveform Verification
+    name: Stage-0 Bootstrap & Waveform Verification
     runs-on: windows-latest
 
     steps:
       - name: Checkout Codebase
         uses: actions/checkout@v4
 
-      - name: Configure Native OBSELETE Environment
+      - name: Setup Rust Toolchain (Stage-0)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Stage-0 Unit & Integration Tests
+        working-directory: stage0
+        shell: powershell
+        run: cargo test
+
+      - name: Build Stage-0 Toolchain Binaries
+        working-directory: stage0
+        shell: powershell
+        run: cargo build --release
+
+      - name: Stage Built Binaries into bin/
         shell: powershell
         run: |
+          New-Item -ItemType Directory -Path "bin" -Force | Out-Null
+          Copy-Item "stage0/target/release/cork.exe" "bin/cork.exe" -Force
+          Copy-Item "stage0/target/release/obs.exe" "bin/obs.exe" -Force
           $binDir = "$((Get-Item .).FullName)\bin"
           echo "$binDir" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
@@ -71,10 +87,24 @@ jobs:
           .\bin\cork.exe --emit-non compiler.non compiler.obs
           if (-not (Test-Path "compiler.non")) { throw "compiler.non generation failed" }
 
+      - name: Generate SHA256SUMS.txt
+        shell: powershell
+        run: |
+          $files = @("bin/cork.exe", "bin/obs.exe", "compiler.nox", "compiler.non")
+          $lines = foreach ($f in $files) {
+              $h = (Get-FileHash -Path $f -Algorithm SHA256).Hash.ToLowerInvariant()
+              "$h  $f"
+          }
+          $lines | Out-File -FilePath "SHA256SUMS.txt" -Encoding utf8
+          Get-Content "SHA256SUMS.txt"
+
       - name: Upload Native & Edge Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: obselete-v0.0.1-binaries
+          name: obselete-v0.0.4-binaries
           path: |
+            bin/cork.exe
+            bin/obs.exe
             compiler.nox
             compiler.non
+            SHA256SUMS.txt

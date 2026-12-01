@@ -1,10 +1,7 @@
 target/
 **/target/
+bin/
 *.wasm
 *.non
 *.nox
-!bin/
-!bin/cork.exe
-!bin/obs.exe
-
-
+SHA256SUMS.txt
