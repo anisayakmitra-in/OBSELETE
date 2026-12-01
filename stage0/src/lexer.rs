@@ -147,7 +147,7 @@ impl<'a> Lexer<'a> {
             "if" => TokenKind::If,
             "else" => TokenKind::Else,
             "match" => TokenKind::Match,
-            "emit" | "yield" | "return" => TokenKind::Return,
+            "out" | "emit" | "yield" | "return" => TokenKind::Return,
             "spin" | "loop" | "while" => TokenKind::While,
             "scan" | "each" | "for" => TokenKind::For,
             "over" | "thru" | "in" => TokenKind::In,
@@ -425,26 +425,23 @@ impl<'a> Lexer<'a> {
 
         if ch == '@' {
             self.advance();
-            let mut name = String::new();
-            while let Some(c) = self.peek() {
-                if c.is_alphanumeric() || c == '_' {
-                    name.push(c);
-                    self.advance();
-                } else {
-                    break;
+            let offset = self.current_offset();
+            if self.source[offset..].starts_with("mode") {
+                let after_mode = self.source[offset + 4..].chars().next();
+                if !after_mode.is_some_and(|c| c.is_alphanumeric() || c == '_') {
+                    for _ in 0..4 {
+                        self.advance();
+                    }
+                    return Ok(Token::new(
+                        TokenKind::AtMode,
+                        Span::new(start_byte, self.byte_offset, start_line, start_col),
+                    ));
                 }
             }
-            if name == "mode" {
-                return Ok(Token::new(
-                    TokenKind::AtMode,
-                    Span::new(start_byte, self.byte_offset, start_line, start_col),
-                ));
-            } else {
-                return Ok(Token::new(
-                    TokenKind::Ident(format!("@{}", name)),
-                    Span::new(start_byte, self.byte_offset, start_line, start_col),
-                ));
-            }
+            return Ok(Token::new(
+                TokenKind::At,
+                Span::new(start_byte, self.byte_offset, start_line, start_col),
+            ));
         }
 
         // Operators & Punctuation
@@ -493,6 +490,9 @@ impl<'a> Lexer<'a> {
                 if self.peek() == Some('=') {
                     self.advance();
                     TokenKind::GtEq
+                } else if self.peek() == Some('>') {
+                    self.advance();
+                    TokenKind::PipeConsume
                 } else {
                     TokenKind::Gt
                 }
@@ -520,6 +520,12 @@ impl<'a> Lexer<'a> {
                 if self.peek() == Some(':') {
                     self.advance();
                     TokenKind::ColonColon
+                } else if self.peek() == Some('=') {
+                    self.advance();
+                    TokenKind::BindImm
+                } else if self.peek() == Some('~') {
+                    self.advance();
+                    TokenKind::BindMut
                 } else {
                     TokenKind::Colon
                 }

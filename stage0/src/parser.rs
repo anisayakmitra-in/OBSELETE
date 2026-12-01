@@ -20,6 +20,7 @@ impl ParseError {
 pub enum Precedence {
     None,
     Assignment, // =
+    Pipe,       // >>
     Or,         // ||
     And,        // &&
     Equality,   // == !=
@@ -73,6 +74,7 @@ impl<'a> Parser<'a> {
     fn token_precedence(kind: &TokenKind) -> Precedence {
         match kind {
             TokenKind::Eq => Precedence::Assignment,
+            TokenKind::PipeConsume => Precedence::Pipe,
             TokenKind::PipePipe => Precedence::Or,
             TokenKind::AmpAmp => Precedence::And,
             TokenKind::EqEq | TokenKind::BangEq => Precedence::Equality,
@@ -330,6 +332,18 @@ impl<'a> Parser<'a> {
                     span,
                 ))
             }
+            TokenKind::PipeConsume => {
+                self.advance(); // consume '>>'
+                let right = self.parse_expression(Precedence::Pipe)?;
+                let span = Span::new(left.span.start, right.span.end, left.span.line, left.span.col);
+                Ok(Expr::new(
+                    ExprKind::Call {
+                        callee: Box::new(right),
+                        args: vec![left],
+                    },
+                    span,
+                ))
+            }
             _ => {
                 let op = match tok.kind {
                     TokenKind::Plus => BinaryOp::Add,
@@ -432,6 +446,57 @@ impl<'a> Parser<'a> {
                     span,
                 })
             }
+            TokenKind::Ident(name)
+                if matches!(
+                    self.tokens.get(self.pos + 1).map(|t| &t.kind),
+                    Some(TokenKind::BindImm | TokenKind::BindMut)
+                ) =>
+            {
+                let start_span = tok.span;
+                self.advance(); // consume ident
+                let is_mut = self.advance().kind == TokenKind::BindMut;
+                let value = Some(self.parse_expression(Precedence::None)?);
+                let end_span = self.expect(TokenKind::Semicolon)?;
+                let span = Span::new(start_span.start, end_span.end, start_span.line, start_span.col);
+                Ok(Stmt::Let {
+                    name,
+                    is_mut,
+                    ty: None,
+                    value,
+                    span,
+                })
+            }
+            TokenKind::At => {
+                let start_span = tok.span;
+                self.advance(); // consume '@'
+                let (name, _) = self.expect_ident()?;
+                let is_mut = match self.peek().kind {
+                    TokenKind::BindImm => {
+                        self.advance();
+                        false
+                    }
+                    TokenKind::BindMut => {
+                        self.advance();
+                        true
+                    }
+                    _ => {
+                        return Err(ParseError::new(
+                            format!("Expected ':=' or ':~' after @{}, found {:?}", name, self.peek().kind),
+                            self.peek().span,
+                        ));
+                    }
+                };
+                let value = Some(self.parse_expression(Precedence::None)?);
+                let end_span = self.expect(TokenKind::Semicolon)?;
+                let span = Span::new(start_span.start, end_span.end, start_span.line, start_span.col);
+                Ok(Stmt::Let {
+                    name,
+                    is_mut,
+                    ty: None,
+                    value,
+                    span,
+                })
+            }
             TokenKind::Return => {
                 let start_span = tok.span;
                 self.advance();
@@ -484,7 +549,7 @@ impl<'a> Parser<'a> {
     pub fn parse_type(&mut self) -> Result<Type, ParseError> {
         let tok = self.peek().clone();
         match tok.kind {
-            TokenKind::Linear => {
+            TokenKind::Linear | TokenKind::At => {
                 self.advance();
                 let inner = self.parse_type()?;
                 Ok(Type::Linear(Box::new(inner)))
@@ -607,6 +672,63 @@ impl<'a> Parser<'a> {
                     }
                     self.expect(TokenKind::RParen)?;
                     let ret_type = if self.peek().kind == TokenKind::Arrow {
+                        self.advance();
+                        Some(self.parse_type()?)
+                    } else {
+                        None
+                    };
+                    let body = self.parse_block()?;
+                    let span = Span::new(start_span.start, body.span.end, start_span.line, start_span.col);
+                    items.push(Item::Function(Function {
+                        name,
+                        params,
+                        ret_type,
+                        body,
+                        span,
+                    }));
+                }
+                TokenKind::Ident(name)
+                    if matches!(
+                        self.tokens.get(self.pos + 1).map(|t| &t.kind),
+                        Some(TokenKind::ColonColon)
+                    ) =>
+                {
+                    let start_span = tok.span;
+                    self.advance(); // consume name
+                    self.advance(); // consume '::'
+                    self.expect(TokenKind::LParen)?;
+                    let mut params = Vec::new();
+                    while self.peek().kind != TokenKind::RParen && self.peek().kind != TokenKind::Eof {
+                        let is_mut = if self.peek().kind == TokenKind::Mut {
+                            self.advance();
+                            true
+                        } else {
+                            false
+                        };
+                        let is_linear = if self.peek().kind == TokenKind::Linear {
+                            self.advance();
+                            true
+                        } else {
+                            false
+                        };
+                        let (p_name, p_start) = self.expect_ident()?;
+                        self.expect(TokenKind::Colon)?;
+                        let ty = self.parse_type()?;
+                        let is_linear = is_linear || matches!(ty, Type::Linear(_));
+                        let p_span = Span::new(p_start.start, self.tokens[self.pos - 1].span.end, p_start.line, p_start.col);
+                        params.push(Param {
+                            name: p_name,
+                            is_mut,
+                            is_linear,
+                            ty,
+                            span: p_span,
+                        });
+                        if self.peek().kind == TokenKind::Comma {
+                            self.advance();
+                        }
+                    }
+                    self.expect(TokenKind::RParen)?;
+                    let ret_type = if matches!(self.peek().kind, TokenKind::Arrow | TokenKind::FatArrow) {
                         self.advance();
                         Some(self.parse_type()?)
                     } else {

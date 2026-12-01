@@ -88,6 +88,10 @@ pub enum TokenKind {
     Comma,      // ,
     Colon,      // :
     Semicolon,  // ;
+    BindImm,    // :=
+    BindMut,    // :~
+    PipeConsume,// >>
+    At,         // @
 
     // Delimiters
     LParen,     // (
