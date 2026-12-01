@@ -1,4 +1,4 @@
-// vault/elf.obs - OBSELETE Direct ELF64 Linux Binary Header & Synthesis Model
+// vault/elf.obs - Direct ELF64 Linux Binary Header & Synthesis Model
 // Written in pure OBSELETE (.obs)
 
 form Elf64Header {
@@ -7,33 +7,33 @@ form Elf64Header {
     section_header_offset: quant,
 }
 
-ani compute_elf64_header(entry_addr: quant, segment_count: quant) -> quant {
-    let ehdr_size = 64;
-    let phdr_size = 56;
-    let phdr_offset = ehdr_size;
-    let text_offset = (phdr_offset + (segment_count * phdr_size) + 4095) / 4096 * 4096;
-    emit text_offset + (entry_addr % 256);
+compute_elf64_header :: (entry_addr: quant, segment_count: quant) => quant {
+    ehdr_size := 64;
+    phdr_size := 56;
+    phdr_offset := ehdr_size;
+    text_offset := (phdr_offset + (segment_count * phdr_size) + 4095) / 4096 * 4096;
+    out text_offset + (entry_addr % 256);
 }
 
-ani verify_elf_magic(b0: quant, b1: quant, b2: quant, b3: quant) -> tik {
-    let is_elf = (b0 == 127) && (b1 == 69) && (b2 == 76) && (b3 == 70);
-    lament(is_elf == tik, "ELF magic signature 0x7F 'ELF' verification failed");
-    emit is_elf;
+verify_elf_magic :: (b0: quant, b1: quant, b2: quant, b3: quant) => bool {
+    is_elf := (b0 == 127) && (b1 == 69) && (b2 == 76) && (b3 == 70);
+    guard(is_elf == true, "ELF magic signature 0x7F 'ELF' verification failed");
+    out is_elf;
 }
 
-ani apex() -> quant {
-    let magic_valid = verify_elf_magic(127, 69, 76, 70);
-    lament(magic_valid == tik, "Invalid ELF signature");
+apex :: () => quant {
+    magic_valid := verify_elf_magic(127, 69, 76, 70);
+    guard(magic_valid == true, "Invalid ELF signature");
 
-    let text_start = compute_elf64_header(4198400, 2);
-    lament(text_start >= 4096, "ELF text segment must be page-aligned");
+    text_start := compute_elf64_header(4198400, 2);
+    guard(text_start >= 4096, "ELF text segment must be page-aligned");
 
-    let cycles = pain();
+    c0 := cycles();
     morbid();
-    let reclaimed = ash();
+    reclaimed := reclaim();
 
-    let residual = tears();
-    lament(residual == 0, "Memory leak detected in ELF synthesis");
+    residual := leaks();
+    guard(residual == 0, "Memory leak detected in ELF synthesis");
 
-    emit (text_start % 512) + reclaimed;
+    out (text_start % 512) + reclaimed;
 }

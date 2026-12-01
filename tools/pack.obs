@@ -1,4 +1,4 @@
-// tools/pack.obs - OBSELETE Sovereign Module Packaging & Distribution Model
+// tools/pack.obs - Module Packaging & Distribution Model
 // Written in pure OBSELETE (.obs)
 
 form BundleManifest {
@@ -7,35 +7,35 @@ form BundleManifest {
     payload_hash: strand,
 }
 
-ani compute_bundle_header(modules: quant, raw_bytes: quant) -> quant {
-    let magic = 133742;
-    let header_size = 32 + (modules * 16);
-    let total_aligned = ((raw_bytes + header_size + 63) / 64) * 64;
-    emit total_aligned + (magic % 100);
+compute_bundle_header :: (modules: quant, raw_bytes: quant) => quant {
+    magic := 133742;
+    header_size := 32 + (modules * 16);
+    total_aligned := ((raw_bytes + header_size + 63) / 64) * 64;
+    out total_aligned + (magic % 100);
 }
 
-ani verify_bundle_checksum(expected: quant, observed: quant) -> tik {
-    let is_valid = expected == observed;
-    lament(is_valid == tik, "Bundle checksum avalanche verification failed");
-    emit is_valid;
+verify_bundle_checksum :: (expected: quant, observed: quant) => bool {
+    is_valid := expected == observed;
+    guard(is_valid == true, "Bundle checksum avalanche verification failed");
+    out is_valid;
 }
 
-ani apex() -> quant {
-    let anchor: strand = achlys("sovereign_module_bundle_v1");
-    lament(anchor != "", "Manifest avalanche hash required");
+apex :: () => quant {
+    anchor := achlys("sovereign_module_bundle_v1");
+    guard(anchor != "", "Manifest avalanche hash required");
 
-    let bundle_size = compute_bundle_header(9, 16384);
-    lament(bundle_size > 16384, "Bundle size must encapsulate payload and header");
+    bundle_size := compute_bundle_header(9, 16384);
+    guard(bundle_size > 16384, "Bundle size must encapsulate payload and header");
 
-    let is_ok = verify_bundle_checksum(bundle_size, bundle_size);
-    lament(is_ok == tik, "Bundle checksum invariant failure");
+    is_ok := verify_bundle_checksum(bundle_size, bundle_size);
+    guard(is_ok == true, "Bundle checksum invariant failure");
 
-    let cycles = pain();
+    c0 := cycles();
     morbid();
-    let reclaimed = ash();
+    reclaimed := reclaim();
 
-    let residual = tears();
-    lament(residual == 0, "No residual memory leaks allowed during bundle generation");
+    residual := leaks();
+    guard(residual == 0, "No residual memory leaks allowed during bundle generation");
 
-    emit (bundle_size % 256) + reclaimed;
+    out (bundle_size % 256) + reclaimed;
 }

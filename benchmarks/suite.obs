@@ -1,4 +1,4 @@
-// benchmarks/suite.obs - OBSELETE Instruction Cycles & Memory Benchmark Suite
+// benchmarks/suite.obs - Instruction Cycles & Memory Benchmark Suite
 // Written in pure OBSELETE (.obs)
 
 form BenchNode {
@@ -6,36 +6,36 @@ form BenchNode {
     cycle_cost: quant,
 }
 
-ani bench_poly_hash(seed: quant, factor: quant) -> quant {
-    let p1 = (seed * 31 + factor) % 65537;
-    let offset = (p1 / 17) - 13;
-    let check = p1 > offset;
-    emit p1 + offset;
+bench_poly_hash :: (seed: quant, factor: quant) => quant {
+    p1 := (seed * 31 + factor) % 65537;
+    offset := (p1 / 17) - 13;
+    check := p1 > offset;
+    out p1 + offset;
 }
 
-ani bench_memory_scrub(sample_count: quant) -> quant {
-    let raw_entropy: quant = nyx();
-    let perturbed = chaos(raw_entropy);
-    let zeroed = lethes(perturbed);
-    emit zeroed + sample_count;
+bench_memory_scrub :: (sample_count: quant) => quant {
+    raw_entropy := nyx();
+    perturbed := chaos(raw_entropy);
+    zeroed := perturbed >> scrub;
+    out zeroed + sample_count;
 }
 
-ani apex() -> quant {
-    let t0: quant = pain();
-    let hash_result: quant = bench_poly_hash(12345, 997);
-    lament(hash_result > 0, "Poly hash benchmark failure");
+apex :: () => quant {
+    t0 := cycles();
+    hash_result := bench_poly_hash(12345, 997);
+    guard(hash_result > 0, "Poly hash benchmark failure");
 
-    let scrub_result: quant = bench_memory_scrub(3);
-    lament(scrub_result == 3, "Memory scrub benchmark failed");
+    scrub_result := bench_memory_scrub(3);
+    guard(scrub_result == 3, "Memory scrub benchmark failed");
 
-    let t1: quant = pain();
-    let duration: quant = t1 - t0;
-    lament(duration >= 0, "Duration cannot be negative");
+    t1 := cycles();
+    duration := t1 - t0;
+    guard(duration >= 0, "Duration cannot be negative");
 
-    let residual_leaks: quant = tears();
-    lament(residual_leaks == 0, "Residual leaks detected");
+    residual_leaks := leaks();
+    guard(residual_leaks == 0, "Residual leaks detected");
 
     morbid();
-    let reclaimed: quant = ash();
-    emit (hash_result % 256) + reclaimed + duration;
+    reclaimed := reclaim();
+    out (hash_result % 256) + reclaimed + duration;
 }

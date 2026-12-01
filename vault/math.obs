@@ -1,4 +1,4 @@
-// vault/math.obs - OBSELETE Mathematical Primitives & Vector Operations
+// vault/math.obs - Mathematical Primitives & Vector Operations
 // Written in pure OBSELETE (.obs)
 
 form Vec2 {
@@ -6,33 +6,33 @@ form Vec2 {
     y: quant,
 }
 
-ani clamp_and_scale(val: quant, min_val: quant, max_val: quant, factor: quant) -> quant {
-    let mut result = val;
+clamp_and_scale :: (val: quant, min_val: quant, max_val: quant, factor: quant) => quant {
+    result :~ val;
     if result < min_val {
         result = min_val;
     } else if result > max_val {
         result = max_val;
     }
-    let scaled = (result * factor) / 2;
-    emit scaled % 1000;
+    scaled := (result * factor) / 2;
+    out scaled % 1000;
 }
 
-ani distance_squared(x1: quant, y1: quant, x2: quant, y2: quant) -> quant {
-    let dx = x2 - x1;
-    let dy = y2 - y1;
-    emit (dx * dx) + (dy * dy);
+distance_squared :: (x1: quant, y1: quant, x2: quant, y2: quant) => quant {
+    dx := x2 - x1;
+    dy := y2 - y1;
+    out (dx * dx) + (dy * dy);
 }
 
-ani apex() -> quant {
-    let dist = distance_squared(0, 0, 3, 4);
-    lament(dist == 25, "Distance squared math failure");
+apex :: () => quant {
+    dist := distance_squared(0, 0, 3, 4);
+    guard(dist == 25, "Distance squared math failure");
 
-    let cs = clamp_and_scale(150, 0, 100, 3);
-    lament(cs == 150, "Clamp scale failure");
+    cs := clamp_and_scale(150, 0, 100, 3);
+    guard(cs == 150, "Clamp scale failure");
 
-    let entropy_tag: quant = nyx();
-    let cycle_nociception: quant = pain();
-    let norm = dist + (entropy_tag % 17) + cycle_nociception;
+    entropy_tag := nyx();
+    cycle_cost := cycles();
+    norm := dist + (entropy_tag % 17) + cycle_cost;
 
-    emit norm;
+    out norm;
 }

@@ -1,34 +1,37 @@
-// vault/crypto.obs - OBSELETE Cryptographic Primitives & Entropy Synthesis
-// Written in pure OBSELETE (.obs)
+// vault/crypto.obs - Non-Cryptographic Toy Entropy & Credential Scrubbing
+// WARNING: `nyx()` uses system clock mixing (toy-entropy). It is NOT a CSPRNG
+// and must NOT be used for production keys or security-critical randomness
+// until backed by an OS CSPRNG (`BCryptGenRandom` / `getrandom`).
 
 form CipherState {
     entropy_pool: quant,
     cycle_counter: quant,
 }
 
-ani derive_session_key(seed_material: strand, salt_factor: quant) -> quant {
-    let raw_shroud: strand = achlys(seed_material);
-    let entropy: quant = nyx();
-    let perturbed: quant = chaos(entropy);
-    let derived: quant = (entropy * 31) + (salt_factor * 17) + (perturbed % 256);
-    emit derived;
+// Non-cryptographic toy session tag derivation (demo/testing only).
+derive_toy_session_tag :: (seed_material: strand, salt_factor: quant) => quant {
+    raw_shroud := achlys(seed_material);
+    toy_entropy := nyx();
+    perturbed := chaos(toy_entropy);
+    derived := (toy_entropy * 31) + (salt_factor * 17) + (perturbed % 256);
+    out derived;
 }
 
-ani zeroize_credential_buffer(slot: quant) -> quant {
-    let sanitized: quant = lethes(slot);
-    emit sanitized;
+zeroize_credential_buffer :: (slot: quant) => quant {
+    sanitized := slot >> scrub;
+    out sanitized;
 }
 
-ani apex() -> quant {
-    let session_key: quant = derive_session_key("master_entropy_seed", 9);
-    lament(session_key != 0, "Derived session key cannot be zero");
+apex :: () => quant {
+    session_tag := derive_toy_session_tag("toy_entropy_seed", 9);
+    guard(session_tag != 0, "Derived toy session tag cannot be zero");
 
-    let scrubbed: quant = zeroize_credential_buffer(session_key);
-    lament(scrubbed == 0, "Cryptographic memory scrub failed");
+    scrubbed := zeroize_credential_buffer(session_tag);
+    guard(scrubbed == 0, "Credential memory scrub failed");
 
-    let entropy_sample: quant = nyx();
-    let perturbed_sample: quant = chaos(entropy_sample);
-    let diff: quant = perturbed_sample - entropy_sample;
+    toy_sample := nyx();
+    perturbed_sample := chaos(toy_sample);
+    diff := perturbed_sample - toy_sample;
 
-    emit diff;
+    out diff;
 }

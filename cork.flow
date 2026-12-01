@@ -3,7 +3,7 @@
 
 flow obselete {
     step verify_eval {
-        action: "cork --shade \"ani apex() -> quant { emit 42; }\""
+        action: "cork shade \"apex :: () => quant { out 42; }\""
     }
     step verify_vault_math {
         action: "cork vault/math.obs"

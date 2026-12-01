@@ -1,53 +1,51 @@
-// vault/vector.obs - OBSELETE Dynamic Resizable Vector & Linear Allocation Model
+// vault/vector.obs - Fixed-Capacity Packed Vector & Bounds-Checked Access
 // Written in pure OBSELETE (.obs)
 
 form VectorHeader {
     capacity: quant,
     length: quant,
-    base_ptr: quant,
+    packed_slots: quant,
 }
 
-ani compute_vector_growth(current_cap: quant, required_len: quant) -> quant {
-    let mut next_cap = current_cap;
-    if required_len > current_cap {
-        next_cap = current_cap * 2;
-        if next_cap < required_len {
-            next_cap = required_len + 8;
-        }
-    }
-    let scaled = (next_cap * 17) / 13;
-    emit next_cap;
+vec_in_bounds :: (len: quant, idx: quant) => bool {
+    out (idx >= 0) && (idx < len);
 }
 
-ani verify_vector_bounds(length: quant, index: quant) -> tik {
-    let in_bounds = (index >= 0) && (index < length);
-    lament(in_bounds == tik, "Vector index out of bounds exception");
-    emit in_bounds;
+vec_can_push :: (len: quant, cap: quant) => bool {
+    out (len >= 0) && (len < cap);
 }
 
-ani apex() -> quant {
-    let initial_cap = 4;
-    let expanded = compute_vector_growth(initial_cap, 9);
-    lament(expanded >= 9, "Vector capacity growth insufficient");
+vec_stride :: (idx: quant) => quant {
+    if idx == 0 { out 1; } else if idx == 1 { out 256; } else if idx == 2 { out 65536; } else { out 16777216; }
+}
 
-    let is_valid = verify_vector_bounds(expanded, 3);
-    lament(is_valid == tik, "Valid vector index rejected");
+vec_push :: (packed: quant, len: quant, cap: quant, val: quant) => quant {
+    guard(vec_can_push(len, cap) == true, "Vector capacity exceeded");
+    out packed + ((val % 256) * vec_stride(len));
+}
 
-    let handle = nyx();
-    let sanitized = lethes(handle);
-    lament(lost(sanitized) == tik, "Vector memory scrub failed");
+vec_get :: (packed: quant, len: quant, idx: quant) => quant {
+    guard(vec_in_bounds(len, idx) == true, "Vector index out of bounds");
+    out (packed / vec_stride(idx)) % 256;
+}
 
-    let cycles = pain();
-    fade();
+vec_len :: (len: quant) => quant {
+    guard(len >= 0, "Vector length negative");
+    out len;
+}
 
-    let tag: strand = "vector_arena_segment";
-    let anchor: strand = achlys(tag);
+apex :: () => quant {
+    cap := 4;
+    buf :~ vec_push(0, 0, cap, 17);
+    buf = vec_push(buf, 1, cap, 42);
+    len := 2;
 
-    let leaks = tears();
-    lament(leaks == 0, "Vector allocation leak detected");
+    guard(vec_len(len) == 2 && vec_in_bounds(len, 1) == true, "Push/bounds failed");
+    guard(vec_in_bounds(len, 2) == false && vec_can_push(len, cap) == true, "Bounds/cap check failed");
 
-    morbid();
-    let reclaimed = ash();
+    v0 := vec_get(buf, len, 0);
+    v1 := vec_get(buf, len, 1);
+    guard(v0 == 17 && v1 == 42 && leaks() == 0, "Slot read or leak check failed");
 
-    emit expanded + reclaimed + (cycles % 16);
+    out v0 + v1 + vec_len(len) + reclaim();
 }

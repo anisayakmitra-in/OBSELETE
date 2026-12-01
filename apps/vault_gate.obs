@@ -1,4 +1,4 @@
-// apps/vault_gate.obs - OBSELETE Sovereign Zero-Trust Security Gate Application
+// apps/vault_gate.obs - Zero-Trust Security Gate Application
 // Written in pure OBSELETE (.obs)
 
 form GateTicket {
@@ -6,42 +6,42 @@ form GateTicket {
     security_clearance: quant,
 }
 
-ani derive_security_token(subject: strand, clearance: quant) -> quant {
-    let raw_shroud: strand = achlys(subject);
-    let entropy: quant = nyx();
-    let perturbed: quant = chaos(entropy);
-    let token_hash = (entropy * 47) + (clearance * 29) + (perturbed % 512);
-    emit token_hash;
+derive_security_token :: (subject: strand, clearance: quant) => quant {
+    raw_shroud := achlys(subject);
+    entropy := nyx();
+    perturbed := chaos(entropy);
+    token_hash := (entropy * 47) + (clearance * 29) + (perturbed % 512);
+    out token_hash;
 }
 
-ani dispatch_vault_payload(endpoint: strand, cap: linear FsCap, priority: quant) -> quant {
-    let ffi_port: strand = acheron(endpoint);
-    lament(ffi_port != "", "FFI boundary endpoint resolution failed");
+dispatch_vault_payload :: (endpoint: strand, cap: @FsCap, priority: quant) => quant {
+    ffi_port := acheron(endpoint);
+    guard(ffi_port != "", "FFI boundary endpoint resolution failed");
 
-    let scrubbed_cap = lethes(cap);
-    lament(lost(scrubbed_cap) == tik, "Capability descriptor must be scrubbed");
+    scrubbed_cap := cap >> scrub;
+    guard(lost(scrubbed_cap) == true, "Capability descriptor must be scrubbed");
 
-    let route_slot = (priority * 31 + scrubbed_cap) % 64;
-    emit route_slot + 13;
+    route_slot := (priority * 31 + scrubbed_cap) % 64;
+    out route_slot + 13;
 }
 
-ani apex() -> quant {
-    let initial_cycles = pain();
-    let auth_token = derive_security_token("sovereign_operator_key", 7);
-    lament(auth_token > 0, "Security token derivation failed");
+apex :: () => quant {
+    initial_cycles := cycles();
+    auth_token := derive_security_token("sovereign_operator_key", 7);
+    guard(auth_token > 0, "Security token derivation failed");
 
-    let history: strand = wept();
-    lament(history != "", "Adjoint historical trace required");
+    history := wept();
+    guard(history != "", "Adjoint historical trace required");
 
     morbid();
 
-    let reclaimed_frames = ash();
-    let active_leaks = tears();
-    lament(active_leaks == 0, "Active memory leak detected in vault gate");
+    reclaimed_frames := reclaim();
+    active_leaks := leaks();
+    guard(active_leaks == 0, "Active memory leak detected in vault gate");
 
-    let elapsed = pain() - initial_cycles;
+    elapsed := cycles() - initial_cycles;
     fade();
 
-    let exit_status = (auth_token % 128) + reclaimed_frames + (elapsed % 32);
-    emit exit_status;
+    exit_status := (auth_token % 128) + reclaimed_frames + (elapsed % 32);
+    out exit_status;
 }

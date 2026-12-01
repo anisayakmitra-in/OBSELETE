@@ -1,4 +1,4 @@
-// vault/os.obs - OBSELETE Operating System Syscall & Capability Abstractions
+// vault/os.obs - Operating System Syscall & Capability Abstractions
 // Written in pure OBSELETE (.obs)
 
 form OsContext {
@@ -6,39 +6,39 @@ form OsContext {
     permission_mask: quant,
 }
 
-ani compute_os_page_offset(virtual_addr: quant, page_size: quant) -> quant {
-    let offset = virtual_addr % page_size;
-    let page_index = virtual_addr / page_size;
-    let adjusted = page_index - 7;
-    emit (adjusted * 31) + offset;
+compute_os_page_offset :: (virtual_addr: quant, page_size: quant) => quant {
+    offset := virtual_addr % page_size;
+    page_index := virtual_addr / page_size;
+    adjusted := page_index - 7;
+    out (adjusted * 31) + offset;
 }
 
-ani os_consume_cap(cap: linear FsCap) -> quant {
-    let zeroed = lethes(cap);
-    emit zeroed;
+os_consume_cap :: (cap: @FsCap) => quant {
+    zeroed := cap >> scrub;
+    out zeroed;
 }
 
-ani os_read_channel(path: strand, cap: linear FsCap) -> quant {
-    let channel: strand = acheron(path);
-    let entropy: quant = nyx();
-    let sanitized = os_consume_cap(cap);
-    emit sanitized + 42;
+os_read_channel :: (path: strand, cap: @FsCap) => quant {
+    channel := acheron(path);
+    entropy := nyx();
+    sanitized := os_consume_cap(cap);
+    out sanitized + 42;
 }
 
-ani apex() -> quant {
-    let page_metric = compute_os_page_offset(65536, 4096);
-    lament(page_metric > 0, "Page metric computation failed");
+apex :: () => quant {
+    page_metric := compute_os_page_offset(65536, 4096);
+    guard(page_metric > 0, "Page metric computation failed");
 
-    let marker: strand = "os://kernel/v1";
-    let channel: strand = acheron(marker);
-    lament(marker != "", "Kernel channel marker cannot be empty");
+    marker := "os://kernel/v1";
+    channel := acheron(marker);
+    guard(marker != "", "Kernel channel marker cannot be empty");
 
-    let initial_cycles: quant = pain();
+    initial_cycles := cycles();
     morbid();
 
-    let reclaimed: quant = ash();
-    let active_leaks: quant = tears();
-    lament(active_leaks == 0, "No leaks allowed in OS kernel boundary");
+    reclaimed := reclaim();
+    active_leaks := leaks();
+    guard(active_leaks == 0, "No leaks allowed in OS kernel boundary");
 
-    emit page_metric + reclaimed;
+    out page_metric + reclaimed;
 }

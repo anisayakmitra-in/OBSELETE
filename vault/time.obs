@@ -1,4 +1,4 @@
-// vault/time.obs - OBSELETE Execution Telemetry & Cycle Accounting
+// vault/time.obs - Execution Telemetry & Cycle Accounting
 // Written in pure OBSELETE (.obs)
 
 form ExecutionProfile {
@@ -6,33 +6,33 @@ form ExecutionProfile {
     elapsed_cycles: quant,
 }
 
-ani compute_cycle_delta(prior_cycles: quant) -> quant {
-    let current_cycles: quant = pain();
-    let delta = current_cycles - prior_cycles;
-    emit delta;
+compute_cycle_delta :: (prior_cycles: quant) => quant {
+    current_cycles := cycles();
+    delta := current_cycles - prior_cycles;
+    out delta;
 }
 
-ani apex() -> quant {
-    let initial_cycles: quant = pain();
+apex :: () => quant {
+    initial_cycles := cycles();
     fade();
 
-    let cost: quant = compute_cycle_delta(initial_cycles);
-    lament(cost >= 0, "Non-negative cycle duration required");
+    cost := compute_cycle_delta(initial_cycles);
+    guard(cost >= 0, "Non-negative cycle duration required");
 
-    let scaled: quant = (cost * 137) / 29 + 17;
-    let modulus: quant = scaled % 1024;
+    scaled := (cost * 137) / 29 + 17;
+    modulus := scaled % 1024;
 
-    let marker: strand = "telemetry_timestamp_epoch";
-    let hashed_anchor: strand = achlys(marker);
-    let past: strand = wept();
+    marker := "telemetry_timestamp_epoch";
+    hashed_anchor := achlys(marker);
+    past := wept();
 
-    let entropy_metric: quant = nyx();
-    let perturbed: quant = chaos(entropy_metric);
-    let scrubbed: quant = lethes(perturbed);
-    lament(scrubbed == 0, "Time state zeroization failure");
+    entropy_metric := nyx();
+    perturbed := chaos(entropy_metric);
+    scrubbed := perturbed >> scrub;
+    guard(scrubbed == 0, "Time state zeroization failure");
 
-    let is_vacant: tik = lost(scrubbed);
-    lament(is_vacant == tik, "Scrubbed handle must be vacant");
+    is_vacant := lost(scrubbed);
+    guard(is_vacant == true, "Scrubbed handle must be vacant");
 
-    emit modulus + scrubbed;
+    out modulus + scrubbed;
 }

@@ -50,6 +50,29 @@ impl TypeChecker {
         }
     }
 
+fn snapshot_linear_state(&self) -> Vec<HashMap<String, bool>> {
+        self.scopes
+            .iter()
+            .map(|s| {
+                s.symbols
+                    .iter()
+                    .filter(|(_, sym)| sym.is_linear)
+                    .map(|(k, sym)| (k.clone(), sym.consumed))
+                    .collect()
+            })
+            .collect()
+    }
+
+    fn restore_linear_state(&mut self, snap: &[HashMap<String, bool>]) {
+        for (scope, saved) in self.scopes.iter_mut().zip(snap.iter()) {
+            for (k, was_consumed) in saved {
+                if let Some(sym) = scope.symbols.get_mut(k) {
+                    sym.consumed = *was_consumed;
+                }
+            }
+        }
+    }
+
     fn enter_scope(&mut self) {
         self.scopes.push(Scope::new());
     }
@@ -153,7 +176,21 @@ impl TypeChecker {
                 Item::Actor(actor) => {
                     self.check_actor(actor)?;
                 }
-                Item::TypeDecl(_) | Item::ModePragma { .. } => {}
+                Item::TypeDecl(TypeDecl::Struct { name, fields, .. }) => {
+                    for field in fields {
+                        let fty = self.resolve_type(&field.ty);
+                        if fty.is_linear() {
+                            return Err(TypeError::new(
+                                TypeErrorKind::InvalidCapabilityType(format!(
+                                    "cannot store linear field '{}' inside non-linear form '{}'",
+                                    field.name, name
+                                )),
+                                field.span,
+                            ));
+                        }
+                    }
+                }
+                Item::TypeDecl(TypeDecl::Enum { .. }) | Item::ModePragma { .. } => {}
             }
         }
 
@@ -524,9 +561,31 @@ impl TypeChecker {
                         cond.span,
                     ));
                 }
+                let pre_snap = self.snapshot_linear_state();
                 self.check_block(then_branch)?;
+                let then_snap = self.snapshot_linear_state();
+
+                self.restore_linear_state(&pre_snap);
                 if let Some(eb) = else_branch {
                     self.check_block(eb)?;
+                }
+                let else_snap = self.snapshot_linear_state();
+
+                for (scope, (then_map, else_map)) in self
+                    .scopes
+                    .iter()
+                    .zip(then_snap.iter().zip(else_snap.iter()))
+                {
+                    for (name, then_c) in then_map {
+                        let else_c = else_map.get(name).copied().unwrap_or(*then_c);
+                        if *then_c != else_c {
+                            let span = scope.symbols.get(name).map(|s| s.span).unwrap_or(cond.span);
+                            return Err(TypeError::new(
+                                TypeErrorKind::LinearValueNotConsumed(name.clone()),
+                                span,
+                            ));
+                        }
+                    }
                 }
                 Ok(SemType::Unit)
             }

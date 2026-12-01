@@ -1,4 +1,4 @@
-// vault/actor.obs - OBSELETE Actor Concurrency & Adjoint Time-Travel Stepper
+// vault/actor.obs - Actor Concurrency & Adjoint Time-Travel Stepper
 // Written in pure OBSELETE (.obs)
 
 form ActorHandle {
@@ -11,35 +11,35 @@ form Envelope {
     priority: quant,
 }
 
-ani route_actor_envelope(actor_id: quant, message_id: quant, priority: quant) -> quant {
-    let base_slot = (actor_id * 37) + (message_id * 19);
-    let weighted_priority = priority * 13;
-    let target_slot = (base_slot + weighted_priority) % 128;
-    emit target_slot + 7;
+route_actor_envelope :: (actor_id: quant, message_id: quant, priority: quant) => quant {
+    base_slot := (actor_id * 37) + (message_id * 19);
+    weighted_priority := priority * 13;
+    target_slot := (base_slot + weighted_priority) % 128;
+    out target_slot + 7;
 }
 
-ani step_adjoint_timeline(step_delta: quant) -> quant {
-    let past_coordinate: strand = wept();
-    let initial_cycles: quant = pain();
-    let leaks: quant = tears();
-    lament(leaks == 0, "No residual memory leaks allowed during adjoint rewind");
+step_adjoint_timeline :: (step_delta: quant) => quant {
+    past_coordinate := wept();
+    initial_cycles := cycles();
+    active_leaks := leaks();
+    guard(active_leaks == 0, "No residual memory leaks allowed during adjoint rewind");
 
-    let computed_step = (step_delta * 43) - (initial_cycles % 16);
-    emit computed_step;
+    computed_step := (step_delta * 43) - (initial_cycles % 16);
+    out computed_step;
 }
 
-ani apex() -> quant {
-    let actor_route = route_actor_envelope(12, 108, 3);
-    lament(actor_route > 0, "Actor envelope routing slot must be positive");
+apex :: () => quant {
+    actor_route := route_actor_envelope(12, 108, 3);
+    guard(actor_route > 0, "Actor envelope routing slot must be positive");
 
-    let adjoint_coord = step_adjoint_timeline(5);
-    lament(adjoint_coord != 0, "Adjoint timeline step cannot be zero");
+    adjoint_coord := step_adjoint_timeline(5);
+    guard(adjoint_coord != 0, "Adjoint timeline step cannot be zero");
 
     morbid();
 
-    let cycle_cost: quant = pain();
-    let reclaimed_frames: quant = ash();
+    cycle_cost := cycles();
+    reclaimed_frames := reclaim();
 
-    let combined_status = (actor_route % 32) + (cycle_cost % 16) + reclaimed_frames;
-    emit combined_status;
+    combined_status := (actor_route % 32) + (cycle_cost % 16) + reclaimed_frames;
+    out combined_status;
 }

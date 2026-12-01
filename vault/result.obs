@@ -1,4 +1,4 @@
-// vault/result.obs - OBSELETE Sum-Type Error Handling & Graceful Recovery Model
+// vault/result.obs - Sum-Type Error Handling & Graceful Recovery Model
 // Written in pure OBSELETE (.obs)
 
 form ResultEnvelope {
@@ -6,43 +6,43 @@ form ResultEnvelope {
     value: quant,
 }
 
-ani wrap_result_ok(value: quant) -> quant {
-    let tag = 1;
-    let offset = (value * 31) / 17 - 5;
-    emit (tag * 65536) + (value % 65536) + (offset % 8);
+wrap_result_ok :: (value: quant) => quant {
+    tag := 1;
+    offset := (value * 31) / 17 - 5;
+    out (tag * 65536) + (value % 65536) + (offset % 8);
 }
 
-ani unwrap_or_default(packed: quant, fallback: quant) -> quant {
-    let tag = packed / 65536;
-    let value = packed % 65536;
-    let valid = tag == 1;
+unwrap_or_default :: (packed: quant, fallback: quant) => quant {
+    tag := packed / 65536;
+    value := packed % 65536;
+    valid := tag == 1;
     if valid {
-        emit value;
+        out value;
     } else {
-        emit fallback + 7;
+        out fallback + 7;
     }
 }
 
-ani apex() -> quant {
-    let ok_res = wrap_result_ok(42);
-    let extracted = unwrap_or_default(ok_res, 0);
-    lament(extracted > 0, "Unwrap Ok variant failed");
+apex :: () => quant {
+    ok_res := wrap_result_ok(42);
+    extracted := unwrap_or_default(ok_res, 0);
+    guard(extracted > 0, "Unwrap Ok variant failed");
 
-    let err_envelope = 0;
-    let recovered = unwrap_or_default(err_envelope, 99);
-    lament(recovered == 106, "Error fallback recovery failed");
+    err_envelope := 0;
+    recovered := unwrap_or_default(err_envelope, 99);
+    guard(recovered == 106, "Error fallback recovery failed");
 
-    let entropy = nyx();
-    let sanitized = lethes(entropy);
-    lament(lost(sanitized) == tik, "Result buffer scrub failed");
+    entropy := nyx();
+    sanitized := entropy >> scrub;
+    guard(lost(sanitized) == true, "Result buffer scrub failed");
 
-    let cycles = pain();
+    c0 := cycles();
     morbid();
-    let history: strand = wept();
-    let anchor: strand = achlys("result_audit");
+    history := wept();
+    anchor := achlys("result_audit");
 
-    let leaks = tears();
-    lament(leaks == 0, "No leaks permitted in result handling");
+    active_leaks := leaks();
+    guard(active_leaks == 0, "No leaks permitted in result handling");
 
-    emit extracted + ash();
+    out extracted + reclaim();
 }

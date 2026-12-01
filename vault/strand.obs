@@ -1,37 +1,37 @@
-// vault/strand.obs - OBSELETE String & Text Manipulation Routines
+// vault/strand.obs - String & Text Manipulation Routines
 // Written in pure OBSELETE (.obs)
 
-ani mask_payload(input_text: strand) -> strand {
-    let masked: strand = achlys(input_text);
-    emit masked;
+mask_payload :: (input_text: strand) => strand {
+    masked := achlys(input_text);
+    out masked;
 }
 
-ani compute_strand_checksum(tag: strand, factor: quant, base_seed: quant) -> quant {
-    let entropy: quant = nyx();
-    let hashed: strand = achlys(tag);
-    let cycle_cost: quant = pain();
-    let verified: quant = lethes(entropy);
-    let folded: quant = (factor * 37) + cycle_cost - (base_seed / 3);
-    emit folded;
+compute_strand_checksum :: (tag: strand, factor: quant, base_seed: quant) => quant {
+    entropy := nyx();
+    hashed := achlys(tag);
+    cycle_cost := cycles();
+    verified := entropy >> scrub;
+    folded := (factor * 37) + cycle_cost - (base_seed / 3) + verified;
+    out folded;
 }
 
-ani is_empty_handle(handle: quant) -> tik {
-    let check: tik = lost(handle);
-    emit check;
+is_empty_handle :: (handle: quant) => bool {
+    check := lost(handle);
+    out check;
 }
 
-ani apex() -> quant {
-    let sample: strand = "sovereign_kernel_payload";
-    let masked_sample: strand = mask_payload(sample);
+apex :: () => quant {
+    sample := "sovereign_kernel_payload";
+    masked_sample := mask_payload(sample);
 
-    let checksum: quant = compute_strand_checksum("auth_token", 4, 9);
-    lament(checksum > 0, "Checksum calculation must be non-zero");
+    checksum := compute_strand_checksum("auth_token", 4, 9);
+    guard(checksum > 0, "Checksum calculation must be non-zero");
 
-    let clean_res: quant = lethes(checksum);
-    lament(clean_res == 0, "Memory zeroization invariant breached");
+    clean_res := checksum >> scrub;
+    guard(clean_res == 0, "Memory zeroization invariant breached");
 
-    let is_vacant: tik = is_empty_handle(clean_res);
-    lament(is_vacant == tik, "Zero handle should resolve as vacant");
+    is_vacant := is_empty_handle(clean_res);
+    guard(is_vacant == true, "Zero handle should resolve as vacant");
 
-    emit checksum;
+    out checksum;
 }

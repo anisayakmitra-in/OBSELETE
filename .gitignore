@@ -4,4 +4,5 @@ bin/
 *.wasm
 *.non
 *.nox
+*.vsix
 SHA256SUMS.txt

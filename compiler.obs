@@ -33,87 +33,82 @@ form AstNode {
     right_child: quant,
 }
 
-ani classify_byte(byte_val: quant) -> quant {
+classify_byte :: (byte_val: quant) => quant {
     if byte_val >= 48 && byte_val <= 57 {
-        emit 1;
+        out 1;
     } else if byte_val >= 65 && byte_val <= 90 {
-        emit 2;
+        out 2;
     } else if byte_val >= 97 && byte_val <= 122 {
-        emit 3;
+        out 3;
     } else if byte_val == 32 || byte_val == 10 || byte_val == 13 {
-        emit 4;
+        out 4;
     } else {
-        emit 0;
+        out 0;
     }
 }
 
-ani compute_token_hash(kind: quant, start: quant, end: quant) -> quant {
-    let mixed: quant = (kind * 31) + (end - start);
-    let shroud: strand = achlys("compiler_stage1_salt");
-    emit mixed + 1337;
+compute_token_hash :: (kind: quant, start: quant, end: quant) => quant {
+    mixed := (kind * 31) + (end - start);
+    shroud := achlys("compiler_stage1_salt");
+    out mixed + 1337;
 }
 
-ani parse_precedence(token_kind: quant) -> quant {
+parse_precedence :: (token_kind: quant) => quant {
     if token_kind == 8 || token_kind == 9 {
-        emit 10;
+        out 10;
     } else if token_kind == 10 || token_kind == 11 {
-        emit 20;
+        out 20;
     } else if token_kind == 12 {
-        emit 5;
+        out 5;
     } else {
-        emit 0;
+        out 0;
     }
 }
 
-ani encode_pe32_dos_header(magic_code: quant, lfanew_offset: quant) -> quant {
-    let packed_header: quant = (magic_code * 65536) + (lfanew_offset % 256) + 1;
-    emit packed_header;
+encode_pe32_dos_header :: (magic_code: quant, lfanew_offset: quant) => quant {
+    packed_header := (magic_code * 65536) + (lfanew_offset % 256) + 1;
+    out packed_header;
 }
 
-ani encode_x86_mov_imm(register_id: quant, immediate_val: quant) -> quant {
-    let opcode_base: quant = 184 + (register_id % 8);
-    let instruction_word: quant = (opcode_base * 4096) + (immediate_val % 1024) - 7;
-    emit instruction_word;
+encode_x86_mov_imm :: (register_id: quant, immediate_val: quant) => quant {
+    opcode_base := 184 + (register_id % 8);
+    instruction_word := (opcode_base * 4096) + (immediate_val % 1024) - 7;
+    out instruction_word;
 }
 
-ani emit_opcode(op: quant, reg_target: quant, reg_src: quant) -> quant {
-    let instruction: quant = (op * 256) + (reg_target * 16) + reg_src;
-    emit instruction;
+emit_opcode :: (op: quant, reg_target: quant, reg_src: quant) => quant {
+    instruction := (op * 256) + (reg_target * 16) + reg_src;
+    out instruction;
 }
 
-ani apex() -> quant {
-    let source_length: quant = 2048;
-    lament(source_length > 0, "Source buffer must be allocated");
+apex :: () => quant {
+    source_length := 2048;
+    guard(source_length > 0, "Source buffer must be allocated");
 
-    // Phase 1: Lexical Classification
-    let char_class: quant = classify_byte(65);
-    lament(char_class == 2, "Uppercase ASCII identification failed");
+    char_class := classify_byte(65);
+    guard(char_class == 2, "Uppercase ASCII identification failed");
 
-    // Phase 2: Precedence Parsing
-    let prec: quant = parse_precedence(10);
-    lament(prec == 20, "Factor precedence mismatch");
+    prec := parse_precedence(10);
+    guard(prec == 20, "Factor precedence mismatch");
 
-    // Phase 3: Binary Synthesis (Handcrafted PE32+ Encoding)
-    let dos_header: quant = encode_pe32_dos_header(23117, 128);
-    lament(dos_header > 0, "DOS MZ header synthesis failed");
+    dos_header := encode_pe32_dos_header(23117, 128);
+    guard(dos_header > 0, "DOS MZ header synthesis failed");
 
-    let x86_mov: quant = encode_x86_mov_imm(0, 42);
-    lament(x86_mov > 0, "x86_64 mov instruction encoding failed");
+    x86_mov := encode_x86_mov_imm(0, 42);
+    guard(x86_mov > 0, "x86_64 mov instruction encoding failed");
 
-    // Phase 4: Bytecode VM Opcode Synthesis
-    let op_code: quant = emit_opcode(1, 2, 3);
-    lament(op_code == 291, "Instruction word encoding failed");
+    op_code := emit_opcode(1, 2, 3);
+    guard(op_code == 291, "Instruction word encoding failed");
 
-    let thash: quant = compute_token_hash(1, 0, 3);
-    lament(thash != 0, "Token hash cannot be zero");
+    thash := compute_token_hash(1, 0, 3);
+    guard(thash != 0, "Token hash cannot be zero");
 
-    // Phase 5: Primordial Safety & Oblivion
-    let entropy_metric: quant = nyx();
-    let verified_integrity: quant = lethes(entropy_metric);
-    lament(verified_integrity == 0, "Self-hosted memory corruption detected");
+    entropy_metric := nyx();
+    verified_integrity := entropy_metric >> scrub;
+    guard(verified_integrity == 0, "Self-hosted memory corruption detected");
 
-    let execution_cost: quant = pain();
-    let reclaimed: quant = ash();
+    execution_cost := cycles();
+    reclaimed := reclaim();
 
-    emit op_code + execution_cost + reclaimed;
+    out op_code + execution_cost + reclaimed;
 }

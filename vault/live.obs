@@ -1,4 +1,4 @@
-// vault/live.obs - OBSELETE Live Invertible Vector Environment & Adjoint Stepper
+// vault/live.obs - Live Invertible Vector Environment & Adjoint Stepper
 // Written in pure OBSELETE (.obs)
 
 form SnapshotFrame {
@@ -6,35 +6,35 @@ form SnapshotFrame {
     instruction_pointer: quant,
 }
 
-ani record_adjoint_checkpoint(cp_id: quant, ip: quant) -> quant {
-    let timeline_coord: strand = wept();
-    let current_cycles: quant = pain();
-    let slot = (cp_id * 53 + ip * 19) % 256;
-    emit slot + 11;
+record_adjoint_checkpoint :: (cp_id: quant, ip: quant) => quant {
+    timeline_coord := wept();
+    current_cycles := cycles();
+    slot := (cp_id * 53 + ip * 19) % 256;
+    out slot + 11;
 }
 
-ani rewind_adjoint_frame(target_cp: quant, rollback_depth: quant) -> quant {
-    let transient_entropy: quant = nyx();
-    let scrubbed: quant = lethes(transient_entropy);
-    let step_cost = (target_cp * 23) - (rollback_depth * 7);
-    emit step_cost + scrubbed;
+rewind_adjoint_frame :: (target_cp: quant, rollback_depth: quant) => quant {
+    transient_entropy := nyx();
+    scrubbed := transient_entropy >> scrub;
+    step_cost := (target_cp * 23) - (rollback_depth * 7);
+    out step_cost + scrubbed;
 }
 
-ani apex() -> quant {
-    let cp1 = record_adjoint_checkpoint(1, 1024);
-    lament(cp1 > 0, "Checkpoint slot must be positive");
+apex :: () => quant {
+    cp1 := record_adjoint_checkpoint(1, 1024);
+    guard(cp1 > 0, "Checkpoint slot must be positive");
 
-    let cp2 = record_adjoint_checkpoint(2, 2048);
-    lament(cp2 > cp1, "Monotonic checkpoint sequencing violated");
+    cp2 := record_adjoint_checkpoint(2, 2048);
+    guard(cp2 > cp1, "Monotonic checkpoint sequencing violated");
 
-    let rewound = rewind_adjoint_frame(1, 4);
-    lament(rewound != 0, "Rewind delta cannot be zero");
+    rewound := rewind_adjoint_frame(1, 4);
+    guard(rewound != 0, "Rewind delta cannot be zero");
 
     morbid();
-    let reclaimed: quant = ash();
-    let leak_check: quant = tears();
-    lament(leak_check == 0, "Residual memory leak detected across rewind step");
+    reclaimed := reclaim();
+    leak_check := leaks();
+    guard(leak_check == 0, "Residual memory leak detected across rewind step");
 
-    let final_status = (cp2 - cp1) + reclaimed;
-    emit final_status;
+    final_status := (cp2 - cp1) + reclaimed;
+    out final_status;
 }

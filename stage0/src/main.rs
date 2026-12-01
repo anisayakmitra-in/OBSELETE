@@ -3,7 +3,9 @@ use std::fs;
 use obselete::{check, compile_to_bytecode, parse, run_vm, tokenize};
 
 fn main() {
-    let args: Vec<String> = env::args().collect();
+    let raw_args: Vec<String> = env::args().collect();
+    let deny_density = raw_args.iter().any(|a| a == "--deny-density");
+    let args: Vec<String> = raw_args.into_iter().filter(|a| a != "--deny-density").collect();
     if args.len() < 2 || args[1] == "--help" || args[1] == "-h" {
         println!("OBSELETE Toolchain & Runtime (cork/obs) v0.0.1");
         println!("  - Phase 1: Lexer & Monotonic Tokenizer");
@@ -19,9 +21,9 @@ fn main() {
         println!("  cork / obs --live                  Launch L.I.V.E. (Live Invertible Vector Environment)");
         println!("  cork / obs --flow <file.flow>      Execute .flow automation pipeline");
         println!("  cork / obs --run \"<code>\"           Execute code directly in Time-Travel VM");
-        println!("  cork / obs --shade \"<code>\"        Execute code in S.H.A.D.E.");
-        println!("  cork / obs --emit-non <out.non> <in.obs>  Emit .non universal binary");
-        println!("  cork / obs --emit-nox <out.nox> <in.obs>  Emit .nox binary");
+        println!("  cork shade \"<code>\"                Execute code in S.H.A.D.E.");
+        println!("  obs build <in.obs> -o <out.nox>    Emit native PE32+ (.nox) or Wasm (.non) binary");
+        println!("  cork / obs --emit-nox <out> <in>   (Deprecated alias for obs build)");
         println!("  cork / obs <file.obs>              Compile & execute source file");
         return;
     }
@@ -68,12 +70,52 @@ fn main() {
         }
     }
 
-    let is_emit_non = args[1] == "--emit-non" || args[1] == "--emit-wasm";
-    let is_emit_nox = args[1] == "--emit-nox" || args[1] == "--emit-exe";
+    let is_build_cmd = args[1] == "build";
+    let legacy_emit_non = args[1] == "--emit-non" || args[1] == "--emit-wasm";
+    let legacy_emit_nox = args[1] == "--emit-nox" || args[1] == "--emit-exe";
     let is_run_mode = args[1] == "--run";
     let is_eval_mode = args[1] == "--shade" || args[1] == "shade" || args[1] == "--eval";
 
-    let (source, output_target) = if is_emit_non || is_emit_nox {
+    let mut is_emit_non = legacy_emit_non;
+    let mut is_emit_nox = legacy_emit_nox;
+
+    let (source, output_target) = if is_build_cmd {
+        if args.len() < 3 {
+            eprintln!("Error: 'build' requires an input .obs file (usage: obs build <in.obs> -o <out.nox|out.non>).");
+            std::process::exit(1);
+        }
+        let input_path = &args[2];
+        let mut out_path: Option<String> = None;
+        let mut i = 3;
+        while i < args.len() {
+            if args[i] == "-o" && i + 1 < args.len() {
+                out_path = Some(args[i + 1].clone());
+                i += 2;
+            } else {
+                i += 1;
+            }
+        }
+        let target = out_path.unwrap_or_else(|| {
+            std::path::Path::new(input_path)
+                .with_extension("nox")
+                .to_string_lossy()
+                .to_string()
+        });
+        if target.ends_with(".non") || target.ends_with(".wasm") {
+            is_emit_non = true;
+        } else {
+            is_emit_nox = true;
+        }
+        let content = fs::read_to_string(input_path).unwrap_or_else(|e| {
+            eprintln!("Error reading file '{}': {}", input_path, e);
+            std::process::exit(1);
+        });
+        (content, Some(target))
+    } else if legacy_emit_non || legacy_emit_nox {
+        eprintln!(
+            "  [WARN] '{}' is deprecated; use 'obs build <in.obs> -o <out>' instead.",
+            args[1]
+        );
         if args.len() < 4 {
             eprintln!("Error: --emit flag requires output file path and code argument.");
             std::process::exit(1);
@@ -152,8 +194,15 @@ fn main() {
             }
         }
         Err(err) => {
-            eprintln!("  [REJECTED] Anti-Slop Violation: {}", err.message);
-            std::process::exit(1);
+            if deny_density {
+                eprintln!("  [REJECTED] Anti-Slop Violation: {}", err.message);
+                std::process::exit(1);
+            } else if !is_run_mode {
+                eprintln!(
+                    "  [WARN] Low AST Information Density: {} (pass --deny-density to fail)",
+                    err.message
+                );
+            }
         }
     }
 

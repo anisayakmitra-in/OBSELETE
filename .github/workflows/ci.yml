@@ -48,7 +48,7 @@ jobs:
         run: |
           .\bin\cork.exe --flow cork.flow
 
-      - name: Verify Standard Library Modules (vault/)
+      - name: Verify Standard Library & Examples
         shell: powershell
         run: |
           .\bin\cork.exe vault\math.obs
@@ -69,23 +69,31 @@ jobs:
           .\bin\cork.exe vault\os.obs
           .\bin\cork.exe vault\verify.obs
           .\bin\cork.exe vault\lsp.obs
+          .\bin\cork.exe examples\hello.obs
+          .\bin\cork.exe examples\file_copy.obs
+          .\bin\cork.exe examples\wasm_math.obs
+
+      - name: Verify --deny-density Opt-In Flag
+        shell: powershell
+        run: |
+          & .\bin\cork.exe --deny-density vault\vector.obs 2>&1 | Out-Null
+          if ($LASTEXITCODE -eq 0) { throw "--deny-density should reject low-density module" }
 
       - name: Execute Self-Hosted Compiler Core (compiler.obs)
         shell: powershell
         run: |
           .\bin\cork.exe compiler.obs
 
-      - name: Compile Standalone Native PE32+ Binary (.nox)
+      - name: Compile Native PE32+ (.nox) & Wasm (.non) Targets
         shell: powershell
         run: |
-          .\bin\cork.exe --emit-nox compiler.nox compiler.obs
+          .\bin\obs.exe build compiler.obs -o compiler.nox
           if (-not (Test-Path "compiler.nox")) { throw "compiler.nox generation failed" }
-
-      - name: Compile Universal WebAssembly Edge Binary (.non)
-        shell: powershell
-        run: |
-          .\bin\cork.exe --emit-non compiler.non compiler.obs
+          .\bin\obs.exe build compiler.obs -o compiler.non
           if (-not (Test-Path "compiler.non")) { throw "compiler.non generation failed" }
+          .\bin\obs.exe build examples\hello.obs -o examples\hello.nox
+          .\bin\obs.exe build examples\hello.obs -o examples\hello.non
+          .\bin\obs.exe build examples\wasm_math.obs -o examples\wasm_math.non
 
       - name: Generate SHA256SUMS.txt
         shell: powershell

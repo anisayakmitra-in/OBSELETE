@@ -1,0 +1,22 @@
+// examples/file_copy.obs - Capability-safe file copy proof (@FsCap cannot leak on error paths)
+
+copy_with_cap :: (src: strand, dst: strand, cap: @FsCap, allow_write: bool) => quant {
+    src_chan := acheron(src);
+    dst_chan := acheron(dst);
+    guard(src_chan != "" && dst_chan != "", "I/O endpoints must resolve");
+
+    if allow_write {
+        wiped := cap >> scrub;
+        out wiped + 1;
+    } else {
+        // Even on the abort/error path, the affine @FsCap token MUST be consumed.
+        aborted := cap >> scrub;
+        out aborted;
+    }
+}
+
+apex :: () => quant {
+    guard(leaks() == 0, "Unexpected pre-existing handle leak");
+    reclaimed := reclaim();
+    out 1 + reclaimed;
+}

@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release Tag (e.g. v0.0.1)'
+        description: 'Release Tag (e.g. v0.0.5)'
         required: true
-        default: 'v0.0.1'
+        default: 'v0.0.5'
   push:
     tags:
       - 'v*'
@@ -23,12 +23,40 @@ jobs:
       - name: Checkout Codebase
         uses: actions/checkout@v4
 
-      - name: Build Standalone Executables
+      - name: Setup Rust Toolchain (Stage-0)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Setup Node.js for VS Code Extension
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Stage-0 Toolchain & Verify Flow
         shell: powershell
         run: |
+          cargo test --manifest-path stage0/Cargo.toml
+          cargo build --release --manifest-path stage0/Cargo.toml
+          New-Item -ItemType Directory -Path "bin" -Force | Out-Null
+          Copy-Item "stage0/target/release/cork.exe" "bin/cork.exe" -Force
+          Copy-Item "stage0/target/release/obs.exe" "bin/obs.exe" -Force
           .\bin\cork.exe --flow cork.flow
-          .\bin\cork.exe --emit-nox compiler.nox compiler.obs
-          .\bin\cork.exe --emit-non compiler.non compiler.obs
+          .\bin\obs.exe build compiler.obs -o compiler.nox
+          .\bin\obs.exe build compiler.obs -o compiler.non
+
+      - name: Package VS Code Extension (.vsix)
+        working-directory: editors/vscode
+        shell: powershell
+        run: npx --yes @vscode/vsce package
+
+      - name: Generate SHA256SUMS.txt
+        shell: powershell
+        run: |
+          $files = @("bin/cork.exe", "bin/obs.exe", "compiler.nox", "compiler.non", "editors/vscode/obselete-syntax-0.0.1.vsix")
+          $lines = foreach ($f in $files) {
+              $h = (Get-FileHash -Path $f -Algorithm SHA256).Hash.ToLowerInvariant()
+              "$h  $f"
+          }
+          $lines | Out-File -FilePath "SHA256SUMS.txt" -Encoding utf8
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -44,3 +72,4 @@ jobs:
             compiler.nox
             compiler.non
             editors/vscode/obselete-syntax-0.0.1.vsix
+            SHA256SUMS.txt

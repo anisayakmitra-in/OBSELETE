@@ -1,4 +1,4 @@
-// vault/quantum.obs - OBSELETE Quantum Superposition & No-Cloning Mechanics
+// vault/quantum.obs - Quantum Superposition & No-Cloning Mechanics
 // Written in pure OBSELETE (.obs)
 
 form QubitState {
@@ -6,36 +6,36 @@ form QubitState {
     amplitude_beta: quant,
 }
 
-ani prepare_hadamard_superposition(phase_angle: quant) -> quant {
-    let entropy_sample: quant = nyx();
-    let rotated = (entropy_sample * 31) + (phase_angle * 17);
-    let normalized = (rotated % 1000) - 500;
-    emit normalized;
+prepare_hadamard_superposition :: (phase_angle: quant) => quant {
+    entropy_sample := nyx();
+    rotated := (entropy_sample * 31) + (phase_angle * 17);
+    normalized := (rotated % 1000) - 500;
+    out normalized;
 }
 
-ani collapse_qubit_measurement(token: linear QubitToken, bias: quant) -> quant {
-    let scrubbed = lethes(token);
-    let entropy: quant = nyx();
-    let perturbed = chaos(entropy);
-    let outcome = (perturbed + bias + scrubbed) % 2;
-    emit outcome;
+collapse_qubit_measurement :: (token: @QubitToken, bias: quant) => quant {
+    scrubbed := token >> scrub;
+    entropy := nyx();
+    perturbed := chaos(entropy);
+    outcome := (perturbed + bias + scrubbed) % 2;
+    out outcome;
 }
 
-ani apex() -> quant {
-    let state_vector = prepare_hadamard_superposition(45);
-    lament(state_vector >= -500, "Amplitude below lower normalization boundary");
-    lament(state_vector <= 500, "Amplitude exceeds upper normalization boundary");
+apex :: () => quant {
+    state_vector := prepare_hadamard_superposition(45);
+    guard(state_vector >= -500, "Amplitude below lower normalization boundary");
+    guard(state_vector <= 500, "Amplitude exceeds upper normalization boundary");
 
-    let initial_cycles: quant = pain();
+    initial_cycles := cycles();
     morbid();
 
-    let reclaimed_stack: quant = ash();
-    let residual_leaks: quant = tears();
-    lament(residual_leaks == 0, "No quantum memory leaks tolerated during collapse");
+    reclaimed_stack := reclaim();
+    residual_leaks := leaks();
+    guard(residual_leaks == 0, "No quantum memory leaks tolerated during collapse");
 
-    let marker: strand = "qubit_hilbert_space";
-    let hashed_anchor: strand = achlys(marker);
+    marker := "qubit_hilbert_space";
+    hashed_anchor := achlys(marker);
 
-    let final_status = (state_vector % 64) + (initial_cycles % 16) + reclaimed_stack;
-    emit final_status;
+    final_status := (state_vector % 64) + (initial_cycles % 16) + reclaimed_stack;
+    out final_status;
 }

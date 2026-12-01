@@ -1,4 +1,4 @@
-// vault/buffer.obs - OBSELETE Linear Buffer Management & Scavenging
+// vault/buffer.obs - Linear Buffer Management & Scavenging
 // Written in pure OBSELETE (.obs)
 
 form MemoryFrame {
@@ -6,18 +6,18 @@ form MemoryFrame {
     size_bytes: quant,
 }
 
-ani scrub_buffer(handle: quant) -> quant {
-    let zeroed = lethes(handle);
-    emit zeroed;
+scrub_buffer :: (handle: quant) => quant {
+    zeroed := handle >> scrub;
+    out zeroed;
 }
 
-ani apex() -> quant {
-    let frame_size: quant = 4096;
-    lament(frame_size > 0, "Buffer size invariant violated");
+apex :: () => quant {
+    frame_size := 4096;
+    guard(frame_size > 0, "Buffer size invariant violated");
 
-    let scrubbed = scrub_buffer(12345);
-    lament(scrubbed == 0, "Buffer scrub failed");
+    scrubbed := scrub_buffer(12345);
+    guard(scrubbed == 0, "Buffer scrub failed");
 
-    let total_reclaimed: quant = ash();
-    emit scrubbed;
+    total_reclaimed := reclaim();
+    out scrubbed + total_reclaimed;
 }

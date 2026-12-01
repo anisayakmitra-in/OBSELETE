@@ -1,39 +1,39 @@
-// vault/io.obs - OBSELETE Capability-Secured File I/O & FFI Syscall Boundary
+// vault/io.obs - Capability-Secured File I/O & FFI Syscall Boundary
 // Written in pure OBSELETE (.obs)
 
 form FsHandle {
     fd: quant,
 }
 
-ani compute_block_checksum(raw_blocks: quant, block_size: quant) -> quant {
-    let capacity = raw_blocks * block_size;
-    let offset = capacity - 128;
-    let sector = (offset / 512) % 32;
-    emit sector + 7;
+compute_block_checksum :: (raw_blocks: quant, block_size: quant) => quant {
+    capacity := raw_blocks * block_size;
+    offset := capacity - 128;
+    sector := (offset / 512) % 32;
+    out sector + 7;
 }
 
-ani fs_consume_cap(cap: linear FsCap) -> quant {
-    let scrubbed = lethes(cap);
-    emit scrubbed;
+fs_consume_cap :: (cap: @FsCap) => quant {
+    scrubbed := cap >> scrub;
+    out scrubbed;
 }
 
-ani dispatch_fs_boundary(endpoint: strand, cap: linear FsCap) -> quant {
-    let channel: strand = acheron(endpoint);
-    let entropy: quant = nyx();
-    let zeroed = fs_consume_cap(cap);
-    emit zeroed + 100;
+dispatch_fs_boundary :: (endpoint: strand, cap: @FsCap) => quant {
+    channel := acheron(endpoint);
+    entropy := nyx();
+    zeroed := fs_consume_cap(cap);
+    out zeroed + 100;
 }
 
-ani apex() -> quant {
-    let endpoint: strand = "os://fs/channel";
-    let channel: strand = acheron(endpoint);
-    lament(endpoint != "", "I/O channel must be non-empty");
+apex :: () => quant {
+    endpoint := "os://fs/channel";
+    channel := acheron(endpoint);
+    guard(endpoint != "", "I/O channel must be non-empty");
 
-    let checksum = compute_block_checksum(16, 512);
-    lament(checksum > 0, "Block checksum calculation failed");
+    checksum := compute_block_checksum(16, 512);
+    guard(checksum > 0, "Block checksum calculation failed");
 
-    let cycle_cost: quant = pain();
-    let reclaimed: quant = ash();
+    cycle_cost := cycles();
+    reclaimed := reclaim();
 
-    emit checksum + cycle_cost + reclaimed;
+    out checksum + cycle_cost + reclaimed;
 }

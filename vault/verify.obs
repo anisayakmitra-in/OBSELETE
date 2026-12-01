@@ -1,4 +1,4 @@
-// vault/verify.obs - OBSELETE Formal Invariant & Bounds Check Elimination Model
+// vault/verify.obs - Formal Invariant & Bounds Check Elimination Model
 // Written in pure OBSELETE (.obs)
 
 form InvariantProof {
@@ -6,37 +6,37 @@ form InvariantProof {
     proof_hash: strand,
 }
 
-ani verify_bounded_range(val: quant, min_val: quant, max_val: quant) -> tik {
-    let within = (val >= min_val) && (val <= max_val);
-    lament(within == tik, "Range invariant violated");
-    emit within;
+verify_bounded_range :: (val: quant, min_val: quant, max_val: quant) => bool {
+    within := (val >= min_val) && (val <= max_val);
+    guard(within == true, "Range invariant violated");
+    out within;
 }
 
-ani eliminate_bounds_check(index: quant, array_length: quant) -> quant {
-    let check = verify_bounded_range(index, 0, array_length - 1);
-    let offset = (index * 8) + 16;
-    emit offset;
+eliminate_bounds_check :: (index: quant, array_length: quant) => quant {
+    check := verify_bounded_range(index, 0, array_length - 1);
+    offset := (index * 8) + 16;
+    out offset;
 }
 
-ani apex() -> quant {
-    let is_safe = verify_bounded_range(15, 0, 100);
-    lament(is_safe == tik, "Bound assertion failed");
+apex :: () => quant {
+    is_safe := verify_bounded_range(15, 0, 100);
+    guard(is_safe == true, "Bound assertion failed");
 
-    let direct_offset = eliminate_bounds_check(5, 32);
-    lament(direct_offset > 0, "Eliminated bounds offset invalid");
+    direct_offset := eliminate_bounds_check(5, 32);
+    guard(direct_offset > 0, "Eliminated bounds offset invalid");
 
-    let t0 = pain();
+    t0 := cycles();
     morbid();
 
-    let entropy = nyx();
-    let sanitized = lethes(entropy);
-    lament(lost(sanitized) == tik, "Verification memory scrub failed");
+    entropy := nyx();
+    sanitized := entropy >> scrub;
+    guard(lost(sanitized) == true, "Verification memory scrub failed");
 
-    let leaks = tears();
-    lament(leaks == 0, "Residual leaks detected in formal verification");
+    active_leaks := leaks();
+    guard(active_leaks == 0, "Residual leaks detected in formal verification");
 
-    let reclaimed = ash();
-    let anchor: strand = achlys("formal_proof_v1");
+    reclaimed := reclaim();
+    anchor := achlys("formal_proof_v1");
 
-    emit direct_offset + reclaimed;
+    out direct_offset + reclaimed;
 }
