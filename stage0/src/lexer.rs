@@ -165,6 +165,8 @@ impl<'a> Lexer<'a> {
             "comptime" => TokenKind::Comptime,
             "linear" => TokenKind::Linear,
             "asm" => TokenKind::Asm,
+            "with" => TokenKind::With,
+            "as" => TokenKind::As,
             _ => TokenKind::Ident(text),
         };
 

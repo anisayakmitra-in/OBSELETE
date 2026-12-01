@@ -80,7 +80,7 @@ impl AstDensityVisitor {
                     self.visit_expression(expr);
                 }
             }
-            Stmt::Region { body, .. } => {
+            Stmt::WithCap { body, .. } | Stmt::Region { body, .. } => {
                 self.visit_block(body);
             }
             Stmt::Expr { expr, .. } => {

@@ -5,7 +5,8 @@ use obselete::{check, compile_to_bytecode, parse, run_vm, tokenize};
 fn main() {
     let raw_args: Vec<String> = env::args().collect();
     let deny_density = raw_args.iter().any(|a| a == "--deny-density");
-    let args: Vec<String> = raw_args.into_iter().filter(|a| a != "--deny-density").collect();
+    let allow_legacy = raw_args.iter().any(|a| a == "--legacy-syntax");
+    let args: Vec<String> = raw_args.into_iter().filter(|a| a != "--deny-density" && a != "--legacy-syntax").collect();
     if args.len() < 2 || args[1] == "--help" || args[1] == "-h" {
         println!("OBSELETE Toolchain & Runtime (cork/obs) v0.0.1");
         println!("  - Phase 1: Lexer & Monotonic Tokenizer");
@@ -146,8 +147,27 @@ fn main() {
     if !is_run_mode {
         println!("=== Stage 1: Tokenizing Source ===");
     }
-    let tokens = match tokenize(&source) {
+let tokens = match tokenize(&source) {
         Ok(t) => {
+            if !allow_legacy {
+                for tok in &t {
+                    let legacy_kw = match tok.kind {
+                        obselete::token::TokenKind::Fn => Some("fn (use '::')"),
+                        obselete::token::TokenKind::Ani => Some("ani (use '::')"),
+                        obselete::token::TokenKind::Let => Some("let (use ':=' or ':~')"),
+                        obselete::token::TokenKind::Arrow => Some("-> (use '=>')"),
+                        obselete::token::TokenKind::Linear => Some("linear (use '@Type')"),
+                        _ => None,
+                    };
+                    if let Some(msg) = legacy_kw {
+                        eprintln!(
+                            "  [FAIL] Deprecated legacy syntax '{}' at line {}:{} (pass --legacy-syntax to allow)",
+                            msg, tok.span.line, tok.span.col
+                        );
+                        std::process::exit(1);
+                    }
+                }
+            }
             if !is_run_mode {
                 println!("  [OK] Successfully lexed {} tokens.", t.len());
             }

@@ -509,6 +509,21 @@ impl<'a> Parser<'a> {
                 let span = Span::new(start_span.start, end_span.end, start_span.line, start_span.col);
                 Ok(Stmt::Return { value, span })
             }
+TokenKind::With => {
+                let start_span = tok.span;
+                self.advance(); // consume 'with'
+                let cap_type = self.parse_type()?;
+                self.expect(TokenKind::As)?;
+                let (binding, _) = self.expect_ident()?;
+                let body = self.parse_block()?;
+                let span = Span::new(start_span.start, body.span.end, start_span.line, start_span.col);
+                Ok(Stmt::WithCap {
+                    cap_type,
+                    binding,
+                    body,
+                    span,
+                })
+            }
             TokenKind::Region => {
                 let start_span = tok.span;
                 self.advance();

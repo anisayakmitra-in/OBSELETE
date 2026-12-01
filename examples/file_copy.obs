@@ -16,7 +16,11 @@ copy_with_cap :: (src: strand, dst: strand, cap: @FsCap, allow_write: bool) => q
 }
 
 apex :: () => quant {
-    guard(leaks() == 0, "Unexpected pre-existing handle leak");
-    reclaimed := reclaim();
+    with @FsCap as fs {
+        _ := acheron("os://fs/staging");
+        _ := fs >> scrub;
+    }
+    guard(mem.leaks() == 0, "Unexpected pre-existing handle leak");
+    reclaimed := mem.reclaim();
     out 1 + reclaimed;
 }

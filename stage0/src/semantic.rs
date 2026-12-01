@@ -347,6 +347,41 @@ fn snapshot_linear_state(&self) -> Vec<HashMap<String, bool>> {
                 }
                 Ok(())
             }
+Stmt::WithCap {
+                cap_type,
+                binding,
+                body,
+                span,
+            } => {
+                let resolved = self.resolve_type(cap_type);
+                if !resolved.is_linear() {
+                    return Err(TypeError::new(
+                        TypeErrorKind::InvalidCapabilityType(format!(
+                            "with-block capability '{}' must be linear (@Type)",
+                            binding
+                        )),
+                        *span,
+                    ));
+                }
+                self.enter_scope();
+                self.define(Symbol {
+                    name: binding.clone(),
+                    ty: resolved,
+                    is_mut: false,
+                    is_linear: true,
+                    consumed: false,
+                    span: *span,
+                });
+                for inner in &body.stmts {
+                    self.check_statement(inner)?;
+                }
+                // Scoped capability blocks auto-scrub their bound capability on exit.
+                if let Some(sym) = self.lookup_mut(binding) {
+                    sym.consumed = true;
+                }
+                self.exit_scope()?;
+                Ok(())
+            }
             Stmt::Region { body, .. } => {
                 self.check_block(body)
             }
@@ -474,7 +509,7 @@ fn snapshot_linear_state(&self) -> Vec<HashMap<String, bool>> {
                 }
             }
             ExprKind::Call { callee, args } => {
-                if let ExprKind::Ident(ref fn_name) = callee.kind {
+                if let Some(ref fn_name) = crate::primordial::resolve_callee_name(callee) {
                     if fn_name == "q_measure" {
                         if args.len() != 1 {
                             return Err(TypeError::new(

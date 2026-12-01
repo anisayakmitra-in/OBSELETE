@@ -24,10 +24,11 @@ field_decl     = ident , ":" , type , "," ;
 enum_decl      = "prism" , ident , "{" , { ident , "," } , "}" ;
 
 block          = "{" , { stmt } , "}" ;
-stmt           = bind_stmt | return_stmt | region_stmt | expr_stmt ;
+stmt           = bind_stmt | with_stmt | return_stmt | region_stmt | expr_stmt ;
 
 bind_stmt      = [ "@" ] , ident , ( ":=" | ":~" ) , expr , ";"
                | "let" , [ "mut" ] , ident , [ ":" , type ] , "=" , expr , ";" ;
+with_stmt      = "with" , "@" , ident , "as" , ident , block ;
 
 return_stmt    = ( "out" | "emit" ) , [ expr ] , ";" ;
 expr_stmt      = expr , ";" ;

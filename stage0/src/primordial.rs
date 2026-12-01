@@ -51,16 +51,16 @@ pub fn lookup_primordial(name: &str) -> Option<(PrimordialOp, SemType)> {
         "mourn" => Some((PrimordialOp::Mourn, SemType::Unit)),
         "elegy" => Some((PrimordialOp::Elegy, SemType::Str)),
         "noir" => Some((PrimordialOp::Noir, SemType::Str)),
-        "ash" | "reclaim" => Some((PrimordialOp::Ash, SemType::I32)),
+        "ash" | "reclaim" | "mem.reclaim" => Some((PrimordialOp::Ash, SemType::I32)),
         "lament" | "guard" => Some((PrimordialOp::Lament, SemType::Unit)),
         "morbid" => Some((PrimordialOp::Morbid, SemType::Unit)),
         "cry" => Some((PrimordialOp::Cry, SemType::Unit)),
         "fall" => Some((PrimordialOp::Fall, SemType::Unit)),
         "lost" => Some((PrimordialOp::Lost, SemType::Bool)),
-        "pain" | "cycles" => Some((PrimordialOp::Pain, SemType::I32)),
+        "pain" | "cycles" | "cpu.cycles" => Some((PrimordialOp::Pain, SemType::I32)),
         "fade" => Some((PrimordialOp::Fade, SemType::Unit)),
         "wept" => Some((PrimordialOp::Wept, SemType::Str)),
-        "tears" | "leaks" => Some((PrimordialOp::Tears, SemType::I32)),
+        "tears" | "leaks" | "mem.leaks" => Some((PrimordialOp::Tears, SemType::I32)),
         "sin" => Some((PrimordialOp::Sin, SemType::Bool)),
         "chaos" => Some((PrimordialOp::Chaos, SemType::I32)),
         _ => None,
@@ -242,5 +242,19 @@ pub fn execute_primordial(
             };
             Ok(VmValue::Int(base ^ noise))
         }
+    }
+}
+
+pub fn resolve_callee_name(expr: &crate::ast::Expr) -> Option<String> {
+    match &expr.kind {
+        crate::ast::ExprKind::Ident(name) => Some(name.clone()),
+        crate::ast::ExprKind::MemberAccess { target, field } => {
+            if let crate::ast::ExprKind::Ident(ns) = &target.kind {
+                Some(format!("{}.{}", ns, field))
+            } else {
+                None
+            }
+        }
+        _ => None,
     }
 }

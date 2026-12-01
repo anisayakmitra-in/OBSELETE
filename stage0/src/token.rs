@@ -55,6 +55,8 @@ pub enum TokenKind {
     Comptime,   // comptime
     Linear,     // linear
     Asm,        // asm
+    With,       // with
+    As,         // as
 
     // Literals & Identifiers
     Ident(String),

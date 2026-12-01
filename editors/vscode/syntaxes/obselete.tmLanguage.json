@@ -51,11 +51,11 @@
       "patterns": [
         {
           "name": "constant.language.boolean.true.obselete",
-          "match": "\\b(tik)\\b"
+          "match": "\\b(true|tik)\\b"
         },
         {
           "name": "constant.language.boolean.false.obselete",
-          "match": "\\b(bhool|sin)\\b"
+          "match": "\\b(false|bhool|sin)\\b"
         },
         {
           "name": "constant.language.null.obselete",
@@ -71,7 +71,7 @@
         },
         {
           "name": "keyword.control.flow.return.obselete",
-          "match": "\\b(emit|return)\\b"
+          "match": "\\b(out|emit|return)\\b"
         },
         {
           "name": "keyword.declaration.struct.obselete",
@@ -95,7 +95,7 @@
         },
         {
           "name": "keyword.control.conditional.obselete",
-          "match": "\\b(if|else|match)\\b"
+          "match": "\\b(if|else|match|with|as)\\b"
         },
         {
           "name": "keyword.declaration.variable.obselete",
@@ -115,7 +115,7 @@
       "patterns": [
         {
           "name": "support.function.primordial.obselete",
-          "match": "\\b(achlys|nyx|moros|lethes|oizys|acheron|penthos|hypnos|luctus|erebus|oneiros|cocytus|mourn|elegy|ash|lament|morbid|cry|fall|lost|pain|fade|wept|tears|chaos)\\b"
+          "match": "\\b(guard|scrub|cycles|leaks|reclaim|mem\\.leaks|mem\\.reclaim|cpu\\.cycles|achlys|nyx|moros|lethes|oizys|acheron|penthos|hypnos|luctus|erebus|oneiros|cocytus|mourn|elegy|ash|lament|morbid|cry|fall|lost|pain|fade|wept|tears|chaos)\\b"
         }
       ]
     },
@@ -181,7 +181,7 @@
         },
         {
           "name": "keyword.operator.assignment.obselete",
-          "match": "(=)"
+          "match": "(::|:=|:~|>>|@|=)"
         }
       ]
     }

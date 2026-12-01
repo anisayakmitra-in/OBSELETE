@@ -145,6 +145,17 @@ impl Compiler {
                 instructions.push(OpCode::Return);
                 Ok(())
             }
+Stmt::WithCap { binding, body, .. } => {
+                let slot = locals.len() as u32;
+                locals.insert(binding.clone(), slot);
+                let c_idx = self.add_constant(Value::Int(1));
+                instructions.push(OpCode::LoadConst(c_idx));
+                instructions.push(OpCode::StoreLocal(slot));
+                for inner in &body.stmts {
+                    self.compile_statement(inner, locals, instructions)?;
+                }
+                Ok(())
+            }
             Stmt::Region { body, .. } => {
                 for inner in &body.stmts {
                     self.compile_statement(inner, locals, instructions)?;
@@ -243,7 +254,7 @@ impl Compiler {
                 for arg in args {
                     self.compile_expression(arg, locals, instructions)?;
                 }
-                if let ExprKind::Ident(ref fn_name) = callee.kind {
+                if let Some(ref fn_name) = crate::primordial::resolve_callee_name(callee) {
                     if let Some(&fn_idx) = self.fn_indices.get(fn_name) {
                         instructions.push(OpCode::Call(fn_idx, args.len() as u32));
                         return Ok(());

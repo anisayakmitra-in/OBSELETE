@@ -96,6 +96,12 @@ pub enum Stmt {
         value: Option<Expr>,
         span: Span,
     },
+    WithCap {
+        cap_type: Type,
+        binding: String,
+        body: Block,
+        span: Span,
+    },
     Region {
         name: String,
         body: Block,
