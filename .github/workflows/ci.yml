@@ -76,7 +76,8 @@ jobs:
       - name: Verify --deny-density Opt-In Flag
         shell: powershell
         run: |
-          & .\bin\cork.exe --deny-density vault\vector.obs 2>&1 | Out-Null
+          $ErrorActionPreference = 'Continue'
+          & .\bin\cork.exe --deny-density vault\vector.obs 2>$null | Out-Null
           if ($LASTEXITCODE -eq 0) { throw "--deny-density should reject low-density module" }
 
       - name: Execute Self-Hosted Compiler Core (compiler.obs)
