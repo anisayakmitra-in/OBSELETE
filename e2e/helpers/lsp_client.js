@@ -317,8 +317,9 @@ function assertResponse(step, resp) {
     if (edits.length === 0) {
       throw new Error("Formatting returned empty TextEdit array");
     }
-    const newText = edits[0].newText;
-    if (newText !== expectedText) {
+    const norm = (s) => s.replace(/\r\n/g, "\n");
+    const newText = norm(edits[0].newText);
+    if (newText !== norm(expectedText)) {
       throw new Error("Formatting output mismatch.\nExpected:\n" + expectedText + "\nGot:\n" + newText);
     }
   }

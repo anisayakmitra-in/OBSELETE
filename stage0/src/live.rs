@@ -269,7 +269,7 @@ impl LiveSession {
     }
 
     pub fn eval_input(&mut self, input: &str) -> Result<LiveEvent, LiveError> {
-        let trimmed = input.trim();
+        let trimmed = input.trim().trim_start_matches('\u{feff}').trim();
         if trimmed.is_empty() {
             return Err(LiveError::new("Empty input"));
         }
