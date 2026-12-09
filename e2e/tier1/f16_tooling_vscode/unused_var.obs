@@ -1,0 +1,5 @@
+apex :: () => quant {
+    unused_val := 999;
+    used_val := 42;
+    out used_val;
+}

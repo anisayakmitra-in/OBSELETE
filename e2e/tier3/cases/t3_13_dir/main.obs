@@ -1,0 +1,5 @@
+use "./math_lib.obs";
+
+apex :: () => quant {
+    out math_lib::compute42(20);
+}

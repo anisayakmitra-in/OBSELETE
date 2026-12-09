@@ -1,5 +1,5 @@
 // cork.flow - OBSELETE Native Project Orchestration Waveform
-// Zero TOML. Zero YAML. 100% Native Waveform Syntax.
+// Zero TOML. Zero YAML. 100% Native Waveform Syntax (22 steps).
 
 flow obselete {
     step verify_eval {
@@ -11,14 +11,8 @@ flow obselete {
     step verify_vault_strand {
         action: "cork vault/strand.obs"
     }
-    step verify_vault_buffer {
-        action: "cork vault/buffer.obs"
-    }
     step verify_vault_crypto {
         action: "cork vault/crypto.obs"
-    }
-    step verify_vault_time {
-        action: "cork vault/time.obs"
     }
     step verify_vault_io {
         action: "cork vault/io.obs"
@@ -29,20 +23,11 @@ flow obselete {
     step verify_vault_quantum {
         action: "cork vault/quantum.obs"
     }
-    step verify_vault_live {
-        action: "cork vault/live.obs"
+    step verify_vault_json {
+        action: "cork vault/json.obs"
     }
-    step run_benchmarks {
-        action: "cork benchmarks/suite.obs"
-    }
-    step run_showcase_app {
-        action: "cork apps/vault_gate.obs"
-    }
-    step verify_vault_elf {
-        action: "cork vault/elf.obs"
-    }
-    step verify_tool_pack {
-        action: "cork tools/pack.obs"
+    step verify_vault_map {
+        action: "cork vault/map.obs"
     }
     step verify_vault_vector {
         action: "cork vault/vector.obs"
@@ -50,14 +35,29 @@ flow obselete {
     step verify_vault_result {
         action: "cork vault/result.obs"
     }
-    step verify_vault_os {
-        action: "cork vault/os.obs"
+    step verify_examples_padora {
+        action: "cork examples/padora_policy.obs"
     }
-    step verify_vault_verify {
-        action: "cork vault/verify.obs"
+    step verify_examples_etas {
+        action: "cork examples/etas_lsp_preview.obs"
     }
-    step verify_vault_lsp {
-        action: "cork vault/lsp.obs"
+    step run_benchmarks {
+        action: "cork benchmarks/suite.obs"
+    }
+    step run_showcase_app {
+        action: "cork apps/vault_gate.obs"
+    }
+    step verify_tool_pack {
+        action: "cork tools/pack.obs"
+    }
+    step verify_fmt_all {
+        action: "cork fmt --check vault/ examples/ apps/ benchmarks/suite.obs"
+    }
+    step verify_lint_all {
+        action: "cork lint --deny-density vault/ examples/ apps/ benchmarks/suite.obs"
+    }
+    step run_all_tests {
+        action: "cork test vault/ examples/ apps/ benchmarks/suite.obs"
     }
     step self_host {
         action: "cork compiler.obs"

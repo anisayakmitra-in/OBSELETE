@@ -1,11 +1,13 @@
-// vault/quantum.obs - Quantum Superposition & No-Cloning Mechanics
+// vault/quantum.obs - Linear Qubit Allocation, Collapse & No-Cloning Mechanics
 // Written in pure OBSELETE (.obs)
 
+/// Represents classical amplitude state parameters for Hadamard simulation.
 form QubitState {
     amplitude_alpha: quant,
     amplitude_beta: quant,
 }
 
+/// Computes normalized phase amplitude in `[-500, 500]`.
 prepare_hadamard_superposition :: (phase_angle: quant) => quant {
     entropy_sample := nyx();
     rotated := (entropy_sample * 31) + (phase_angle * 17);
@@ -13,6 +15,7 @@ prepare_hadamard_superposition :: (phase_angle: quant) => quant {
     out normalized;
 }
 
+/// Consumes an affine `@QubitToken` and returns a perturbed binary outcome.
 collapse_qubit_measurement :: (token: @QubitToken, bias: quant) => quant {
     scrubbed := token >> scrub;
     entropy := nyx();
@@ -21,21 +24,42 @@ collapse_qubit_measurement :: (token: @QubitToken, bias: quant) => quant {
     out outcome;
 }
 
+/// Allocates a linear `qubit` via `q_alloc()` and collapses it once with `q_measure`.
+measure_fresh :: () => bool {
+    q := q_alloc();
+    out q_measure(q);
+}
+
+/// Allocates and collapses `n` fresh qubits in a `spin` loop, returning collapsed count.
+sample_bits :: (n: quant) => quant {
+    guard(n >= 0, "Sample count must be non-negative");
+    ones :~ 0;
+    i :~ 0;
+    spin i < n {
+        if measure_fresh() {
+            ones += 1;
+        }
+        i += 1;
+    }
+    out ones;
+}
+
+test :: "vault_quantum_collapse" {
+    amp := prepare_hadamard_superposition(45);
+    guard(amp >= -500 && amp <= 500, "Amplitude normalization failed");
+    ones := sample_bits(4);
+    guard(ones >= 0 && ones <= 4, "sample_bits out of bounds");
+    guard(leaks() == 0, "Quantum measurement leaked linear token");
+}
+
 apex :: () => quant {
     state_vector := prepare_hadamard_superposition(45);
-    guard(state_vector >= -500, "Amplitude below lower normalization boundary");
-    guard(state_vector <= 500, "Amplitude exceeds upper normalization boundary");
+    guard(state_vector >= -500 && state_vector <= 500, "Amplitude normalization violated");
 
-    initial_cycles := cycles();
-    morbid();
+    measured := sample_bits(3);
+    guard(measured >= 0 && measured <= 3, "Qubit measurement count invalid");
+    guard(leaks() == 0, "No quantum memory leaks tolerated during collapse");
 
-    reclaimed_stack := reclaim();
-    residual_leaks := leaks();
-    guard(residual_leaks == 0, "No quantum memory leaks tolerated during collapse");
-
-    marker := "qubit_hilbert_space";
-    hashed_anchor := achlys(marker);
-
-    final_status := (state_vector % 64) + (initial_cycles % 16) + reclaimed_stack;
-    out final_status;
+    _ := reclaim();
+    out 0;
 }

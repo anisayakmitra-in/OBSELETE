@@ -1,0 +1,5 @@
+apex :: () => quant {
+    label := "αβγδ";
+    err_here := "bad" + 1;
+    out 0;
+}

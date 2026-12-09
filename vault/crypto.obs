@@ -1,37 +1,72 @@
-// vault/crypto.obs - Non-Cryptographic Toy Entropy & Credential Scrubbing
-// WARNING: `nyx()` uses system clock mixing (toy-entropy). It is NOT a CSPRNG
-// and must NOT be used for production keys or security-critical randomness
-// until backed by an OS CSPRNG (`BCryptGenRandom` / `getrandom`).
+// vault/crypto.obs - SHA-256 Digest, CSPRNG Nonce & Credential Scrubbing
+// NOTE: `nyx()` uses system clock mixing (toy-entropy) for non-cryptographic demos only.
+// Production cryptographic digests and nonces use `crypto_sha256` and `crypto_random_bytes`.
 
+/// Captures entropy pool and cycle telemetry state.
 form CipherState {
     entropy_pool: quant,
     cycle_counter: quant,
 }
 
-// Non-cryptographic toy session tag derivation (demo/testing only).
+/// Non-cryptographic toy session tag derivation (demo/testing only).
 derive_toy_session_tag :: (seed_material: strand, salt_factor: quant) => quant {
     raw_shroud := achlys(seed_material);
     toy_entropy := nyx();
     perturbed := chaos(toy_entropy);
-    derived := (toy_entropy * 31) + (salt_factor * 17) + (perturbed % 256);
+    derived := (toy_entropy * 31) + (salt_factor * 17) + (perturbed % 256) + str_len(raw_shroud);
     out derived;
 }
 
+/// Zeroizes a scalar credential slot via `scrub`.
 zeroize_credential_buffer :: (slot: quant) => quant {
     sanitized := slot >> scrub;
     out sanitized;
 }
 
+/// Computes lowercase hex SHA-256 digest of `payload`.
+sha256_digest :: (payload: strand) => strand {
+    out crypto_sha256(payload);
+}
+
+/// Verifies that `crypto_sha256(payload)` equals `expected_hex`.
+verify_sha256 :: (payload: strand, expected_hex: strand) => bool {
+    out crypto_sha256(payload) == expected_hex;
+}
+
+/// Computes a keyed SHA-256 authentication tag over `key` and `message`.
+hmac_like_tag :: (key: strand, message: strand) => strand {
+    inner := crypto_sha256(key + ":" + message);
+    out crypto_sha256(key + "|" + inner);
+}
+
+/// Generates `byte_len` CSPRNG bytes via `crypto_random_bytes`.
+random_nonce_bytes :: (byte_len: quant) => Vec<quant> {
+    guard(byte_len > 0 && byte_len <= 1024, "Invalid nonce length");
+    out crypto_random_bytes(byte_len);
+}
+
+test :: "vault_crypto_sha256_nist" {
+    digest := sha256_digest("abc");
+    guard(digest == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "NIST SHA-256 vector mismatch");
+    guard(verify_sha256("abc", digest), "verify_sha256 failed");
+    tag := hmac_like_tag("k1", "payload");
+    guard(str_len(tag) == 64, "hmac_like_tag hex length mismatch");
+    nonce := random_nonce_bytes(16);
+    guard(vec_len(nonce) == 16, "CSPRNG nonce length mismatch");
+}
+
 apex :: () => quant {
+    guard(verify_sha256("abc", "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"), "SHA-256 self-check failed");
+
+    nonce := random_nonce_bytes(16);
+    guard(vec_len(nonce) == 16, "CSPRNG nonce generation failed");
+
     session_tag := derive_toy_session_tag("toy_entropy_seed", 9);
     guard(session_tag != 0, "Derived toy session tag cannot be zero");
-
     scrubbed := zeroize_credential_buffer(session_tag);
-    guard(scrubbed == 0, "Credential memory scrub failed");
+    guard(scrubbed == 0 && leaks() == 0, "Credential memory scrub failed");
 
-    toy_sample := nyx();
-    perturbed_sample := chaos(toy_sample);
-    diff := perturbed_sample - toy_sample;
-
-    out diff;
+    state := CipherState { entropy_pool: scrubbed, cycle_counter: cycles() };
+    guard(state.entropy_pool == 0 && state.cycle_counter >= 0, "CipherState invariant failed");
+    out 0;
 }

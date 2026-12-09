@@ -1,0 +1,7 @@
+apex :: () => quant {
+    doc := """line one
+line two
+line three""";
+    x := "wrong" * 2;
+    out 0;
+}

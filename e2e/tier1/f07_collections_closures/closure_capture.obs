@@ -1,0 +1,9 @@
+apply :: (f: fn(quant) => quant, x: quant) => quant {
+    out f(x);
+}
+
+apex :: () => quant {
+    base := 40;
+    f := |n: quant| => quant { out base + n; };
+    out apply(f, 2);
+}

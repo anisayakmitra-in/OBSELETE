@@ -1,37 +1,98 @@
-// vault/vector.obs - Fixed-Capacity Packed Vector & Bounds-Checked Access
+// vault/vector.obs - Fixed-Capacity Packed & Dynamic Vectors
 // Written in pure OBSELETE (.obs)
 
+/// Header metadata for packed fixed-capacity integer vectors.
 form VectorHeader {
     capacity: quant,
     length: quant,
     packed_slots: quant,
 }
 
+/// Summary statistics over a dynamic `Vec<quant>`.
+form DynVecStats {
+    count: quant,
+    total: quant,
+}
+
+/// Returns true if `idx` falls within `[0, len)`.
 vec_in_bounds :: (len: quant, idx: quant) => bool {
     out (idx >= 0) && (idx < len);
 }
 
+/// Returns true if another element can be pushed within `cap`.
 vec_can_push :: (len: quant, cap: quant) => bool {
     out (len >= 0) && (len < cap);
 }
 
+/// Computes the byte-lane multiplier `256 ^ idx` for packed slots.
 vec_stride :: (idx: quant) => quant {
-    if idx == 0 { out 1; } else if idx == 1 { out 256; } else if idx == 2 { out 65536; } else { out 16777216; }
+    guard(idx >= 0, "Negative stride index");
+    acc :~ 1;
+    i :~ 0;
+    spin i < idx {
+        acc *= 256;
+        i += 1;
+    }
+    out acc;
 }
 
+/// Pushes an 8-bit lane value into a packed integer vector.
 vec_push :: (packed: quant, len: quant, cap: quant, val: quant) => quant {
     guard(vec_can_push(len, cap) == true, "Vector capacity exceeded");
     out packed + ((val % 256) * vec_stride(len));
 }
 
+/// Reads an 8-bit lane value from a packed integer vector.
 vec_get :: (packed: quant, len: quant, idx: quant) => quant {
     guard(vec_in_bounds(len, idx) == true, "Vector index out of bounds");
     out (packed / vec_stride(idx)) % 256;
 }
 
+/// Validates and returns a vector length.
 vec_len :: (len: quant) => quant {
     guard(len >= 0, "Vector length negative");
     out len;
+}
+
+/// Sums all elements of a dynamic `Vec<quant>`.
+dyn_vec_sum :: (v: Vec<quant>) => quant {
+    acc :~ 0;
+    scan i over 0..v.len() {
+        acc += v.get(i);
+    }
+    out acc;
+}
+
+/// Maps a dynamic `Vec<quant>` by adding `delta` to every element.
+dyn_vec_map_add :: (v: Vec<quant>, delta: quant) => Vec<quant> {
+    out_v :~ Vec::new();
+    add_fn := |x: quant| => quant {
+        out x + delta;
+    };
+    scan i over 0..v.len() {
+        out_v.push(add_fn(v.get(i)));
+    }
+    out out_v;
+}
+
+/// Aggregates count and sum statistics for a dynamic `Vec<quant>`.
+dyn_vec_stats :: (v: Vec<quant>) => DynVecStats {
+    out DynVecStats { count: v.len(), total: dyn_vec_sum(v) };
+}
+
+test :: "vault_vector_bounds_and_dyn" {
+    guard(!vec_in_bounds(0, 0), "Empty bounds check failed");
+    guard(vec_stride(2) == 65536, "Stride power-of-256 failed");
+    buf :~ vec_push(0, 0, 4, 17);
+    buf = vec_push(buf, 1, 4, 42);
+    guard(vec_get(buf, 2, 0) == 17 && vec_get(buf, 2, 1) == 42, "Packed get failed");
+
+    dyn :~ Vec::new();
+    dyn.push(10);
+    dyn.push(20);
+    shifted := dyn_vec_map_add(dyn, 6);
+    st := dyn_vec_stats(shifted);
+    guard(st.count == 2 && st.total == 42, "Dynamic vector stats failed");
 }
 
 apex :: () => quant {
@@ -40,12 +101,15 @@ apex :: () => quant {
     buf = vec_push(buf, 1, cap, 42);
     len := 2;
 
-    guard(vec_len(len) == 2 && vec_in_bounds(len, 1) == true, "Push/bounds failed");
-    guard(vec_in_bounds(len, 2) == false && vec_can_push(len, cap) == true, "Bounds/cap check failed");
+    guard(vec_len(len) == 2 && vec_in_bounds(len, 1), "Push/bounds failed");
+    guard(!vec_in_bounds(len, 2) && vec_can_push(len, cap), "Bounds/cap check failed");
 
     v0 := vec_get(buf, len, 0);
     v1 := vec_get(buf, len, 1);
     guard(v0 == 17 && v1 == 42 && leaks() == 0, "Slot read or leak check failed");
 
-    out v0 + v1 + vec_len(len) + reclaim();
+    items :~ [10, 12, 20];
+    stats := dyn_vec_stats(items);
+    guard(stats.total == 42 && stats.count == 3, "Dynamic vector sum mismatch");
+    out 0;
 }

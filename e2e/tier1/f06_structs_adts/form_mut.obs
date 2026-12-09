@@ -1,0 +1,10 @@
+form Point {
+    x: quant,
+    y: quant,
+}
+
+apex :: () => quant {
+    p :~ Point { x: 1, y: 2 };
+    p.x = 40;
+    out p.x + p.y;
+}

@@ -1,10 +1,12 @@
 // vault/io.obs - Capability-Secured File I/O & FFI Syscall Boundary
 // Written in pure OBSELETE (.obs)
 
+/// Represents a numeric file descriptor wrapper.
 form FsHandle {
     fd: quant,
 }
 
+/// Computes a bounded sector checksum from block counts.
 compute_block_checksum :: (raw_blocks: quant, block_size: quant) => quant {
     capacity := raw_blocks * block_size;
     offset := capacity - 128;
@@ -12,28 +14,76 @@ compute_block_checksum :: (raw_blocks: quant, block_size: quant) => quant {
     out sector + 7;
 }
 
+/// Consumes an affine `@FsCap` token via `scrub`.
 fs_consume_cap :: (cap: @FsCap) => quant {
     scrubbed := cap >> scrub;
     out scrubbed;
 }
 
+/// Crosses the FFI boundary and consumes the `@FsCap` token.
 dispatch_fs_boundary :: (endpoint: strand, cap: @FsCap) => quant {
     channel := acheron(endpoint);
-    entropy := nyx();
+    guard(str_len(channel) > 0, "FFI channel resolution failed");
     zeroed := fs_consume_cap(cap);
     out zeroed + 100;
+}
+
+/// Reads a UTF-8 file while consuming the provided `@FsCap` token.
+read_checked :: (cap: @FsCap, path: strand) => strand {
+    content := fs_read(cap, path);
+    _ := cap >> scrub;
+    out content;
+}
+
+/// Writes UTF-8 content to `path` while consuming the provided `@FsCap` token.
+write_checked :: (cap: @FsCap, path: strand, data: strand) => quant {
+    written := fs_write(cap, path, data);
+    _ := cap >> scrub;
+    out written;
+}
+
+/// Checks path existence while consuming the provided `@FsCap` token.
+exists_checked :: (cap: @FsCap, path: strand) => bool {
+    ok := fs_exists(cap, path);
+    _ := cap >> scrub;
+    out ok;
+}
+
+/// Lists directory contents while consuming the provided `@FsCap` token.
+list_checked :: (cap: @FsCap, dir: strand) => strand {
+    listing := fs_list_dir(cap, dir);
+    _ := cap >> scrub;
+    out listing;
+}
+
+test :: "vault_io_cap_boundary" {
+    guard(compute_block_checksum(16, 512) > 0, "Block checksum failed");
+    with @FsCap as fs {
+        has_flow := exists_checked(fs, "cork.flow");
+        guard(has_flow, "Expected cork.flow in workspace root");
+    }
+    with @FsCap as fs_list {
+        entries := list_checked(fs_list, "vault");
+        guard(str_contains(entries, "io.obs"), "Expected io.obs in vault directory");
+    }
+    guard(leaks() == 0, "FsCap leak detected");
 }
 
 apex :: () => quant {
     endpoint := "os://fs/channel";
     channel := acheron(endpoint);
-    guard(endpoint != "", "I/O channel must be non-empty");
+    guard(endpoint != "" && str_len(channel) > 0, "I/O channel must be non-empty");
 
     checksum := compute_block_checksum(16, 512);
     guard(checksum > 0, "Block checksum calculation failed");
 
-    cycle_cost := cycles();
-    reclaimed := reclaim();
+    with @FsCap as fs {
+        present := exists_checked(fs, "cork.flow");
+        guard(present, "Workspace root probe failed");
+    }
 
-    out checksum + cycle_cost + reclaimed;
+    handle := FsHandle { fd: 3 };
+    guard(handle.fd > 0 && leaks() == 0, "Handle or leak invariant failed");
+    _ := reclaim();
+    out 0;
 }

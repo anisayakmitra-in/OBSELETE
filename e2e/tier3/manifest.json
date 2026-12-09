@@ -1,0 +1,431 @@
+[
+  {
+    "id": "T3-01",
+    "tier": 3,
+    "feature": "F2+F3",
+    "min_stage": "M1",
+    "name": "cork --flow runs cork check --json and aborts fail-fast on diagnostic error",
+    "runner": "cli",
+    "tool": "cork",
+    "copy_dir": "e2e/tier3/cases",
+    "fixture": "e2e/tier3/cases/t3_01.flow",
+    "args": [
+      "--flow",
+      "{FIXTURE}"
+    ],
+    "expect_exit_nonzero": true,
+    "stdout_contains": [
+      "OBS-E"
+    ],
+    "file_not_exists": [
+      "{TMP}/t3_01_after.non"
+    ]
+  },
+  {
+    "id": "T3-02",
+    "tier": 3,
+    "feature": "F3+F4",
+    "min_stage": "M1",
+    "name": "L.I.V.E. recovers cleanly from type error without losing bindings then evaluates q_measure",
+    "runner": "live",
+    "stdin_lines": [
+      "keep := 42;",
+      "broken := \"str\" + 1;",
+      "keep",
+      "measure_q :: (q: qubit) => bool { out q_measure(q); }",
+      "measure_q",
+      ":exit"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "ERROR",
+      "42"
+    ]
+  },
+  {
+    "id": "T3-03",
+    "tier": 3,
+    "feature": "F5+F6",
+    "min_stage": "M3",
+    "name": "scan..over iterates Vec<Point> mutating fields and matching prism variants",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier3/cases/t3_03.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T3-04",
+    "tier": 3,
+    "feature": "F6+F7",
+    "min_stage": "M3",
+    "name": "Vec<Result<Point, strand>> processed via closure and ? propagation",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier3/cases/t3_04.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T3-05",
+    "tier": 3,
+    "feature": "F7+F8",
+    "min_stage": "M2",
+    "name": "Sound typechecker rejects mismatched Map generic and mismatched closure if/else branches",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "--json",
+      "e2e/tier3/cases/t3_05_bad.obs"
+    ],
+    "expect_exit": 1,
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "check",
+      "ok": false,
+      "min_diagnostics": 2
+    }
+  },
+  {
+    "id": "T3-06",
+    "tier": 3,
+    "feature": "F8+F9",
+    "min_stage": "M3",
+    "name": "Linear @FsCap passed across imported module boundary and consumed once",
+    "runner": "cli",
+    "tool": "cork",
+    "copy_dir": "e2e/tier3/cases",
+    "fixture": "e2e/tier3/cases/t3_06_main.obs",
+    "args": [
+      "{FIXTURE}"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ],
+    "file_contains": [
+      {
+        "path": "{TMP}/audit.txt",
+        "contains": "verified_cross_mod"
+      }
+    ]
+  },
+  {
+    "id": "T3-07",
+    "tier": 3,
+    "feature": "F9+F10",
+    "min_stage": "M3",
+    "name": "Multi-file form + impl + canon executes in VM",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier3/cases/t3_07_main.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T3-08",
+    "tier": 3,
+    "feature": "F10+F11",
+    "min_stage": "M3",
+    "name": "Actor spawned receives structs/enums in loop deterministically",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier3/cases/t3_08.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_order": [
+      "job:7",
+      "job:21",
+      "job:42",
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T3-09",
+    "tier": 3,
+    "feature": "F11+F12",
+    "min_stage": "M3",
+    "name": "with @FsCap + q_measure + scrub + tears()==0 verified together",
+    "runner": "cli",
+    "tool": "cork",
+    "work_in_tmp": true,
+    "fixture": "e2e/tier3/cases/t3_09.obs",
+    "args": [
+      "{FIXTURE}"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T3-10",
+    "tier": 3,
+    "feature": "F5+F13",
+    "min_stage": "M4",
+    "name": "spin + if/else + helper calls + canon compiled to .non Wasm",
+    "runner": "wasm",
+    "fixture": "e2e/tier3/cases/t3_10.obs",
+    "wasm_abi": "default",
+    "wasm_fn": "main",
+    "expect_value": 42
+  },
+  {
+    "id": "T3-11",
+    "tier": 3,
+    "feature": "F6+F13",
+    "min_stage": "M4",
+    "name": "form/prism/match compiled under --wasm-abi pandora",
+    "runner": "wasm",
+    "fixture": "e2e/tier3/cases/t3_11.obs",
+    "extra_build_args": [
+      "--wasm-abi",
+      "pandora"
+    ],
+    "wasm_abi": "pandora",
+    "wasm_invocations": [
+      {
+        "wasm_input": "allow",
+        "expect_imports": 0,
+        "expect_output_json": true,
+        "output_contains": [
+          "200"
+        ]
+      },
+      {
+        "wasm_input": "",
+        "expect_imports": 0,
+        "expect_output_json": true,
+        "output_contains": [
+          "403"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T3-12",
+    "tier": 3,
+    "feature": "F5+F14",
+    "min_stage": "M4",
+    "name": "spin + / + % + if/else + io_println compiled to native .nox",
+    "runner": "native_nox",
+    "fixture": "e2e/tier3/cases/t3_12.obs",
+    "expect_exit": 42,
+    "stdout_contains": [
+      "nox_loop_done"
+    ]
+  },
+  {
+    "id": "T3-13",
+    "tier": 3,
+    "feature": "F9+F13/F14",
+    "min_stage": "M4",
+    "name": "Multi-file program compiles to both .non and .nox returning 42",
+    "runner": "multi",
+    "copy_dir": "e2e/tier3/cases/t3_13_dir",
+    "steps": [
+      {
+        "runner": "wasm",
+        "fixture": "{TMP}/main.obs",
+        "wasm_abi": "default",
+        "wasm_fn": "main",
+        "expect_value": 42
+      },
+      {
+        "runner": "native_nox",
+        "fixture": "{TMP}/main.obs",
+        "expect_exit": 42
+      }
+    ]
+  },
+  {
+    "id": "T3-14",
+    "tier": 3,
+    "feature": "F3+F15",
+    "min_stage": "M5",
+    "name": "cork lsp publishDiagnostics matches cork check --json OBS-Exxxx diagnostics",
+    "runner": "multi",
+    "copy_dir": "e2e/tier3/cases/t3_14_dir",
+    "steps": [
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "args": [
+          "check",
+          "--json",
+          "{TMP}/err.obs"
+        ],
+        "expect_exit": 1,
+        "json_assert": {
+          "version": "0.0.4",
+          "command": "check",
+          "ok": false,
+          "min_diagnostics": 1,
+          "diagnostic_code_regex": "^OBS-E\\d{4}$"
+        }
+      },
+      {
+        "runner": "lsp",
+        "script": "e2e/tier3/cases/t3_14_dir/lsp_diag.json"
+      }
+    ]
+  },
+  {
+    "id": "T3-15",
+    "tier": 3,
+    "feature": "F9+F15",
+    "min_stage": "M5",
+    "name": "cork lsp definition jumps from main.obs to imported lib.obs",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier3/cases/t3_15_dir",
+    "script": "e2e/tier3/cases/t3_15_dir/lsp_cross_def.json"
+  },
+  {
+    "id": "T3-16",
+    "tier": 3,
+    "feature": "F15+F16",
+    "min_stage": "M5",
+    "name": "cork lsp textDocument/formatting produces byte-identical output to cork fmt",
+    "runner": "multi",
+    "copy_dir": "e2e/tier3/cases/t3_16_dir",
+    "steps": [
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "fmt",
+          "{TMP}/cli_formatted.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "runner": "lsp",
+        "script": "e2e/tier3/cases/t3_16_dir/lsp_fmt.json"
+      }
+    ]
+  },
+  {
+    "id": "T3-17",
+    "tier": 3,
+    "feature": "F12+F16",
+    "min_stage": "M5",
+    "name": "cork test --json executes @FsCap + json_parse + crypto_sha256 test block",
+    "runner": "cli",
+    "tool": "cork",
+    "work_in_tmp": true,
+    "fixture": "e2e/tier3/cases/t3_17_test.obs",
+    "args": [
+      "test",
+      "--json",
+      "{FIXTURE}"
+    ],
+    "expect_exit": 0,
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "test",
+      "ok": true,
+      "result_not_null": true
+    }
+  },
+  {
+    "id": "T3-18",
+    "tier": 3,
+    "feature": "F2+F16",
+    "min_stage": "M5",
+    "name": ".flow pipeline runs fmt --check, lint, test; unformatted file aborts flow",
+    "runner": "multi",
+    "copy_dir": "e2e/tier3/cases/t3_18_dir",
+    "steps": [
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "--flow",
+          "{TMP}/pass.flow"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "[SUCCESS]"
+        ]
+      },
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "--flow",
+          "{TMP}/fail.flow"
+        ],
+        "expect_exit_nonzero": true
+      }
+    ]
+  },
+  {
+    "id": "T3-19",
+    "tier": 3,
+    "feature": "F9+F17",
+    "min_stage": "M6",
+    "name": "Program imports 3+ vault modules, passes --deny-density, and executes",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--deny-density",
+      "e2e/tier3/cases/t3_19.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T3-20",
+    "tier": 3,
+    "feature": "F13+F17+F18",
+    "min_stage": "M6",
+    "name": "cork --flow builds vault-importing app into .non/.nox and runs cork test",
+    "runner": "multi",
+    "copy_dir": "e2e/tier3/cases/t3_20_dir",
+    "steps": [
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "env": {
+          "OBSELETE_VAULT": "{REPO}/vault"
+        },
+        "args": [
+          "--flow",
+          "{TMP}/pipeline.flow"
+        ],
+        "expect_exit": 0,
+        "file_is_wasm": [
+          "{TMP}/app.non"
+        ],
+        "file_is_pe": [
+          "{TMP}/app.nox"
+        ]
+      },
+      {
+        "runner": "native_nox",
+        "fixture": "{TMP}/app.obs",
+        "expect_exit": 42
+      }
+    ]
+  }
+]

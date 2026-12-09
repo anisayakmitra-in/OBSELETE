@@ -1,0 +1,7 @@
+/// Doc comment preserved
+/* outer /* nested */ comment */
+apex :: () => quant {
+    // inline comment
+x:=42;
+    out x;
+}

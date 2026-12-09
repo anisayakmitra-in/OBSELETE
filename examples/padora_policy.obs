@@ -1,0 +1,66 @@
+// examples/padora_policy.obs - Padora Capability Policy Manifest Evaluator
+// Exercises multi-module vault imports, form/prism/match, ?, SHA-256, and JSON.
+use vault::json;
+use vault::map;
+use vault::crypto;
+use vault::result;
+
+/// Represents a single Padora capability grant rule.
+form PolicyRule {
+    subject: strand,
+    capability: strand,
+    budget_ops: quant,
+}
+
+/// Decision emitted by the Padora policy engine.
+prism PolicyDecision {
+    Permit(quant),
+    Deny(strand),
+}
+
+impl PolicyRule {
+    /// Evaluates whether `req_ops` fits within the rule's budget.
+    evaluate :: (self, req_ops: quant) => PolicyDecision {
+        if req_ops <= 0 {
+            out PolicyDecision::Deny("non-positive request budget");
+        }
+        if req_ops <= self.budget_ops {
+            out PolicyDecision::Permit(self.budget_ops - req_ops);
+        }
+        out PolicyDecision::Deny("budget exceeded");
+    }
+}
+
+/// Validates and applies a policy rule using `?` error propagation.
+authorize_manifest :: (rule: PolicyRule, req_ops: quant) => Result<quant, strand> {
+    remaining := match rule.evaluate(req_ops) {
+        PolicyDecision::Permit(rem) => Result::Ok(rem),
+        PolicyDecision::Deny(reason) => Result::Err(reason),
+    }?;
+    checked := result::checked_div(remaining + 84, 2)?;
+    out Result::Ok(checked);
+}
+
+test :: "padora_policy_eval" {
+    rule := PolicyRule { subject: "padora-agent", capability: "@FsCap", budget_ops: 100 };
+    ok := authorize_manifest(rule, 100);
+    guard(result::unwrap_quant_or(ok, -1) == 42, "authorize_manifest permit failed");
+    denied := authorize_manifest(rule, 250);
+    guard(result::unwrap_quant_or(denied, -99) == -99, "authorize_manifest deny failed");
+    digest := crypto::sha256_digest("padora:@FsCap:100");
+    guard(str_len(digest) == 64, "Policy digest length mismatch");
+}
+
+apex :: () => quant {
+    rule := PolicyRule { subject: "padora-runtime", capability: "@NetworkCap", budget_ops: 120 };
+    score := result::unwrap_quant_or(authorize_manifest(rule, 120), -1);
+    guard(score == 42, "Policy authorization failed");
+
+    caps :~ map::map_from_pairs(["fs", "net", "proc"], [1, 1, 0]);
+    guard(map::map_get_or(caps, "fs", 0) == 1, "Map policy lookup failed");
+
+    audit_digest := crypto::sha256_digest(rule.subject + ":" + rule.capability);
+    payload := json::encode_str_kv("audit_sha256", audit_digest);
+    guard(json::verify_json(payload) && str_contains(payload, audit_digest), "Audit JSON check failed");
+    out 0;
+}

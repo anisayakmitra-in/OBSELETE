@@ -1,0 +1,12 @@
+step_a :: (x: quant, k: quant) => quant {
+    out (x * 10) + k;
+}
+
+step_b :: (x: quant, k: quant) => quant {
+    out x + k;
+}
+
+apex :: () => quant {
+    // ((4 * 10) + 1) + 1 = 42
+    out 4 >> step_a(1) >> step_b(1);
+}

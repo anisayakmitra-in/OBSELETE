@@ -1,0 +1,15 @@
+form Empty {}
+
+form Inner {
+    v: quant,
+}
+
+form Outer {
+    inner: Inner,
+}
+
+apex :: () => quant {
+    _ := Empty {};
+    o := Outer { inner: Inner { v: 42 } };
+    out o.inner.v;
+}

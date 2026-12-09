@@ -1,0 +1,17 @@
+apex :: () => quant {
+    raw_resp :~ "";
+    with @NetworkCap as net {
+        raw_resp = http_get(net, "http://127.0.0.1:{PORT}/telemetry");
+    }
+    parsed := json_parse(raw_resp);
+    serialized := json_stringify(parsed);
+    token_secret := 774411;
+    digest := crypto_sha256("telemetry_secret:" + serialized);
+    _ := token_secret >> scrub;
+    with @FsCap as fs {
+        _ := fs_write(fs, "telemetry_audit.json", serialized + "\n" + digest);
+    }
+    guard(tears() == 0, "leaks after scrub");
+    io_println("digest:" + digest);
+    out 42;
+}

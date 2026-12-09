@@ -1,11 +1,15 @@
 // examples/wasm_math.obs - Deterministic math proof for VM and .non Wasm targets
-
 gcd_step :: (a: quant, b: quant) => quant {
     if b == 0 {
         out a;
     } else {
         out gcd_step(b, a % b);
     }
+}
+
+test :: "wasm_math_gcd" {
+    guard(gcd_step(1071, 462) == 21, "GCD(1071, 462) must equal 21");
+    guard(gcd_step(84, 30) == 6, "GCD(84, 30) must equal 6");
 }
 
 apex :: () => quant {

@@ -1,0 +1,3 @@
+helper :: (n: quant) => quant {
+    out n + 1;
+}

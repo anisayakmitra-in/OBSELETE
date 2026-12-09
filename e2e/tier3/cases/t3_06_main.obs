@@ -1,0 +1,14 @@
+use "./t3_06_io_mod.obs";
+
+apex :: () => quant {
+    with @FsCap as fs {
+        res := t3_06_io_mod::write_audit(fs, "audit.txt", "verified_cross_mod");
+        guard(res == 1, "audit write failed");
+    }
+    with @FsCap as reader {
+        txt := fs_read(reader, "audit.txt");
+        guard(txt == "verified_cross_mod", "cross-module readback mismatch");
+    }
+    guard(tears() == 0, "linear tear across module");
+    out 42;
+}

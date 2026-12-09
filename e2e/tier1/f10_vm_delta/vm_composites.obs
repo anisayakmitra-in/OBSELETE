@@ -1,0 +1,28 @@
+form Pair {
+    a: quant,
+    b: quant,
+}
+
+prism Status {
+    Ready(quant),
+    Empty,
+}
+
+apex :: () => quant {
+    p :~ Pair { a: 10, b: 12 };
+    v :~ vec_new();
+    vec_push(v, p.a);
+    vec_push(v, p.b);
+    m :~ map_new();
+    map_insert(m, "bias", 20);
+    bias := match map_get(m, "bias") {
+        Option::Some(x) => x,
+        Option::None => 0,
+    };
+    st := Status::Ready(vec_get(v, 0) + vec_get(v, 1));
+    fn_add := |x: quant| => quant { out x + bias; };
+    out match st {
+        Status::Ready(total) => fn_add(total),
+        Status::Empty => 0,
+    };
+}

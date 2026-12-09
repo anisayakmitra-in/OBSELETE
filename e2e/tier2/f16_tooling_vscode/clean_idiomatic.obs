@@ -1,0 +1,10 @@
+compute_score :: (base: quant, bonus: quant) => quant {
+    if bonus > 0 {
+        out (base * 2) + bonus;
+    }
+    out base;
+}
+
+apex :: () => quant {
+    out compute_score(16, 10);
+}

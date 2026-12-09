@@ -1,0 +1,5 @@
+flow broken_flow {
+    step bad_step {
+        action "missing_colon"
+    }
+}

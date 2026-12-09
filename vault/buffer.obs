@@ -1,23 +1,60 @@
 // vault/buffer.obs - Linear Buffer Management & Scavenging
 // Written in pure OBSELETE (.obs)
 
+/// Fixed memory frame descriptor with base offset and byte capacity.
 form MemoryFrame {
     base_address: quant,
     size_bytes: quant,
 }
 
+impl MemoryFrame {
+    /// Allocates a validated `MemoryFrame` descriptor.
+    alloc_frame :: (base: quant, size: quant) => MemoryFrame {
+        guard(base >= 0 && size > 0, "Invalid memory frame geometry");
+        out MemoryFrame { base_address: base, size_bytes: size };
+    }
+
+    /// Computes a deterministic frame integrity checksum.
+    checksum :: (self) => quant {
+        out ((self.base_address * 31) + self.size_bytes) % 65521;
+    }
+}
+
+/// Zeroizes a single handle slot via `scrub`.
 scrub_buffer :: (handle: quant) => quant {
     zeroed := handle >> scrub;
     out zeroed;
 }
 
+/// Scrubs every slot in `slots` and returns the cumulative post-scrub sum (`0`).
+scrub_slice :: (slots: Vec<quant>) => quant {
+    acc :~ 0;
+    scan i over 0..vec_len(slots) {
+        cleared := vec_get(slots, i) >> scrub;
+        acc += cleared;
+    }
+    out acc;
+}
+
+test :: "vault_buffer_scrub" {
+    frame := MemoryFrame::alloc_frame(1024, 4096);
+    guard(frame.checksum() > 0, "MemoryFrame checksum failed");
+    guard(scrub_buffer(98765) == 0, "scrub_buffer failed");
+    slots :~ [11, 22, 33, 44];
+    guard(scrub_slice(slots) == 0 && leaks() == 0, "scrub_slice leaked");
+}
+
 apex :: () => quant {
-    frame_size := 4096;
-    guard(frame_size > 0, "Buffer size invariant violated");
+    frame := MemoryFrame::alloc_frame(4096, 8192);
+    guard(frame.size_bytes == 8192 && frame.checksum() > 0, "Buffer frame invariant violated");
+
+    region scratch_arena {
+        slots :~ [123, 456, 789];
+        cleared := scrub_slice(slots);
+        guard(cleared == 0, "Region slice scrub failed");
+    }
 
     scrubbed := scrub_buffer(12345);
-    guard(scrubbed == 0, "Buffer scrub failed");
-
-    total_reclaimed := reclaim();
-    out scrubbed + total_reclaimed;
+    guard(scrubbed == 0 && leaks() == 0, "Buffer scrub or leak check failed");
+    out scrubbed + reclaim();
 }

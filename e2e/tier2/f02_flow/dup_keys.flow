@@ -1,0 +1,6 @@
+flow dup_keys_demo {
+    step compile {
+        suite: "alpha"
+        suite: "beta"
+    }
+}

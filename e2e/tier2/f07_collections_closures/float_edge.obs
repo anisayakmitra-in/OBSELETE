@@ -1,0 +1,10 @@
+apex :: () => quant {
+    z1 : single := 0.0;
+    z2 : single := -0.0;
+    guard(z1 == z2, "0.0 == -0.0");
+    neg := -3.5 * 2.0;
+    guard(neg == -7.0, "neg float mul");
+    nan_val := 0.0 / 0.0;
+    guard(!(nan_val == nan_val), "NaN != NaN");
+    out 42;
+}

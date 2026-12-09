@@ -1,0 +1,23 @@
+form Counter {
+    val: quant,
+}
+
+impl Counter {
+    bump :: (mut self, amount: quant) => quant {
+        self.val = self.val + amount;
+        out self.val;
+    }
+
+    rec_sum :: (self, n: quant) => quant {
+        if n <= 0 {
+            out self.val;
+        }
+        out self.rec_sum(n - 1) + 1;
+    }
+}
+
+apex :: () => quant {
+    c :~ Counter { val: 30 };
+    _ := c.bump(7);
+    out c.rec_sum(5);
+}

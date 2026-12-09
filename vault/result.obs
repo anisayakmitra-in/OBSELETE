@@ -1,48 +1,99 @@
-// vault/result.obs - Sum-Type Error Handling & Graceful Recovery Model
+// vault/result.obs - Sum-Type Error Handling & Try Propagation
 // Written in pure OBSELETE (.obs)
 
+/// Packed scalar envelope used for compact status/value transport.
 form ResultEnvelope {
     status_code: quant,
     value: quant,
 }
 
+/// Tagged outcome enum for vault domain operations.
+prism VaultOutcome {
+    OkVal(quant),
+    ErrMsg(strand),
+}
+
+/// Encodes a positive scalar inside a packed status envelope.
 wrap_result_ok :: (value: quant) => quant {
     tag := 1;
     offset := (value * 31) / 17 - 5;
     out (tag * 65536) + (value % 65536) + (offset % 8);
 }
 
+/// Unwraps a packed envelope or returns `fallback + 7` when `tag != 1`.
 unwrap_or_default :: (packed: quant, fallback: quant) => quant {
     tag := packed / 65536;
     value := packed % 65536;
-    valid := tag == 1;
-    if valid {
+    if tag == 1 {
         out value;
     } else {
         out fallback + 7;
     }
 }
 
+/// Unwraps a `Result<quant, strand>` or returns `fallback`.
+unwrap_quant_or :: (r: Result<quant, strand>, fallback: quant) => quant {
+    out match r {
+        Result::Ok(v) => v,
+        Result::Err(_) => fallback,
+    };
+}
+
+/// Unwraps an `Option<quant>` or returns `fallback`.
+unwrap_opt_or :: (o: Option<quant>, fallback: quant) => quant {
+    out match o {
+        Option::Some(v) => v,
+        Option::None => fallback,
+    };
+}
+
+/// Divides `a` by `b`, returning `Result::Err` on zero divisor.
+checked_div :: (a: quant, b: quant) => Result<quant, strand> {
+    if b == 0 {
+        out Result::Err("division by zero");
+    }
+    out Result::Ok(a / b);
+}
+
+/// Chains two checked divisions using `?` error propagation.
+chain_checked_div :: (a: quant, b: quant, c: quant) => Result<quant, strand> {
+    step1 := checked_div(a, b)?;
+    step2 := checked_div(step1, c)?;
+    out Result::Ok(step2);
+}
+
+/// Evaluates a `VaultOutcome` variant to a scalar with fallback.
+eval_outcome :: (outcome: VaultOutcome, fallback: quant) => quant {
+    out match outcome {
+        VaultOutcome::OkVal(v) => v,
+        VaultOutcome::ErrMsg(_) => fallback,
+    };
+}
+
+test :: "vault_result_try_propagation" {
+    guard(unwrap_or_default(0, 35) == 42, "Packed fallback contract failed");
+    ok_res := chain_checked_div(168, 2, 2);
+    guard(unwrap_quant_or(ok_res, -1) == 42, "chain_checked_div failed");
+    err_res := chain_checked_div(168, 0, 2);
+    guard(unwrap_quant_or(err_res, -99) == -99, "try propagation error path failed");
+    guard(unwrap_opt_or(Option::Some(7), 0) == 7, "Option::Some unwrap failed");
+    guard(unwrap_opt_or(Option::None, 13) == 13, "Option::None fallback failed");
+    guard(eval_outcome(VaultOutcome::OkVal(11), 0) == 11, "VaultOutcome match failed");
+}
+
 apex :: () => quant {
     ok_res := wrap_result_ok(42);
     extracted := unwrap_or_default(ok_res, 0);
     guard(extracted > 0, "Unwrap Ok variant failed");
+    guard(unwrap_or_default(0, 35) == 42, "Error fallback contract mismatch");
 
-    err_envelope := 0;
-    recovered := unwrap_or_default(err_envelope, 99);
-    guard(recovered == 106, "Error fallback recovery failed");
+    chained := chain_checked_div(84, 2, 1);
+    guard(unwrap_quant_or(chained, 0) == 42, "Checked division chain failed");
 
-    entropy := nyx();
-    sanitized := entropy >> scrub;
-    guard(lost(sanitized) == true, "Result buffer scrub failed");
-
-    c0 := cycles();
-    morbid();
-    history := wept();
-    anchor := achlys("result_audit");
+    opt := Option::Some(42);
+    guard(unwrap_opt_or(opt, 0) == 42, "Option unwrap failed");
 
     active_leaks := leaks();
     guard(active_leaks == 0, "No leaks permitted in result handling");
-
-    out extracted + reclaim();
+    out reclaim();
 }

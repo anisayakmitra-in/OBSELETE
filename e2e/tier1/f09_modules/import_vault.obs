@@ -1,0 +1,5 @@
+use vault::math;
+
+apex :: () => quant {
+    out math::abs_val(-42);
+}

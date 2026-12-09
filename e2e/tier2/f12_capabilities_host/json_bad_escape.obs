@@ -1,0 +1,6 @@
+apex :: () => quant {
+    bad := json_parse("{bad");
+    s := json_stringify("quote\"and\\slash");
+    guard(str_contains(s, "\\\""), "escaped quote missing");
+    out 0;
+}

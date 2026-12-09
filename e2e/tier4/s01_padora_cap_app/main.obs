@@ -1,0 +1,33 @@
+use "./policy.obs";
+use "./audit.obs";
+
+run_pipeline :: () => Result<quant, strand> {
+    raw_cfg :~ "";
+    with @FsCap as fs_in {
+        raw_cfg = fs_read(fs_in, "config.json");
+    }
+    _ := json_parse(raw_cfg);
+    cfg := PolicyConfig {
+        service_name: "padora-gateway",
+        max_retries: 3,
+        enforce_linear: true,
+    };
+    score := match policy::evaluate_policy(cfg) {
+        PolicyDecision::Approved(v) => v,
+        PolicyDecision::Rejected(reason) => {
+            out Result::Err(reason);
+        },
+    };
+    with @FsCap as fs_out {
+        _ := audit::write_signed_audit(fs_out, "audit_report.json", raw_cfg, 9911)?;
+    }
+    guard(tears() == 0, "capability leak in Padora pipeline");
+    out Result::Ok(score);
+}
+
+apex :: () => quant {
+    out match run_pipeline() {
+        Result::Ok(code) => code,
+        Result::Err(_) => 1,
+    };
+}

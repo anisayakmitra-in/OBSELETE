@@ -1,0 +1,90 @@
+{
+  "timeout_ms": 5000,
+  "steps": [
+    {
+      "action": "request",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "processId": null,
+        "rootUri": "{WORKDIR_URI}",
+        "capabilities": {}
+      },
+      "assert": {
+        "has_paths": [
+          "capabilities"
+        ]
+      }
+    },
+    {
+      "action": "notify",
+      "method": "initialized",
+      "params": {}
+    },
+    {
+      "action": "notify",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:doc_a.obs}",
+          "languageId": "obselete",
+          "version": 1,
+          "text": "{FILE_TEXT:doc_a.obs}"
+        }
+      }
+    },
+    {
+      "action": "wait_diagnostics",
+      "uri": "{FILE_URI:doc_a.obs}",
+      "min_count": 1
+    },
+    {
+      "action": "notify",
+      "method": "textDocument/didChange",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:doc_a.obs}",
+          "version": 2
+        },
+        "contentChanges": [
+          {
+            "text": "apex :: () => quant { bad := \"x\" + 1; out 0; }\n"
+          }
+        ]
+      }
+    },
+    {
+      "action": "notify",
+      "method": "textDocument/didChange",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:doc_a.obs}",
+          "version": 3
+        },
+        "contentChanges": [
+          {
+            "text": "apex :: () => quant {\n    out 42;\n}\n"
+          }
+        ]
+      }
+    },
+    {
+      "action": "wait_diagnostics",
+      "uri": "{FILE_URI:doc_a.obs}",
+      "exact_count": 0
+    },
+    {
+      "action": "request",
+      "id": 2,
+      "method": "shutdown",
+      "params": null,
+      "assert": {
+        "result_is_null": true
+      }
+    },
+    {
+      "action": "exit",
+      "expect_exit": 0
+    }
+  ]
+}

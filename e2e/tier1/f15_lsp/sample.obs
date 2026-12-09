@@ -1,0 +1,8 @@
+/// Adds two quant values together.
+add_vals :: (a: quant, b: quant) => quant {
+    out a + b;
+}
+
+apex :: () => quant {
+    out add_vals(20, 22);
+}

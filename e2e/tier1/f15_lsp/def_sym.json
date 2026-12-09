@@ -1,0 +1,84 @@
+{
+  "timeout_ms": 5000,
+  "steps": [
+    {
+      "action": "request",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "processId": null,
+        "rootUri": "{WORKDIR_URI}",
+        "capabilities": {}
+      },
+      "assert": {
+        "has_paths": [
+          "capabilities.definitionProvider",
+          "capabilities.documentSymbolProvider"
+        ]
+      }
+    },
+    {
+      "action": "notify",
+      "method": "initialized",
+      "params": {}
+    },
+    {
+      "action": "notify",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:sample.obs}",
+          "languageId": "obselete",
+          "version": 1,
+          "text": "{FILE_TEXT:sample.obs}"
+        }
+      }
+    },
+    {
+      "action": "request",
+      "id": 2,
+      "method": "textDocument/definition",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:sample.obs}"
+        },
+        "position": {
+          "line": 6,
+          "character": 10
+        }
+      },
+      "assert": {
+        "result_is_null": false,
+        "path_contains": {
+          "uri": "sample.obs"
+        }
+      }
+    },
+    {
+      "action": "request",
+      "id": 3,
+      "method": "textDocument/documentSymbol",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:sample.obs}"
+        }
+      },
+      "assert": {
+        "min_array_len": 2
+      }
+    },
+    {
+      "action": "request",
+      "id": 4,
+      "method": "shutdown",
+      "params": null,
+      "assert": {
+        "result_is_null": true
+      }
+    },
+    {
+      "action": "exit",
+      "expect_exit": 0
+    }
+  ]
+}

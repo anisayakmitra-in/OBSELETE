@@ -1,0 +1,8 @@
+flow seq_demo {
+    step first {
+        action: "cork shade \"apex :: () => quant { out 11; }\""
+    }
+    step second {
+        action: "cork shade \"apex :: () => quant { out 22; }\""
+    }
+}

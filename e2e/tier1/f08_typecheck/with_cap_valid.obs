@@ -1,0 +1,7 @@
+apex :: () => quant {
+    with @FsCap as fs {
+        _ := acheron("os://fs/staging");
+        _ := fs >> scrub;
+    }
+    out 42;
+}

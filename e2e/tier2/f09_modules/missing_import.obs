@@ -1,0 +1,5 @@
+use "./does_not_exist_mod.obs";
+
+apex :: () => quant {
+    out 0;
+}

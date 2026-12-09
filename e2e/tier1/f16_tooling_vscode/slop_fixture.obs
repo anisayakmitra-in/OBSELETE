@@ -1,0 +1,14 @@
+pass_through :: (x: quant) => quant {
+    a := x;
+    b := a;
+    c := b;
+    d := c;
+    e := d;
+    f := e;
+    g := f;
+    out g;
+}
+
+apex :: () => quant {
+    out pass_through(42);
+}

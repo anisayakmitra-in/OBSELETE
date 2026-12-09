@@ -1,0 +1,37 @@
+form Point {
+    x: quant,
+    y: quant,
+}
+
+prism Op {
+    AddX(quant),
+    ScaleY(quant),
+}
+
+apply_op :: (p: mut Point, op: Op) => quant {
+    out match op {
+        Op::AddX(dx) => {
+            p.x += dx;
+            p.x
+        },
+        Op::ScaleY(k) => {
+            p.y = p.y * k;
+            p.y
+        },
+    };
+}
+
+apex :: () => quant {
+    pts :~ vec_new();
+    vec_push(pts, Point { x: 1, y: 2 });
+    vec_push(pts, Point { x: 3, y: 4 });
+    total :~ 0;
+    scan i over 0..2 {
+        p :~ vec_get(pts, i);
+        _ := apply_op(p, Op::AddX(5));
+        _ := apply_op(p, Op::ScaleY(2));
+        total += p.x + p.y;
+    }
+    // i=0: (1+5)+(2*2)=10; i=1: (3+5)+(4*2)=16 -> total=26 -> +16=42
+    out total + 16;
+}

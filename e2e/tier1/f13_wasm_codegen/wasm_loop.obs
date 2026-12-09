@@ -1,0 +1,18 @@
+sum_to :: (n: quant) => quant {
+    i :~ 1;
+    acc :~ 0;
+    spin i <= n {
+        if (i % 2) == 0 {
+            acc += i;
+        } else {
+            acc += i;
+        }
+        i += 1;
+    }
+    out acc;
+}
+
+apex :: () => quant {
+    // 1..9 = 45, minus 3 = 42
+    out sum_to(9) - 3;
+}

@@ -1,0 +1,12 @@
+apex :: () => quant {
+    m : Map<strand, quant> :~ map_new();
+    map_insert(m, "k", "wrong_value_type");
+    f := |x: quant| => quant {
+        if x > 0 {
+            out 1;
+        } else {
+            out "bad_branch";
+        }
+    };
+    out f(1);
+}

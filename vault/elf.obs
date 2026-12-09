@@ -1,39 +1,65 @@
-// vault/elf.obs - Direct ELF64 Linux Binary Header & Synthesis Model
+// vault/elf.obs - ELF64 Binary Header Layout & Encoding Model
 // Written in pure OBSELETE (.obs)
 
+/// Represents key layout offsets of an ELF64 executable header.
 form Elf64Header {
     entry_address: quant,
     program_header_offset: quant,
     section_header_offset: quant,
 }
 
-compute_elf64_header :: (entry_addr: quant, segment_count: quant) => quant {
-    ehdr_size := 64;
-    phdr_size := 56;
-    phdr_offset := ehdr_size;
-    text_offset := (phdr_offset + (segment_count * phdr_size) + 4095) / 4096 * 4096;
-    out text_offset + (entry_addr % 256);
+impl Elf64Header {
+    /// Builds an aligned `Elf64Header` for `segment_count` program headers.
+    build :: (entry: quant, segment_count: quant) => Elf64Header {
+        phoff := 64;
+        shoff := ((phoff + (segment_count * 56) + 4095) / 4096) * 4096;
+        out Elf64Header { entry_address: entry, program_header_offset: phoff, section_header_offset: shoff, };
+    }
+
+    /// Returns the 4-byte ELF magic sequence `[0x7F, 'E', 'L', 'F']`.
+    emit_magic_bytes :: () => Vec<quant> {
+        out [127, 69, 76, 70];
+    }
 }
 
+/// Encodes a 16-bit integer into little-endian byte pair `[lo, hi]`.
+encode_u16_le :: (val: quant) => Vec<quant> {
+    lo := val & 255;
+    hi := (val / 256) & 255;
+    out [lo, hi];
+}
+
+/// Computes aligned text segment offset combined with low entry address bits.
+compute_elf64_header :: (entry_addr: quant, segment_count: quant) => quant {
+    hdr := Elf64Header::build(entry_addr, segment_count);
+    out hdr.section_header_offset + (hdr.entry_address % 256);
+}
+
+/// Validates the 4-byte ELF magic signature `0x7F 'E' 'L' 'F'`.
 verify_elf_magic :: (b0: quant, b1: quant, b2: quant, b3: quant) => bool {
     is_elf := (b0 == 127) && (b1 == 69) && (b2 == 76) && (b3 == 70);
     guard(is_elf == true, "ELF magic signature 0x7F 'ELF' verification failed");
     out is_elf;
 }
 
+test :: "vault_elf_header" {
+    magic := Elf64Header::emit_magic_bytes();
+    guard(vec_len(magic) == 4, "Magic length mismatch");
+    guard(verify_elf_magic(vec_get(magic, 0), vec_get(magic, 1), vec_get(magic, 2), vec_get(magic, 3)), "ELF magic mismatch");
+    le := encode_u16_le(515);
+    guard(vec_get(le, 0) == 3 && vec_get(le, 1) == 2, "u16 LE encoding failed");
+    hdr := Elf64Header::build(4198400, 2);
+    guard(hdr.program_header_offset == 64 && hdr.section_header_offset == 4096, "Elf64Header layout failed");
+}
+
 apex :: () => quant {
-    magic_valid := verify_elf_magic(127, 69, 76, 70);
-    guard(magic_valid == true, "Invalid ELF signature");
+    magic := Elf64Header::emit_magic_bytes();
+    ok := verify_elf_magic(vec_get(magic, 0), vec_get(magic, 1), vec_get(magic, 2), vec_get(magic, 3));
+    guard(ok, "Invalid ELF signature");
 
     text_start := compute_elf64_header(4198400, 2);
     guard(text_start >= 4096, "ELF text segment must be page-aligned");
-
-    c0 := cycles();
-    morbid();
-    reclaimed := reclaim();
-
-    residual := leaks();
-    guard(residual == 0, "Memory leak detected in ELF synthesis");
-
-    out (text_start % 512) + reclaimed;
+    guard(leaks() == 0, "Memory leak detected in ELF synthesis");
+    _ := reclaim();
+    out 0;
 }

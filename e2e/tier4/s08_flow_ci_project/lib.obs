@@ -1,0 +1,14 @@
+compute_val :: (n: quant) => quant {
+    if n <= 0 {
+        out 0;
+    }
+    out (n * 2) + 2;
+}
+
+test :: "compute_val_42" {
+    guard(compute_val(20) == 42, "expected 42");
+}
+
+apex :: () => quant {
+    out compute_val(20);
+}

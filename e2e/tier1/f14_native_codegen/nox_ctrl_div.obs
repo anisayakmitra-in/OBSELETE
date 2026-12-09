@@ -1,0 +1,19 @@
+gcd_iter :: (a_in: quant, b_in: quant) => quant {
+    a :~ a_in;
+    b :~ b_in;
+    spin b != 0 {
+        rem := a % b;
+        a = b;
+        b = rem;
+    }
+    out a;
+}
+
+apex :: () => quant {
+    g := gcd_iter(1071, 462);
+    if g == 21 {
+        out g * 2;
+    } else {
+        out 1;
+    }
+}

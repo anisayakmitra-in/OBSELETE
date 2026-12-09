@@ -1,0 +1,8 @@
+apex :: () => quant {
+    with @NetworkCap as net {
+        resp := http_get(net, "http://127.0.0.1:{PORT}/health");
+        io_println(resp);
+        guard(str_contains(resp, "ok"), "loopback response mismatch");
+    }
+    out 42;
+}

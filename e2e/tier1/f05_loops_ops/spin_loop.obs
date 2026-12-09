@@ -1,0 +1,15 @@
+apex :: () => quant {
+    i :~ 0;
+    sum :~ 0;
+    spin i < 20 {
+        i += 1;
+        if i > 7 {
+            break;
+        }
+        if (i % 2) == 0 {
+            continue;
+        }
+        sum += i;
+    }
+    out sum;
+}

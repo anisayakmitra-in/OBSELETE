@@ -1,0 +1,4 @@
+apex :: () => quant {
+    val := if true { 1 } else { "no" };
+    out 0;
+}

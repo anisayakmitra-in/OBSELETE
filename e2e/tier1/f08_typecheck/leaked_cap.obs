@@ -1,0 +1,7 @@
+leak_cap :: (cap: @FsCap) => quant {
+    out 1;
+}
+
+apex :: () => quant {
+    out 0;
+}

@@ -1,0 +1,18 @@
+measure_once :: (q: qubit) => bool {
+    out q_measure(q);
+}
+
+apex :: () => quant {
+    q := q_alloc();
+    collapsed := measure_once(q);
+    with @FsCap as fs {
+        tag := if collapsed { "1" } else { "0" };
+        _ := fs_write(fs, "q_log.txt", tag);
+        got := fs_read(fs, "q_log.txt");
+        guard(got == tag, "fs readback mismatch");
+    }
+    secret := 12345;
+    _ := secret >> scrub;
+    guard(tears() == 0, "tears must be 0");
+    out 42;
+}

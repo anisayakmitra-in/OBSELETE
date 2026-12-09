@@ -1,0 +1,32 @@
+form Decision {
+    code: quant,
+    allowed: bool,
+}
+
+prism Action {
+    Allow,
+    Deny,
+}
+
+eval_action :: (a: Action) => Decision {
+    out match a {
+        Action::Allow => Decision { code: 200, allowed: true },
+        Action::Deny => Decision { code: 403, allowed: false },
+    };
+}
+
+pandora_entry :: (input: strand) => strand {
+    d := if str_len(input) > 0 {
+        eval_action(Action::Allow)
+    } else {
+        eval_action(Action::Deny)
+    };
+    if d.allowed {
+        out "{\"ok\":true,\"code\":200}";
+    }
+    out "{\"ok\":false,\"code\":403}";
+}
+
+apex :: () => quant {
+    out 0;
+}

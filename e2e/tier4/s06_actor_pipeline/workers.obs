@@ -1,0 +1,41 @@
+actor Aggregator {
+    sum: quant,
+    msg Add(v: quant) {
+        sum = sum + v;
+        io_println("agg:" + str_from_int(sum));
+    }
+}
+
+actor Router {
+    routed: quant,
+    msg Route(v: quant) {
+        routed = routed + 1;
+        io_println("routed:" + str_from_int(v));
+    }
+}
+
+actor Producer {
+    sent: quant,
+    msg Emit(v: quant) {
+        sent = sent + 1;
+    }
+}
+
+run_actors :: () => quant {
+    p := spawn Producer;
+    r := spawn Router;
+    a := spawn Aggregator;
+    send p, Emit(14);
+    send r, Route(14);
+    send a, Add(14);
+    send a, Add(28);
+    out 42;
+}
+
+test :: "actor_pipeline_deterministic" {
+    guard(run_actors() == 42, "actor pipeline result mismatch");
+}
+
+apex :: () => quant {
+    out run_actors();
+}

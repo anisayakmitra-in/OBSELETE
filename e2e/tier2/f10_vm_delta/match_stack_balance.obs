@@ -1,0 +1,21 @@
+prism Packet {
+    Triple(quant, quant, quant),
+    Empty,
+}
+
+eval_pkt :: (p: Packet) => quant {
+    out match p {
+        Packet::Triple(a, b, c) => a + b + c,
+        _ => 0,
+    };
+}
+
+apex :: () => quant {
+    acc :~ 0;
+    scan i over 0..5 {
+        acc += eval_pkt(Packet::Triple(1, 2, 3));
+        acc += eval_pkt(Packet::Empty);
+    }
+    // 5 * 6 = 30
+    out acc + 12;
+}

@@ -1,0 +1,84 @@
+{
+  "timeout_ms": 5000,
+  "steps": [
+    {
+      "action": "request",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "processId": null,
+        "rootUri": "{WORKDIR_URI}",
+        "capabilities": {}
+      },
+      "assert": {
+        "has_paths": [
+          "capabilities"
+        ]
+      }
+    },
+    {
+      "action": "notify",
+      "method": "initialized",
+      "params": {}
+    },
+    {
+      "action": "notify",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:doc_b.obs}",
+          "languageId": "obselete",
+          "version": 1,
+          "text": "{FILE_TEXT:doc_b.obs}"
+        }
+      }
+    },
+    {
+      "action": "request",
+      "id": 2,
+      "method": "textDocument/hover",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:doc_b.obs}"
+        },
+        "position": {
+          "line": 999,
+          "character": 999
+        }
+      },
+      "assert": {
+        "result_is_null": true
+      }
+    },
+    {
+      "action": "request",
+      "id": 3,
+      "method": "textDocument/definition",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:doc_b.obs}"
+        },
+        "position": {
+          "line": 0,
+          "character": 0
+        }
+      },
+      "assert": {
+        "result_is_null": true
+      }
+    },
+    {
+      "action": "request",
+      "id": 4,
+      "method": "shutdown",
+      "params": null,
+      "assert": {
+        "result_is_null": true
+      }
+    },
+    {
+      "action": "exit",
+      "expect_exit": 0
+    }
+  ]
+}

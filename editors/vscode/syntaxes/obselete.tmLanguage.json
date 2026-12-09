@@ -17,18 +17,30 @@
     "comments": {
       "patterns": [
         {
+          "name": "comment.line.documentation.obselete",
+          "match": "///.*$"
+        },
+        {
           "name": "comment.line.double-slash.obselete",
           "match": "//.*$"
         },
         {
           "name": "comment.block.obselete",
           "begin": "/\\*",
-          "end": "\\*/"
+          "end": "\\*/",
+          "patterns": [
+            { "include": "#comments" }
+          ]
         }
       ]
     },
     "strings": {
       "patterns": [
+        {
+          "name": "string.quoted.triple.raw.obselete",
+          "begin": "\"\"\"",
+          "end": "\"\"\""
+        },
         {
           "name": "string.quoted.double.obselete",
           "begin": "\"",
@@ -66,32 +78,36 @@
     "keywords": {
       "patterns": [
         {
+          "name": "keyword.control.import.obselete",
+          "match": "\\b(use|import)\\b"
+        },
+        {
           "name": "keyword.declaration.function.obselete",
-          "match": "\\b(ani|fn)\\b"
+          "match": "\\b(ani|fn|impl|test)\\b"
         },
         {
           "name": "keyword.control.flow.return.obselete",
-          "match": "\\b(out|emit|return)\\b"
+          "match": "\\b(out|emit|yield|return)\\b"
         },
         {
           "name": "keyword.declaration.struct.obselete",
-          "match": "\\b(form|struct)\\b"
+          "match": "\\b(form|shape|struct)\\b"
         },
         {
           "name": "keyword.declaration.enum.obselete",
-          "match": "\\b(prism|enum)\\b"
+          "match": "\\b(prism|phase|enum)\\b"
         },
         {
           "name": "keyword.declaration.type.obselete",
-          "match": "\\b(axiom|type)\\b"
+          "match": "\\b(axiom|spec|type)\\b"
         },
         {
           "name": "keyword.declaration.constant.obselete",
-          "match": "\\b(canon|const)\\b"
+          "match": "\\b(canon|prime|iron|const)\\b"
         },
         {
           "name": "keyword.control.loop.obselete",
-          "match": "\\b(spin|scan|over|while|for|in)\\b"
+          "match": "\\b(spin|loop|while|scan|each|for|over|thru|in|break|continue)\\b"
         },
         {
           "name": "keyword.control.conditional.obselete",
@@ -99,11 +115,15 @@
         },
         {
           "name": "keyword.declaration.variable.obselete",
-          "match": "\\b(let|mut)\\b"
+          "match": "\\b(let|mut|self)\\b"
         },
         {
           "name": "keyword.other.concurrency.obselete",
           "match": "\\b(actor|spawn|send|msg|region|linear|comptime|asm)\\b"
+        },
+        {
+          "name": "keyword.other.directive.obselete",
+          "match": "@mode\\b"
         },
         {
           "name": "entity.name.function.entrypoint.obselete",
@@ -115,15 +135,23 @@
       "patterns": [
         {
           "name": "support.function.primordial.obselete",
-          "match": "\\b(guard|scrub|cycles|leaks|reclaim|mem\\.leaks|mem\\.reclaim|cpu\\.cycles|achlys|nyx|moros|lethes|oizys|acheron|penthos|hypnos|luctus|erebus|oneiros|cocytus|mourn|elegy|ash|lament|morbid|cry|fall|lost|pain|fade|wept|tears|chaos)\\b"
+          "match": "\\b(guard|scrub|cycles|leaks|reclaim|mem\\.leaks|mem\\.reclaim|cpu\\.cycles|achlys|nyx|moros|lethes|oizys|acheron|penthos|hypnos|luctus|erebus|oneiros|cocytus|mourn|elegy|ash|lament|morbid|cry|fall|lost|pain|fade|wept|tears|chaos|q_alloc|q_measure)\\b"
+        },
+        {
+          "name": "support.function.builtin.obselete",
+          "match": "\\b(fs_read|fs_write|fs_exists|fs_mkdir|fs_list_dir|fs_remove|http_get|net_tcp_connect|net_tcp_listen|net_tcp_accept|net_tcp_read|net_tcp_write|net_tcp_close|net_send|os_args|os_env|os_cwd|process_run|json_parse|json_stringify|crypto_sha256|crypto_random_bytes|random_bytes|time_now_ms|io_println|io_print|io_eprintln|io_read_line|read_line|vec_new|vec_push|vec_pop|vec_len|vec_get|vec_set|map_new|map_insert|map_set|map_get|map_contains|str_len|str_contains|str_starts_with|str_ends_with|str_trim|str_from_int|str_slice|str_split|str_replace|to_str)\\b"
         }
       ]
     },
     "types": {
       "patterns": [
         {
+          "name": "entity.name.type.capability.obselete",
+          "match": "@[A-Za-z_][A-Za-z0-9_]*\\b"
+        },
+        {
           "name": "entity.name.type.primitive.obselete",
-          "match": "\\b(quant|strand|hunk|still|sink|single|qubit|i32|i64|u64|f32|f64|bool)\\b"
+          "match": "\\b(quant|strand|hunk|still|dhar|sink|single|unit|qubit|i32|i64|u64|f32|f64|bool|Vec|Map|Option|Result)\\b"
         },
         {
           "name": "entity.name.type.custom.obselete",
@@ -168,6 +196,14 @@
           "match": "(->|=>)"
         },
         {
+          "name": "keyword.operator.compound.obselete",
+          "match": "(\\+=|-=|\\*=|/=|%=)"
+        },
+        {
+          "name": "keyword.operator.range.obselete",
+          "match": "\\.\\."
+        },
+        {
           "name": "keyword.operator.comparison.obselete",
           "match": "(==|!=|<=|>=|<|>)"
         },
@@ -176,8 +212,16 @@
           "match": "(&&|\\|\\||!)"
         },
         {
+          "name": "keyword.operator.bitwise.obselete",
+          "match": "(<<|&|\\||\\^)"
+        },
+        {
           "name": "keyword.operator.arithmetic.obselete",
           "match": "(\\+|-|\\*|/|%)"
+        },
+        {
+          "name": "keyword.operator.try.obselete",
+          "match": "\\?"
         },
         {
           "name": "keyword.operator.assignment.obselete",

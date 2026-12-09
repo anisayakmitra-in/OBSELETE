@@ -1,0 +1,6 @@
+use "./t3_07_model.obs";
+
+apex :: () => quant {
+    g := Gauge::new(40);
+    out g.score();
+}

@@ -1,0 +1,5 @@
+use "./lib.obs";
+
+apex :: () => quant {
+    out lib::exported_fn(21);
+}

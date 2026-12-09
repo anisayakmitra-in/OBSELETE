@@ -1,0 +1,15 @@
+apex :: () => quant {
+    m :~ map_new();
+    missing := match map_get(m, "absent") {
+        Option::Some(v) => v,
+        Option::None => -1,
+    };
+    guard(missing == -1, "missing key should be None");
+    map_insert(m, "k", 10);
+    map_insert(m, "k", 42);
+    got := match map_get(m, "k") {
+        Option::Some(v) => v,
+        Option::None => 0,
+    };
+    out got;
+}

@@ -1,0 +1,10 @@
+apex :: () => quant {
+    i :~ 0;
+    spin i < 100 {
+        if (i % 25) == 0 {
+            io_println("tick");
+        }
+        i += 1;
+    }
+    out 42;
+}

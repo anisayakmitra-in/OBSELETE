@@ -1,0 +1,7 @@
+write_signed_audit :: (fs: @FsCap, report_path: strand, payload: strand, secret_seed: quant) => Result<strand, strand> {
+    digest := crypto_sha256(payload);
+    _ := secret_seed >> scrub;
+    envelope := json_stringify(payload + ":" + digest);
+    _ := fs_write(fs, report_path, envelope);
+    out Result::Ok(digest);
+}

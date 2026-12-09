@@ -1,0 +1,5 @@
+{
+  "service": "padora-gateway",
+  "max_retries": 3,
+  "enforce_linear": true
+}

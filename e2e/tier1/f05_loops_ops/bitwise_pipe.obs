@@ -1,0 +1,11 @@
+add_pair :: (a: quant, b: quant) => quant {
+    out a + b;
+}
+
+apex :: () => quant {
+    bits := ((5 & 3) | (1 << 2)) ^ 1;
+    guard(bits == 4, "bitwise ops mismatch");
+    piped := 10 >> add_pair(32);
+    guard(piped == 42, "pipe call arg order mismatch");
+    out piped;
+}

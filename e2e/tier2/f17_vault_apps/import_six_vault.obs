@@ -1,0 +1,15 @@
+use vault::math;
+use vault::strand;
+use vault::vector;
+use vault::result;
+use vault::json;
+use vault::map;
+
+apex :: () => quant {
+    val := math::abs_val(-42);
+    m :~ map_new();
+    map_insert(m, "v", val);
+    s := json_stringify(m);
+    guard(str_contains(s, "42"), "multi-vault import failed");
+    out val;
+}

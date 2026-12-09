@@ -1,0 +1,11 @@
+apex :: () => quant {
+    out later_a(20) + later_b(2);
+}
+
+later_a :: (n: quant) => quant {
+    out n * 2;
+}
+
+later_b :: (n: quant) => quant {
+    out n;
+}

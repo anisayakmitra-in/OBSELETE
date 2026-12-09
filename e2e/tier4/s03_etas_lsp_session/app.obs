@@ -1,0 +1,11 @@
+use "./model.obs";
+
+bad_leak :: (cap: @FsCap) => quant {
+    out 0;
+}
+
+apex :: () => quant {
+    x := 1;
+    x = "type_err";
+    out model::compute_metric(21, 2);
+}

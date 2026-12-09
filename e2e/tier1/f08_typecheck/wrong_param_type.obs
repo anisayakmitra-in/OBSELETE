@@ -1,0 +1,7 @@
+take_int :: (n: quant) => quant {
+    out n + 1;
+}
+
+apex :: () => quant {
+    out take_int("wrong");
+}

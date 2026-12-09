@@ -1,0 +1,12 @@
+// Should pass check without executing moros in VM
+compute :: (a: quant, b: quant) => quant {
+    out (a * 3) + b;
+}
+
+apex :: () => quant {
+    v := compute(10, 12);
+    if v != 42 {
+        moros("should_never_execute_during_check");
+    }
+    out v;
+}

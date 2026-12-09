@@ -1,0 +1,8 @@
+flow check_gate {
+    step run_check {
+        action: "cork check --json t3_01_broken.obs"
+    }
+    step unreachable {
+        action: "obs build t3_01_marker.obs -o t3_01_after.non"
+    }
+}

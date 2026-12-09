@@ -1,0 +1,7 @@
+add_ten :: (n: quant) => quant {
+    out n + 10;
+}
+
+test :: "add_ten_ok" {
+    guard(add_ten(32) == 42, "math mismatch");
+}

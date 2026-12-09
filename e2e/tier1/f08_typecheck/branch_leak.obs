@@ -1,0 +1,10 @@
+branch_leak :: (cap: @FsCap, flag: bool) => quant {
+    if flag {
+        _ := cap >> scrub;
+    }
+    out 0;
+}
+
+apex :: () => quant {
+    out 0;
+}

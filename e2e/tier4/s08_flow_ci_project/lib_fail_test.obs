@@ -1,0 +1,7 @@
+test :: "failing_gate_case" {
+    guard(1 == 2, "intentional test failure for fail-fast gate");
+}
+
+apex :: () => quant {
+    out 1;
+}

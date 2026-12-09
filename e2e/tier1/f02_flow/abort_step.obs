@@ -1,0 +1,4 @@
+apex :: () => quant {
+    moros("intentional_flow_abort");
+    out 1;
+}

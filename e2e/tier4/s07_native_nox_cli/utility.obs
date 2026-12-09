@@ -1,0 +1,19 @@
+checksum_fold :: (limit: quant) => quant {
+    i :~ 1;
+    acc :~ 0;
+    spin i <= limit {
+        if (i % 2) == 0 {
+            acc += (i / 2);
+        } else {
+            acc += 1;
+        }
+        i += 1;
+    }
+    out acc;
+}
+
+apex :: () => quant {
+    io_println("OBSELETE_NOX_UTILITY_READY");
+    // limit=12 => evens: 1+2+3+4+5+6=21, odds: 6*1=6 -> 27 + 15 = 42
+    out checksum_fold(12) + 15;
+}

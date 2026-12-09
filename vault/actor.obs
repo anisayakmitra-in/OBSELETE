@@ -1,16 +1,30 @@
-// vault/actor.obs - Actor Concurrency & Adjoint Time-Travel Stepper
+// vault/actor.obs - Actor Concurrency, Mailbox Dispatch & Adjoint Stepper
 // Written in pure OBSELETE (.obs)
 
+/// Descriptor for an actor slot and mailbox bound.
 form ActorHandle {
     actor_id: quant,
     mailbox_capacity: quant,
 }
 
+/// Message routing envelope metadata.
 form Envelope {
     message_id: quant,
     priority: quant,
 }
 
+/// Stateful VM worker actor accumulating work deltas.
+actor VaultWorker {
+    processed: quant,
+    total: quant,
+
+    msg Work(delta: quant) {
+        processed += 1;
+        total += delta;
+    }
+}
+
+/// Computes deterministic mailbox slot index for routing.
 route_actor_envelope :: (actor_id: quant, message_id: quant, priority: quant) => quant {
     base_slot := (actor_id * 37) + (message_id * 19);
     weighted_priority := priority * 13;
@@ -18,14 +32,32 @@ route_actor_envelope :: (actor_id: quant, message_id: quant, priority: quant) =>
     out target_slot + 7;
 }
 
+/// Computes a deterministic adjoint timeline coordinate step.
 step_adjoint_timeline :: (step_delta: quant) => quant {
-    past_coordinate := wept();
+    past := wept();
+    guard(str_len(past) >= 0, "Adjoint history check");
     initial_cycles := cycles();
-    active_leaks := leaks();
-    guard(active_leaks == 0, "No residual memory leaks allowed during adjoint rewind");
-
+    guard(leaks() == 0, "No residual memory leaks allowed during adjoint rewind");
     computed_step := (step_delta * 43) - (initial_cycles % 16);
     out computed_step;
+}
+
+/// Spawns a `VaultWorker` and dispatches `count` work messages in sequence.
+dispatch_batch :: (count: quant) => quant {
+    guard(count >= 0, "Negative dispatch count");
+    worker := spawn VaultWorker;
+    scan i over 1..(count + 1) {
+        send worker,
+        Work(i);
+    }
+    out count;
+}
+
+test :: "vault_actor_mailbox" {
+    route := route_actor_envelope(12, 108, 3);
+    guard(route > 0, "Actor envelope route invalid");
+    dispatched := dispatch_batch(5);
+    guard(dispatched == 5 && leaks() == 0, "Actor batch dispatch failed");
 }
 
 apex :: () => quant {
@@ -35,11 +67,9 @@ apex :: () => quant {
     adjoint_coord := step_adjoint_timeline(5);
     guard(adjoint_coord != 0, "Adjoint timeline step cannot be zero");
 
-    morbid();
+    sent := dispatch_batch(4);
+    guard(sent == 4 && leaks() == 0, "Actor dispatch leak or count failure");
 
-    cycle_cost := cycles();
-    reclaimed_frames := reclaim();
-
-    combined_status := (actor_route % 32) + (cycle_cost % 16) + reclaimed_frames;
-    out combined_status;
+    _ := reclaim();
+    out 0;
 }

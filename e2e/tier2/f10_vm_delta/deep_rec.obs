@@ -1,0 +1,10 @@
+countdown :: (n: quant) => quant {
+    if n <= 0 {
+        out 42;
+    }
+    out countdown(n - 1);
+}
+
+apex :: () => quant {
+    out countdown(200);
+}

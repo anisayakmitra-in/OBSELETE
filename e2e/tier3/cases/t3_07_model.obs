@@ -1,0 +1,15 @@
+canon BONUS : quant = 2;
+
+form Gauge {
+    reading: quant,
+}
+
+impl Gauge {
+    new :: (v: quant) => Gauge {
+        out Gauge { reading: v };
+    }
+
+    score :: (self) => quant {
+        out self.reading + BONUS;
+    }
+}

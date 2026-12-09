@@ -1,42 +1,79 @@
-// vault/verify.obs - Formal Invariant & Bounds Check Elimination Model
+// vault/verify.obs - Formal Invariant & Bounds Check Proofs
 // Written in pure OBSELETE (.obs)
 
+/// Records a proof identifier and cryptographic digest anchor.
 form InvariantProof {
     assertion_id: quant,
     proof_hash: strand,
 }
 
+/// Outcome of verifying a slice or range invariant.
+prism ProofStatus {
+    Proven(quant),
+    Violated(strand),
+}
+
+/// Asserts `val` lies within `[min_val, max_val]` inclusive.
 verify_bounded_range :: (val: quant, min_val: quant, max_val: quant) => bool {
     within := (val >= min_val) && (val <= max_val);
     guard(within == true, "Range invariant violated");
     out within;
 }
 
+/// Validates `index` in `[0, array_length)` and computes aligned slot offset.
 eliminate_bounds_check :: (index: quant, array_length: quant) => quant {
-    check := verify_bounded_range(index, 0, array_length - 1);
+    _ := verify_bounded_range(index, 0, array_length - 1);
     offset := (index * 8) + 16;
     out offset;
 }
 
+/// Checks whether `idx` is within `[0, len)` without trapping, returning `ProofStatus`.
+prove_slice_bounds :: (idx: quant, len: quant) => ProofStatus {
+    if idx >= 0 && idx < len {
+        out ProofStatus::Proven((idx * 8) + 16);
+    }
+    out ProofStatus::Violated("index out of slice bounds");
+}
+
+/// Verifies every element of `xs` lies within `[min_v, max_v]`.
+verify_checksum_vec :: (xs: Vec<quant>, min_v: quant, max_v: quant) => bool {
+    scan i over 0..vec_len(xs) {
+        v := vec_get(xs, i);
+        if v < min_v || v > max_v {
+            out false;
+        }
+    }
+    out true;
+}
+
+test :: "vault_verify_bounds" {
+    guard(verify_bounded_range(15, 0, 100), "verify_bounded_range failed");
+    guard(eliminate_bounds_check(5, 32) == 56, "eliminate_bounds_check failed");
+    ok_status := prove_slice_bounds(3, 10);
+    offset := match ok_status {
+        ProofStatus::Proven(off) => off,
+        ProofStatus::Violated(_) => -1,
+    };
+    guard(offset == 40, "prove_slice_bounds positive failed");
+    bad_status := prove_slice_bounds(10, 10);
+    is_violated := match bad_status {
+        ProofStatus::Proven(_) => false,
+        ProofStatus::Violated(_) => true,
+    };
+    guard(is_violated, "prove_slice_bounds negative failed");
+    guard(verify_checksum_vec([10, 20, 30], 0, 50), "verify_checksum_vec valid failed");
+    guard(!verify_checksum_vec([10, 99, 30], 0, 50), "verify_checksum_vec invalid failed");
+}
+
 apex :: () => quant {
-    is_safe := verify_bounded_range(15, 0, 100);
-    guard(is_safe == true, "Bound assertion failed");
-
+    guard(verify_bounded_range(15, 0, 100), "Bound assertion failed");
     direct_offset := eliminate_bounds_check(5, 32);
-    guard(direct_offset > 0, "Eliminated bounds offset invalid");
+    guard(direct_offset == 56, "Eliminated bounds offset invalid");
 
-    t0 := cycles();
-    morbid();
-
-    entropy := nyx();
-    sanitized := entropy >> scrub;
-    guard(lost(sanitized) == true, "Verification memory scrub failed");
-
-    active_leaks := leaks();
-    guard(active_leaks == 0, "Residual leaks detected in formal verification");
-
-    reclaimed := reclaim();
-    anchor := achlys("formal_proof_v1");
-
-    out direct_offset + reclaimed;
+    proof := InvariantProof { assertion_id: 1, proof_hash: achlys("formal_proof_v1") };
+    guard(str_len(proof.proof_hash) > 0, "Proof hash empty");
+    guard(verify_checksum_vec([4, 8, 15, 16, 23, 42], 0, 100), "Checksum range check failed");
+    guard(leaks() == 0, "Residual leaks detected in formal verification");
+    _ := reclaim();
+    out 0;
 }

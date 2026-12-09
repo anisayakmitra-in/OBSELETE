@@ -1,0 +1,8 @@
+ani legacy_safe(cap: linear FsCap) -> i32 {
+    let x = cap >> scrub;
+    emit x + 42;
+}
+
+ani main() -> i32 {
+    emit 42;
+}

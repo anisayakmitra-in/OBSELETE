@@ -1,0 +1,24 @@
+parse_pos :: (n: quant) => Result<quant, strand> {
+    if n <= 0 {
+        out Result::Err("non-positive");
+    }
+    out Result::Ok(n * 2);
+}
+
+compute :: (n: quant) => Result<quant, strand> {
+    v := parse_pos(n)?;
+    out Result::Ok(v + 2);
+}
+
+apex :: () => quant {
+    ok_val := match compute(20) {
+        Result::Ok(x) => x,
+        Result::Err(_) => 0,
+    };
+    err_flag := match compute(-5) {
+        Result::Ok(_) => 0,
+        Result::Err(_) => 1,
+    };
+    guard(err_flag == 1, "expected Err short-circuit");
+    out ok_val;
+}

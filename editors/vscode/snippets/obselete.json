@@ -1,0 +1,98 @@
+{
+  "Apex Entrypoint": {
+    "prefix": "apex",
+    "body": [
+      "apex :: () => quant {",
+      "    ${1:out 0;}",
+      "}"
+    ],
+    "description": "Define an OBSELETE apex entry function"
+  },
+  "Function Declaration": {
+    "prefix": "fn",
+    "body": [
+      "${1:name} :: (${2:arg: quant}) => ${3:quant} {",
+      "    out ${4:0};",
+      "}"
+    ],
+    "description": "Define a canonical OBSELETE function"
+  },
+  "Test Block": {
+    "prefix": "test",
+    "body": [
+      "test :: \"${1:test_name}\" {",
+      "    guard(${2:true}, \"${3:assertion failed}\");",
+      "}"
+    ],
+    "description": "Define a native OBSELETE test block"
+  },
+  "Form Struct": {
+    "prefix": "form",
+    "body": [
+      "form ${1:Name} {",
+      "    ${2:field}: ${3:quant},",
+      "}"
+    ],
+    "description": "Define a form struct"
+  },
+  "Prism Enum": {
+    "prefix": "prism",
+    "body": [
+      "prism ${1:Status} {",
+      "    ${2:Ok(quant)},",
+      "    ${3:Err(strand)},",
+      "}"
+    ],
+    "description": "Define a tagged union prism"
+  },
+  "Impl Block": {
+    "prefix": "impl",
+    "body": [
+      "impl ${1:Type} {",
+      "    ${2:method} :: (self) => ${3:quant} {",
+      "        out ${4:0};",
+      "    }",
+      "}"
+    ],
+    "description": "Implement methods on a form or prism"
+  },
+  "Scoped FsCap": {
+    "prefix": "withfs",
+    "body": [
+      "with @FsCap as ${1:fs} {",
+      "    ${2:_ := fs >> scrub;}",
+      "}"
+    ],
+    "description": "Acquire and consume a scoped @FsCap capability"
+  },
+  "Spin Loop": {
+    "prefix": "spin",
+    "body": [
+      "spin ${1:cond} {",
+      "    ${2}",
+      "}"
+    ],
+    "description": "Conditional spin loop"
+  },
+  "Scan Over Range": {
+    "prefix": "scan",
+    "body": [
+      "scan ${1:i} over ${2:0}..${3:10} {",
+      "    ${4}",
+      "}"
+    ],
+    "description": "Range/collection scan loop"
+  },
+  "Actor Definition": {
+    "prefix": "actor",
+    "body": [
+      "actor ${1:Worker} {",
+      "    ${2:count}: quant,",
+      "    msg ${3:Step}(delta: quant) {",
+      "        ${2:count} += delta;",
+      "    }",
+      "}"
+    ],
+    "description": "Define an OBSELETE actor with message handlers"
+  }
+}

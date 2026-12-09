@@ -1,0 +1,3 @@
+base_val :: () => quant {
+    out 21;
+}

@@ -1,0 +1,21 @@
+actor Receiver {
+    total: quant,
+    msg Push(n: quant) {
+        total = total + n;
+    }
+}
+
+actor Forwarder {
+    next_id: quant,
+    msg Relay(v: quant) {
+        io_println(str_from_int(v));
+    }
+}
+
+apex :: () => quant {
+    r := spawn Receiver;
+    f := spawn Forwarder;
+    send f, Relay(21);
+    send r, Push(42);
+    out 42;
+}

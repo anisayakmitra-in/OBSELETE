@@ -1,0 +1,5 @@
+apex :: () => quant {
+    x :~ 10;
+    x = "not_an_int";
+    out x;
+}

@@ -1,0 +1,9 @@
+apex :: () => quant {
+    empty := "";
+    guard(str_len(empty) == 0, "empty str len");
+    uni := "αβ";
+    guard(uni == "αβ", "unicode eq failed");
+    esc := "a\nb\tc\"d\\e";
+    guard(str_len(esc) > 5, "escape str failed");
+    out 42;
+}

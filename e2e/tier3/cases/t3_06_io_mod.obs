@@ -1,0 +1,4 @@
+write_audit :: (cap: @FsCap, path: strand, payload: strand) => quant {
+    _ := fs_write(cap, path, payload);
+    out 1;
+}

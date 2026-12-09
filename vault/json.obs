@@ -1,0 +1,100 @@
+// vault/json.obs - Pure-Std JSON Document Helpers & Structured Serialization
+// Written in pure OBSELETE (.obs)
+
+/// Parsed JSON source wrapper tracking structural validity.
+form JsonDoc {
+    raw: strand,
+    valid: bool,
+}
+
+/// Classification of top-level JSON document shapes.
+prism JsonKind {
+    Obj,
+    Arr,
+    Scalar,
+    Invalid(strand),
+}
+
+impl JsonDoc {
+    /// Parses `raw` via `json_parse` and returns a `JsonDoc` or validation error.
+    parse_checked :: (raw: strand) => Result<JsonDoc, strand> {
+        trimmed := str_trim(raw);
+        if str_len(trimmed) == 0 {
+            out Result::Err("empty JSON payload");
+        }
+        parsed := json_parse(trimmed);
+        re_encoded := json_stringify(parsed);
+        out Result::Ok(JsonDoc { raw: re_encoded, valid: str_len(re_encoded) > 0 });
+    }
+
+    /// Serializes a `Map<strand, quant>` into compact JSON.
+    encode_map :: (m: Map<strand, quant>) => strand {
+        out json_stringify(m);
+    }
+}
+
+/// Classifies a raw JSON string into `JsonKind`.
+classify_json :: (raw: strand) => JsonKind {
+    trimmed := str_trim(raw);
+    if str_len(trimmed) == 0 {
+        out JsonKind::Invalid("empty");
+    }
+    if str_starts_with(trimmed, "{") && str_ends_with(trimmed, "}") {
+        out JsonKind::Obj;
+    }
+    if str_starts_with(trimmed, "[") && str_ends_with(trimmed, "]") {
+        out JsonKind::Arr;
+    }
+    out JsonKind::Scalar;
+}
+
+/// Encodes a single key-integer pair as a JSON object string.
+encode_kv :: (k: strand, v: quant) => strand {
+    m :~ map_new();
+    map_insert(m, k, v);
+    out json_stringify(m);
+}
+
+/// Encodes a single key-string pair as a JSON object string.
+encode_str_kv :: (k: strand, v: strand) => strand {
+    m :~ map_new();
+    map_insert(m, k, v);
+    out json_stringify(m);
+}
+
+/// Validates that `raw` is non-empty and round-trips through `json_parse`.
+verify_json :: (raw: strand) => bool {
+    out match JsonDoc::parse_checked(raw) {
+        Result::Ok(doc) => doc.valid,
+        Result::Err(_) => false,
+    };
+}
+
+test :: "vault_json_roundtrip" {
+    kv := encode_kv("ans", 42);
+    guard(str_contains(kv, "42") && verify_json(kv), "encode_kv roundtrip failed");
+    skv := encode_str_kv("tool", "obselete");
+    guard(str_contains(skv, "obselete"), "encode_str_kv failed");
+    guard(!verify_json("   "), "empty JSON must fail verify_json");
+    k := classify_json("[1, 2]");
+    is_arr := match k {
+        JsonKind::Arr => true,
+        JsonKind::Obj => false,
+        JsonKind::Scalar => false,
+        JsonKind::Invalid(_) => false,
+    };
+    guard(is_arr, "classify_json array failed");
+}
+
+apex :: () => quant {
+    encoded := encode_kv("status", 42);
+    guard(str_contains(encoded, "42"), "JSON encode_kv failed");
+    guard(verify_json(encoded), "JSON verification failed");
+
+    m :~ Map::new();
+    m.insert("ver", 4);
+    m.insert("ok", 1);
+    map_json := JsonDoc::encode_map(m);
+    guard(str_contains(map_json, "ver") && verify_json(map_json), "Map JSON encode failed");
+    out 0;
+}

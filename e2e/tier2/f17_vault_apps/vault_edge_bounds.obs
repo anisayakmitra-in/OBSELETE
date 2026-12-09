@@ -1,0 +1,8 @@
+use vault::vector;
+use vault::result;
+
+apex :: () => quant {
+    guard(!vector::vec_in_bounds(0, 0), "empty bounds failed");
+    guard(result::unwrap_or_default(0, 35) == 42, "result fallback mismatch");
+    out 42;
+}

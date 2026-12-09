@@ -1,0 +1,56 @@
+{
+  "timeout_ms": 5000,
+  "steps": [
+    {
+      "action": "request",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "processId": null,
+        "rootUri": "{WORKDIR_URI}",
+        "capabilities": {}
+      },
+      "assert": {
+        "has_paths": [
+          "capabilities"
+        ]
+      }
+    },
+    {
+      "action": "notify",
+      "method": "initialized",
+      "params": {}
+    },
+    {
+      "action": "notify",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:err.obs}",
+          "languageId": "obselete",
+          "version": 1,
+          "text": "{FILE_TEXT:err.obs}"
+        }
+      }
+    },
+    {
+      "action": "wait_diagnostics",
+      "uri": "{FILE_URI:err.obs}",
+      "min_count": 1,
+      "code_regex": "^OBS-E\\d{4}$"
+    },
+    {
+      "action": "request",
+      "id": 2,
+      "method": "shutdown",
+      "params": null,
+      "assert": {
+        "result_is_null": true
+      }
+    },
+    {
+      "action": "exit",
+      "expect_exit": 0
+    }
+  ]
+}

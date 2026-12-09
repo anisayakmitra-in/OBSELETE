@@ -57,6 +57,10 @@ pub enum TokenKind {
     Asm,        // asm
     With,       // with
     As,         // as
+    Break,      // break
+    Continue,   // continue
+    Impl,       // impl
+    Use,        // use | import
 
     // Literals & Identifiers
     Ident(String),
@@ -64,6 +68,7 @@ pub enum TokenKind {
     Float { raw: String, suffix: Option<String> },
     Str(String),
     RawStr(String),
+    DocComment(String), // /// ...
 
     // Operators & Punctuation
     Plus,       // +
@@ -71,6 +76,11 @@ pub enum TokenKind {
     Star,       // *
     Slash,      // /
     Percent,    // %
+    PlusEq,     // +=
+    MinusEq,    // -=
+    StarEq,     // *=
+    SlashEq,    // /=
+    PercentEq,  // %=
     EqEq,       // ==
     BangEq,     // !=
     Lt,         // <
@@ -84,9 +94,13 @@ pub enum TokenKind {
     Arrow,      // ->
     FatArrow,   // =>
     Pipe,       // |
+    Amp,        // &
+    Caret,      // ^
+    Shl,        // <<
     ColonColon, // ::
     Question,   // ?
     Dot,        // .
+    DotDot,     // ..
     Comma,      // ,
     Colon,      // :
     Semicolon,  // ;

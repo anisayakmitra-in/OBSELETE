@@ -1,0 +1,9 @@
+apex :: () => quant {
+    with @FsCap as a {
+        with @FsCap as b {
+            _ := b >> scrub;
+        }
+        _ := a >> scrub;
+    }
+    out 42;
+}

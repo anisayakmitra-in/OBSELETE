@@ -1,0 +1,10 @@
+pandora_entry :: (input: strand) => strand {
+    if str_len(input) == 0 {
+        out "{\"ok\":true,\"empty\":true}";
+    }
+    out "{\"ok\":true,\"gene\":\"obselete\"}";
+}
+
+apex :: () => quant {
+    out 0;
+}

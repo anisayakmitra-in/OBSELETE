@@ -1,0 +1,3 @@
+apex :: () => quant {
+    out 42;
+}

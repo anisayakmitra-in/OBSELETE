@@ -1,0 +1,9 @@
+use "./model.obs";
+
+safe_cap :: (cap: @FsCap) => quant {
+    out cap >> scrub;
+}
+
+apex :: () => quant {
+    out model::compute_metric(21, 2);
+}

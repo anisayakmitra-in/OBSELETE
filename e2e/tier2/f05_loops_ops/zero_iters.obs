@@ -1,0 +1,10 @@
+apex :: () => quant {
+    count :~ 0;
+    spin false {
+        count += 1;
+    }
+    scan i over 5..5 {
+        count += i;
+    }
+    out count + 42;
+}

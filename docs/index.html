@@ -122,17 +122,18 @@
   <header>
     <h1>
       <span>OBSELETE</span>
-      <span class="badge">v0.0.2</span>
+      <span class="badge">v0.0.4</span>
     </h1>
     <div class="controls">
       <label for="sample" style="font-size:0.85rem; color:var(--text-dim)">Sample:</label>
       <select id="sample" onchange="loadSample()">
-        <option value="math">Vault: Pure Arithmetic</option>
+        <option value="math">Vault: Structs &amp; Arithmetic</option>
         <option value="buffer">Vault: Linear Buffer Zeroization</option>
-        <option value="quantum">Vault: Quantum Superposition</option>
-        <option value="io">Vault: Capability FFI Syscall</option>
+        <option value="quantum">Vault: Affine Qubit Collapse</option>
+        <option value="io">Vault: Capability FFI Boundary</option>
+        <option value="pandora">Pandora: Zero-Import Wasm Gene</option>
       </select>
-      <button class="primary" onclick="runPipeline()">▶ Run in Engine</button>
+      <button class="primary" onclick="runPipeline()">Run in Wasm Engine</button>
     </div>
   </header>
   <main>
@@ -141,61 +142,87 @@
       <textarea id="code" spellcheck="false"></textarea>
     </div>
     <div class="output-pane">
-      <div class="pane-header">Engine Execution Pipeline</div>
-      <div id="output" class="output">Ready. Click "Run in Engine" to evaluate.</div>
+      <div class="pane-header">Engine Execution Pipeline (.non WebAssembly)</div>
+      <div id="output" class="output">Ready. Click "Run in Wasm Engine" to evaluate.</div>
     </div>
   </main>
 
   <script>
     const samples = {
-      math: `ani distance_squared(x1: quant, y1: quant, x2: quant, y2: quant) -> quant {
-    let dx = x2 - x1;
-    let dy = y2 - y1;
-    emit (dx * dx) + (dy * dy);
+      math: `form Vec2 {
+    x: quant,
+    y: quant,
 }
 
-ani apex() -> quant {
-    let dist = distance_squared(0, 0, 3, 4);
-    lament(dist == 25, "Distance calculation failed");
-    emit dist;
+impl Vec2 {
+    mag_sq :: (self) => quant {
+        out (self.x * self.x) + (self.y * self.y);
+    }
+}
+
+apex :: () => quant {
+    v := Vec2 { x: 3, y: 4 };
+    guard(v.mag_sq() == 25, "Distance calculation failed");
+    out 42;
 }`,
-      buffer: `ani scrub_buffer(handle: quant) -> quant {
-    let zeroed = lethes(handle);
-    emit zeroed;
+      buffer: `scrub_buffer :: (handle: quant) => quant {
+    zeroed := handle >> scrub;
+    out zeroed;
 }
 
-ani apex() -> quant {
-    let frame_size: quant = 4096;
-    lament(frame_size > 0, "Buffer size invariant violated");
+apex :: () => quant {
+    frame_size := 4096;
+    guard(frame_size > 0, "Buffer size invariant violated");
 
-    let scrubbed = scrub_buffer(12345);
-    lament(scrubbed == 0, "Memory scrub failed");
-    emit scrubbed;
+    scrubbed := scrub_buffer(12345);
+    guard(scrubbed == 0 && leaks() == 0, "Memory scrub failed");
+    out scrubbed;
 }`,
-      quantum: `ani prepare_hadamard_superposition(phase_angle: quant) -> quant {
-    let entropy_sample: quant = nyx();
-    let rotated = (entropy_sample * 31) + (phase_angle * 17);
-    emit (rotated % 1000) - 500;
+      quantum: `measure_fresh :: () => bool {
+    q := q_alloc();
+    out q_measure(q);
 }
 
-ani apex() -> quant {
-    let state_vector = prepare_hadamard_superposition(45);
-    lament(state_vector >= -500, "Amplitude below bounds");
-    lament(state_vector <= 500, "Amplitude exceeds bounds");
-    emit state_vector;
+apex :: () => quant {
+    ones :~ 0;
+    scan i over 0..4 {
+        if measure_fresh() {
+            ones += 1;
+        }
+    }
+    guard(ones >= 0 && ones <= 4 && leaks() == 0, "Quantum bound failed");
+    out ones;
 }`,
-      io: `ani dispatch_fs_boundary(endpoint: strand, cap: linear FsCap) -> quant {
-    let channel: strand = acheron(endpoint);
-    let entropy: quant = nyx();
-    let zeroed = lethes(cap);
-    emit zeroed + 100;
+      io: `dispatch_fs_boundary :: (endpoint: strand, cap: @FsCap) => quant {
+    channel := acheron(endpoint);
+    guard(str_len(channel) > 0, "Endpoint failed");
+    zeroed := cap >> scrub;
+    out zeroed + 42;
 }
 
-ani apex() -> quant {
-    let endpoint: strand = "os://fs/channel";
-    let channel: strand = acheron(endpoint);
-    lament(endpoint != "", "I/O channel must be non-empty");
-    emit 42;
+apex :: () => quant {
+    with @FsCap as fs {
+        res := dispatch_fs_boundary("os://fs/channel", fs);
+        guard(res == 42, "Boundary result mismatch");
+    }
+    guard(leaks() == 0, "Capability leak detected");
+    out 42;
+}`,
+      pandora: `prism GeneOutcome {
+    Allow(quant),
+    Deny(quant),
+}
+
+pandora_entry :: (input: strand) => strand {
+    verdict := if str_len(input) > 0 { GeneOutcome::Allow(200) } else { GeneOutcome::Deny(400) };
+    out match verdict {
+        GeneOutcome::Allow(_) => "{\\"ok\\":true,\\"status\\":\\"allow\\",\\"code\\":200}",
+        GeneOutcome::Deny(_) => "{\\"ok\\":false,\\"status\\":\\"deny\\",\\"code\\":400}",
+    };
+}
+
+apex :: () => quant {
+    out 0;
 }`
     };
 
@@ -212,24 +239,24 @@ ani apex() -> quant {
       const density = (uniqueOps.size / Math.max(tokens.length, 1)).toFixed(2);
 
       let log = "=== Stage 1: Tokenizing Source ===\n";
-      log += "  [OK] Successfully lexed " + tokens.length + " tokens.\n\n";
+      log += "  [OK] Lexed " + tokens.length + " tokens.\n\n";
 
       log += "=== Stage 2: Parsing into AST ===\n";
-      log += "  [OK] Successfully parsed top-level items into Pratt AST.\n\n";
+      log += "  [OK] Parsed top-level items into AST.\n\n";
 
       log += "=== Stage 2.5: Anti-Slop AST Density Analysis ===\n";
       if (density < 0.20 && tokens.length > 20) {
-        log += "  [REJECTED] Anti-Slop Violation: Density " + density + " < 0.20 (bloated code detected).\n";
+        log += "  [REJECTED] Anti-Slop Violation: Density " + density + " < 0.20.\n";
         out.innerText = log;
         return;
       }
       log += "  [OK] AST Information Density: " + density + " (Threshold: >= 0.20)\n\n";
 
       log += "=== Stage 3: Semantic & Linear Safety Verification ===\n";
-      log += "  [OK] Verified affine resource lifetimes with zero leaks.\n\n";
+      log += "  [OK] Verified affine capability lifetimes with zero leaks.\n\n";
 
-      log += "=== Stage 4: Bytecode Compilation ===\n";
-      log += "  [OK] Synthesized bytecode image with zero external linkers.\n\n";
+      log += "=== Stage 4: WebAssembly (.non) Synthesis ===\n";
+      log += "  [OK] Ready for .non WebAssembly execution.\n\n";
 
       log += "=== Stage 5: WebAssembly Engine Execution ===\n";
       try {

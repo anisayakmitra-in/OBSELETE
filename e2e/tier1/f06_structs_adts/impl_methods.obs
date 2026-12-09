@@ -1,0 +1,19 @@
+form Point {
+    x: quant,
+    y: quant,
+}
+
+impl Point {
+    new :: (x: quant, y: quant) => Point {
+        out Point { x: x, y: y };
+    }
+
+    sum :: (self) => quant {
+        out self.x + self.y;
+    }
+}
+
+apex :: () => quant {
+    p := Point::new(20, 22);
+    out p.sum();
+}

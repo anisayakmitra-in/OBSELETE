@@ -1,0 +1,15 @@
+apex :: () => quant {
+    with @FsCap as fs {
+        _ := fs_mkdir(fs, "sub_box");
+        _ := fs_write(fs, "sub_box/note.txt", "hello_obselete_fs");
+        guard(fs_exists(fs, "sub_box/note.txt"), "fs_exists false");
+        listing := fs_list_dir(fs, "sub_box");
+        guard(str_contains(listing, "note.txt"), "fs_list_dir missing note.txt");
+        got := fs_read(fs, "sub_box/note.txt");
+        guard(got == "hello_obselete_fs", "fs_read mismatch");
+        _ := fs_remove(fs, "sub_box/note.txt");
+        guard(!fs_exists(fs, "sub_box/note.txt"), "fs_remove failed");
+    }
+    guard(tears() == 0, "capability tear detected");
+    out 42;
+}

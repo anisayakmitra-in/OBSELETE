@@ -1,0 +1,13 @@
+apex :: () => quant {
+    i :~ 0;
+    acc :~ 0;
+    spin i < 6 {
+        i += 1;
+        if (i % 2) == 1 {
+            continue;
+        }
+        acc += i;
+    }
+    // 2 + 4 + 6 = 12
+    out acc + 30;
+}

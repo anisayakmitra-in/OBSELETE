@@ -30,10 +30,16 @@ pub struct Lexer<'a> {
 
 impl<'a> Lexer<'a> {
     pub fn new(source: &'a str) -> Self {
+        let mut chars = source.char_indices().peekable();
+        let mut byte_offset = 0;
+        if let Some(&(_, '\u{FEFF}')) = chars.peek() {
+            chars.next();
+            byte_offset = '\u{FEFF}'.len_utf8();
+        }
         Self {
             source,
-            chars: source.char_indices().peekable(),
-            byte_offset: 0,
+            chars,
+            byte_offset,
             line: 1,
             col: 1,
         }
@@ -75,7 +81,7 @@ impl<'a> Lexer<'a> {
 
             let offset = self.current_offset();
             let remaining = &self.source[offset..];
-            if remaining.starts_with("//") {
+            if remaining.starts_with("//") && (!remaining.starts_with("///") || remaining.starts_with("////")) {
                 self.advance();
                 self.advance();
                 while let Some(ch) = self.peek() {
@@ -167,6 +173,10 @@ impl<'a> Lexer<'a> {
             "asm" => TokenKind::Asm,
             "with" => TokenKind::With,
             "as" => TokenKind::As,
+            "break" => TokenKind::Break,
+            "continue" => TokenKind::Continue,
+            "impl" => TokenKind::Impl,
+            "use" | "import" => TokenKind::Use,
             _ => TokenKind::Ident(text),
         };
 
@@ -188,7 +198,13 @@ impl<'a> Lexer<'a> {
             raw.push(prefix);
 
             while let Some(ch) = self.peek() {
-                if ch.is_alphanumeric() || ch == '_' {
+                let valid_digit = match prefix {
+                    'x' | 'X' => ch.is_ascii_hexdigit() || ch == '_',
+                    'b' | 'B' => matches!(ch, '0' | '1' | '_'),
+                    'o' | 'O' => matches!(ch, '0'..='7' | '_'),
+                    _ => false,
+                };
+                if valid_digit {
                     raw.push(ch);
                     self.advance();
                 } else {
@@ -446,21 +462,78 @@ impl<'a> Lexer<'a> {
             ));
         }
 
+        if ch == '/'
+            && self.source[start_byte..].starts_with("///")
+            && !self.source[start_byte..].starts_with("////")
+        {
+            self.advance();
+            self.advance();
+            self.advance();
+            let mut text = String::new();
+            while let Some(c) = self.peek() {
+                if c == '\n' {
+                    self.advance();
+                    break;
+                }
+                text.push(c);
+                self.advance();
+            }
+            if text.ends_with('\r') {
+                text.pop();
+            }
+            let cleaned = text.strip_prefix(' ').unwrap_or(&text).to_string();
+            return Ok(Token::new(
+                TokenKind::DocComment(cleaned),
+                Span::new(start_byte, self.byte_offset, start_line, start_col),
+            ));
+        }
+
         // Operators & Punctuation
         self.advance();
         let kind = match ch {
-            '+' => TokenKind::Plus,
+            '+' => {
+                if self.peek() == Some('=') {
+                    self.advance();
+                    TokenKind::PlusEq
+                } else {
+                    TokenKind::Plus
+                }
+            }
             '-' => {
                 if self.peek() == Some('>') {
                     self.advance();
                     TokenKind::Arrow
+                } else if self.peek() == Some('=') {
+                    self.advance();
+                    TokenKind::MinusEq
                 } else {
                     TokenKind::Minus
                 }
             }
-            '*' => TokenKind::Star,
-            '/' => TokenKind::Slash,
-            '%' => TokenKind::Percent,
+            '*' => {
+                if self.peek() == Some('=') {
+                    self.advance();
+                    TokenKind::StarEq
+                } else {
+                    TokenKind::Star
+                }
+            }
+            '/' => {
+                if self.peek() == Some('=') {
+                    self.advance();
+                    TokenKind::SlashEq
+                } else {
+                    TokenKind::Slash
+                }
+            }
+            '%' => {
+                if self.peek() == Some('=') {
+                    self.advance();
+                    TokenKind::PercentEq
+                } else {
+                    TokenKind::Percent
+                }
+            }
             '=' => {
                 if self.peek() == Some('=') {
                     self.advance();
@@ -484,6 +557,9 @@ impl<'a> Lexer<'a> {
                 if self.peek() == Some('=') {
                     self.advance();
                     TokenKind::LtEq
+                } else if self.peek() == Some('<') {
+                    self.advance();
+                    TokenKind::Shl
                 } else {
                     TokenKind::Lt
                 }
@@ -504,10 +580,7 @@ impl<'a> Lexer<'a> {
                     self.advance();
                     TokenKind::AmpAmp
                 } else {
-                    return Err(LexError::new(
-                        LexErrorKind::UnexpectedChar('&'),
-                        Span::new(start_byte, self.byte_offset, start_line, start_col),
-                    ));
+                    TokenKind::Amp
                 }
             }
             '|' => {
@@ -518,6 +591,7 @@ impl<'a> Lexer<'a> {
                     TokenKind::Pipe
                 }
             }
+            '^' => TokenKind::Caret,
             ':' => {
                 if self.peek() == Some(':') {
                     self.advance();
@@ -533,7 +607,14 @@ impl<'a> Lexer<'a> {
                 }
             }
             '?' => TokenKind::Question,
-            '.' => TokenKind::Dot,
+            '.' => {
+                if self.peek() == Some('.') {
+                    self.advance();
+                    TokenKind::DotDot
+                } else {
+                    TokenKind::Dot
+                }
+            }
             ',' => TokenKind::Comma,
             ';' => TokenKind::Semicolon,
             '(' => TokenKind::LParen,
@@ -572,4 +653,40 @@ pub fn tokenize(source: &str) -> Result<Vec<Token>, LexError> {
     }
 
     Ok(tokens)
+}
+
+/// Tokenize an OBSELETE source string, collecting all lex errors while recovering forward.
+pub fn tokenize_all(source: &str) -> (Vec<Token>, Vec<LexError>) {
+    let mut lexer = Lexer::new(source);
+    let mut tokens = Vec::new();
+    let mut errors = Vec::new();
+
+    loop {
+        let prev_offset = lexer.current_offset();
+        match lexer.next_token() {
+            Ok(tok) => {
+                let is_eof = tok.kind == TokenKind::Eof;
+                tokens.push(tok);
+                if is_eof {
+                    break;
+                }
+            }
+            Err(err) => {
+                errors.push(err);
+                if lexer.current_offset() == prev_offset && lexer.peek().is_some() {
+                    lexer.advance();
+                }
+                if lexer.peek().is_none() {
+                    let end = source.len();
+                    tokens.push(Token::new(
+                        TokenKind::Eof,
+                        Span::new(end, end, lexer.line, lexer.col),
+                    ));
+                    break;
+                }
+            }
+        }
+    }
+
+    (tokens, errors)
 }

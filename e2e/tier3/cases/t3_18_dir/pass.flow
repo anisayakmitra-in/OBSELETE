@@ -1,0 +1,14 @@
+flow ci_gate {
+    step fmt_first {
+        action: "cork fmt good.obs"
+    }
+    step fmt_check {
+        action: "cork fmt --check good.obs"
+    }
+    step lint_step {
+        action: "cork lint --json good.obs"
+    }
+    step test_step {
+        action: "cork test good.obs"
+    }
+}

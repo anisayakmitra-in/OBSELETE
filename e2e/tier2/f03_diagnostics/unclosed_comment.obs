@@ -1,0 +1,4 @@
+apex :: () => quant {
+    /* outer comment /* nested comment */
+    out 1;
+}

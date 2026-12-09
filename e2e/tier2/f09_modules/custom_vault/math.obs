@@ -1,0 +1,3 @@
+vault_probe :: () => quant {
+    out 42;
+}

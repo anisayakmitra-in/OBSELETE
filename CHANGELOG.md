@@ -2,18 +2,18 @@
 
 All notable changes to OBSELETE are documented in this file.
 
-## [0.0.4] - 2026-12-02
+## [0.0.4] - 2026-12-08
 
 ### Added
-- Original OBSELETE syntax (`::`, `=>`, `:=`, `:~`, `@Type`, `>>`, `out`) alongside legacy aliases.
-- Crisp systems primitives (`guard`, `scrub`, `cycles`, `leaks`, `reclaim`, `bool`, `true`, `false`).
-- `obs build <in.obs> -o <out.nox|out.non>` unified CLI command and `cork shade` subcommand.
-- Opt-in `--deny-density` flag for AST information density enforcement (defaults to warning).
-- Negative compile-time test suite (`stage0/tests/linear_negative_tests.rs`) proving all 5 affine linear invariants.
-- End-to-end proof examples under `examples/` (`hello.obs`, `file_copy.obs`, `wasm_math.obs`).
-- `docs/SPEC.md`, `CONTRIBUTING.md`, and `SHA256SUMS.txt` CI generation.
+- **Language Expansion:** Multi-file `use` imports (`vault::*` and relative paths with `as` aliasing), `spin`/`while`, `scan .. over`/`for`, `break`/`continue`, `..` ranges, `canon`/`const`, `axiom`/`type`, bitwise (`&`, `|`, `^`, `<<`) and compound assignment (`+=`, `-=`, `*=`, `/=`, `%=`) operators, `form` literals and `impl` blocks, `prism` ADTs with payloads and exhaustive `match`, `?` propagation, closures, `Vec<T>`, `Map<K, V>`, `Option<T>`, `Result<T, E>`, `dhar`/`single`/`sink` floats, `///` doc comments, and `test :: "<name>"` blocks.
+- **Runtime & Host Capabilities:** Full VM value model with delta-history checkpoints (`step_back`), deterministic actors (`actor`, `spawn`, `send`, `msg`), genuine linear `q_alloc`/`q_measure`, and capability-gated host I/O (`@FsCap`, `@NetworkCap`, `@ProcessCap`, `json_parse`, `json_stringify`, `crypto_sha256`, `crypto_random_bytes`, `time_now_ms`).
+- **Codegen Targets:** Multi-function WebAssembly `.non` emitter with locals, control flow, memory/data segments, and zero-import `--wasm-abi pandora`; multi-function Windows x86_64 PE32+ `.nox` emitter with `.text`, `.rdata`, and `.idata` (`kernel32.dll`).
+- **IDE & CLI Tooling:** Structured `OBS-Exxxx` diagnostics with source carets and `--json` envelopes, `cork check`, `cork ast`, `cork symbols`, `cork fmt` (`--check`, `--write`), `cork lint` (`OBS-W0002` unused locals), `cork test`, `cork lsp` (stdio JSON-RPC 2.0), and VS Code LSP/snippet/grammar integration under `editors/vscode/`.
+- **Standard Library & Examples:** Added `vault/json.obs` and `vault/map.obs` (17 `vault/` modules total), Padora/Etas examples and apps (`examples/padora_policy.obs`, `examples/padora_wasm_gene.obs`, `examples/etas_lsp_preview.obs`, `apps/padora_gateway.obs`, `apps/etas_workspace.obs`), and expanded `benchmarks/suite.obs`.
+- **Verification:** Added 4-tier opaque-box E2E test suite (`e2e/`) and expanded Rust unit/integration suites under `stage0/tests/`.
 
 ### Changed
-- Fixed `vault/vector.obs` to implement bounds-checked packed fixed-capacity vector operations with deterministic output.
-- Hardened `vault/crypto.obs` to clearly mark clock-mixed `nyx()` entropy as non-cryptographic toy entropy.
-- Built `cork.exe`, `obs.exe`, and `obselete-syntax-0.0.1.vsix` from source in CI/release workflows instead of committing binaries.
+- Split Stage-0 binaries into `stage0/src/bin/cork.rs` and `stage0/src/bin/obs.rs` with unified `0.0.4` version reporting and real sequential `.flow` execution (`cork --flow`).
+- Upgraded all 15 existing `vault/` modules to canonical M2-M3 OBSELETE with `test ::` coverage and zero `--deny-density` false positives.
+- Calibrated `stage0/src/slop_filter.rs` to qualify distinct call targets while still rejecting forwarding-chain slop (`OBS-E0301`).
+- Synchronized `docs/SPEC.md`, `docs/SPECIFICATION.md`, `docs/index.html`, `README.md`, `ARCHITECTURE.md`, `cork.flow`, and `.github/workflows/ci.yml` with v0.0.4 behavior.

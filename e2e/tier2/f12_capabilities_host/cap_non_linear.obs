@@ -1,0 +1,8 @@
+bad_io :: (cap: FsCap) => quant {
+    _ := fs_read(cap, "x.txt");
+    out 0;
+}
+
+apex :: () => quant {
+    out 0;
+}

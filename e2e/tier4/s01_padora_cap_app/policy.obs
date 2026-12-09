@@ -1,0 +1,17 @@
+form PolicyConfig {
+    service_name: strand,
+    max_retries: quant,
+    enforce_linear: bool,
+}
+
+prism PolicyDecision {
+    Approved(quant),
+    Rejected(strand),
+}
+
+evaluate_policy :: (cfg: PolicyConfig) => PolicyDecision {
+    if !cfg.enforce_linear || cfg.max_retries <= 0 {
+        out PolicyDecision::Rejected("linear enforcement disabled");
+    }
+    out PolicyDecision::Approved(cfg.max_retries * 14);
+}

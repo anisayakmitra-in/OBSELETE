@@ -1,0 +1,4 @@
+/// Exported cross-file helper.
+exported_fn :: (n: quant) => quant {
+    out n * 2;
+}

@@ -1,0 +1,6 @@
+flow build_demo {
+    step emit_non {
+        src: "hello.obs"
+        target: "out.non"
+    }
+}

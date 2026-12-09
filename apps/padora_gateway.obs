@@ -1,0 +1,67 @@
+// apps/padora_gateway.obs - Padora Capability-Governed Runtime Gateway
+// Integrates vault modules, actors, @ProcessCap, @FsCap, SHA-256, and JSON.
+use vault::crypto;
+use vault::json;
+use vault::map;
+
+/// Gateway telemetry actor tracking dispatched requests.
+actor GatewayMetrics {
+    accepted: quant,
+    bytes_hashed: quant,
+
+    msg Record(payload_bytes: quant) {
+        accepted += 1;
+        bytes_hashed += payload_bytes;
+    }
+}
+
+/// Validates workspace manifest existence without mutating repository files.
+probe_workspace_manifest :: () => bool {
+    with @FsCap as fs {
+        ok := fs_exists(fs, "cork.flow");
+        _ := fs >> scrub;
+        out ok;
+    }
+}
+
+/// Computes a signed gateway envelope JSON payload for `route` and `body`.
+build_gateway_envelope :: (route: strand, body: strand) => strand {
+    digest := crypto::sha256_digest(route + "::" + body);
+    m :~ map::map_from_pairs(["route_len", "body_len"], [str_len(route), str_len(body)]);
+    guard(map::map_get_or(m, "route_len", 0) > 0, "Route must be non-empty");
+    out json::encode_str_kv("digest", digest);
+}
+
+test :: "padora_gateway_boot" {
+    guard(probe_workspace_manifest(), "Workspace cork.flow probe failed");
+    env := build_gateway_envelope("/v1/eval", "{\"x\":42}");
+    guard(json::verify_json(env) && str_contains(env, "digest"), "Gateway envelope invalid");
+    metrics := spawn GatewayMetrics;
+    send metrics,
+    Record(8);
+    guard(leaks() == 0, "Gateway actor/cap leaked");
+}
+
+apex :: () => quant {
+    guard(probe_workspace_manifest(), "Missing cork.flow manifest");
+
+    with @ProcessCap as proc {
+        cwd := os_cwd(proc);
+        guard(str_len(cwd) > 0, "Process cwd empty");
+        _ := proc >> scrub;
+    }
+
+    gw := spawn GatewayMetrics;
+    routes :~ ["/v1/policy", "/v1/gene", "/v1/audit"];
+    scan i over 0..vec_len(routes) {
+        r := vec_get(routes, i);
+        env := build_gateway_envelope(r, "payload");
+        guard(json::verify_json(env), "Envelope JSON check failed");
+        send gw,
+        Record(str_len(env));
+    }
+
+    guard(leaks() == 0, "Capability or memory leak detected");
+    _ := reclaim();
+    out 0;
+}

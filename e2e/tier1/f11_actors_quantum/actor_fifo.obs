@@ -1,0 +1,15 @@
+actor Accumulator {
+    sum: quant,
+    msg Push(n: quant) {
+        sum = sum + n;
+        io_println(str_from_int(sum));
+    }
+}
+
+apex :: () => quant {
+    acc := spawn Accumulator;
+    send acc, Push(10);
+    send acc, Push(20);
+    send acc, Push(12);
+    out 42;
+}

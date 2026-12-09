@@ -1,0 +1,11 @@
+flow fail_fast_demo {
+    step s1_marker {
+        action: "obs build hello.obs -o marker.non"
+    }
+    step s2_abort {
+        action: "cork abort_step.obs"
+    }
+    step s3_unreachable {
+        action: "obs build hello.obs -o after_fail.non"
+    }
+}

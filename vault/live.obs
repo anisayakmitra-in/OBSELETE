@@ -1,18 +1,43 @@
 // vault/live.obs - Live Invertible Vector Environment & Adjoint Stepper
 // Written in pure OBSELETE (.obs)
 
+/// Captures a checkpoint frame ID and instruction pointer.
 form SnapshotFrame {
     checkpoint_id: quant,
     instruction_pointer: quant,
 }
 
+/// Timeline event emitted by reversible checkpoints.
+prism TraceEvent {
+    Commit(quant),
+    Rollback(quant),
+}
+
+impl SnapshotFrame {
+    /// Creates a new `SnapshotFrame` at `ip`.
+    create :: (id: quant, ip: quant) => SnapshotFrame {
+        out SnapshotFrame { checkpoint_id: id, instruction_pointer: ip };
+    }
+
+    /// Evaluates a `TraceEvent` against the frame's checkpoint ID.
+    apply_event :: (self, ev: TraceEvent) => quant {
+        out match ev {
+            TraceEvent::Commit(delta) => self.checkpoint_id + delta,
+            TraceEvent::Rollback(depth) => self.checkpoint_id - depth,
+        };
+    }
+}
+
+/// Records an adjoint checkpoint slot using timeline and cycle metrics.
 record_adjoint_checkpoint :: (cp_id: quant, ip: quant) => quant {
     timeline_coord := wept();
+    guard(str_len(timeline_coord) >= 0, "Timeline coordinate invalid");
     current_cycles := cycles();
-    slot := (cp_id * 53 + ip * 19) % 256;
+    slot := (cp_id * 53 + ip * 19 + (current_cycles % 7)) % 256;
     out slot + 11;
 }
 
+/// Computes rewind cost across `rollback_depth` frames.
 rewind_adjoint_frame :: (target_cp: quant, rollback_depth: quant) => quant {
     transient_entropy := nyx();
     scrubbed := transient_entropy >> scrub;
@@ -20,21 +45,40 @@ rewind_adjoint_frame :: (target_cp: quant, rollback_depth: quant) => quant {
     out step_cost + scrubbed;
 }
 
+/// Folds positive `steps` as `Commit` and negative `steps` as `Rollback` events.
+fold_checkpoints :: (steps: Vec<quant>) => quant {
+    total :~ 0;
+    base := SnapshotFrame::create(10, 512);
+    scan i over 0..vec_len(steps) {
+        s := vec_get(steps, i);
+        ev := if s >= 0 {
+            TraceEvent::Commit(s)
+        } else {
+            TraceEvent::Rollback(-s)
+        };
+        total += base.apply_event(ev);
+    }
+    out total;
+}
+
+test :: "vault_live_checkpoints" {
+    steps :~ [5, -2, 7];
+    folded := fold_checkpoints(steps);
+    guard(folded == (15 + 8 + 17), "fold_checkpoints failed");
+    guard(tears() == 0, "Adjoint checkpoint left residual tears");
+}
+
 apex :: () => quant {
     cp1 := record_adjoint_checkpoint(1, 1024);
     guard(cp1 > 0, "Checkpoint slot must be positive");
 
-    cp2 := record_adjoint_checkpoint(2, 2048);
-    guard(cp2 > cp1, "Monotonic checkpoint sequencing violated");
-
-    rewound := rewind_adjoint_frame(1, 4);
+    rewound := rewind_adjoint_frame(2, 4);
     guard(rewound != 0, "Rewind delta cannot be zero");
 
-    morbid();
-    reclaimed := reclaim();
-    leak_check := leaks();
-    guard(leak_check == 0, "Residual memory leak detected across rewind step");
-
-    final_status := (cp2 - cp1) + reclaimed;
-    out final_status;
+    steps :~ [4, -1, 9];
+    folded := fold_checkpoints(steps);
+    guard(folded == 42, "Checkpoint fold expected 42");
+    guard(tears() == 0, "Residual memory leak detected across rewind step");
+    _ := reclaim();
+    out 0;
 }

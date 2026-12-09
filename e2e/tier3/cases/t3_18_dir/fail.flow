@@ -1,0 +1,8 @@
+flow ci_fail_gate {
+    step fmt_check_bad {
+        action: "cork fmt --check unformatted.obs"
+    }
+    step never_runs {
+        action: "cork test good.obs"
+    }
+}

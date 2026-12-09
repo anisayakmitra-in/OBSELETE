@@ -1,0 +1,5 @@
+flow quoted_demo {
+    step eval_inline {
+        action: "cork shade \"apex :: () => quant { out 42; }\""
+    }
+}

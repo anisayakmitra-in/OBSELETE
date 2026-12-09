@@ -1,0 +1,16 @@
+prism Shape {
+    Circle(quant),
+    Rect(quant, quant),
+}
+
+area :: (s: Shape) => quant {
+    out match s {
+        Shape::Circle(r) => r * r * 3,
+        Shape::Rect(w, h) => w * h,
+    };
+}
+
+apex :: () => quant {
+    s := Shape::Rect(6, 7);
+    out area(s);
+}

@@ -1,0 +1,13 @@
+apex :: () => quant {
+    i :~ 1;
+    sum :~ 0;
+    spin i <= 12 {
+        if (i % 3) == 0 {
+            sum += (i / 3);
+        }
+        i += 1;
+    }
+    // i=3:1, 6:2, 9:3, 12:4 => sum = 10
+    io_println("nox_loop_done");
+    out sum + 32;
+}

@@ -1,0 +1,76 @@
+{
+  "timeout_ms": 5000,
+  "steps": [
+    {
+      "action": "request",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "processId": null,
+        "rootUri": "{WORKDIR_URI}",
+        "capabilities": {}
+      },
+      "assert": {
+        "has_paths": [
+          "capabilities"
+        ]
+      }
+    },
+    {
+      "action": "notify",
+      "method": "initialized",
+      "params": {}
+    },
+    {
+      "action": "notify",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:broken.obs}",
+          "languageId": "obselete",
+          "version": 1,
+          "text": "{FILE_TEXT:broken.obs}"
+        }
+      }
+    },
+    {
+      "action": "wait_diagnostics",
+      "uri": "{FILE_URI:broken.obs}",
+      "min_count": 1,
+      "code_regex": "^OBS-E\\d{4}$"
+    },
+    {
+      "action": "notify",
+      "method": "textDocument/didChange",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:broken.obs}",
+          "version": 2
+        },
+        "contentChanges": [
+          {
+            "text": "apex :: () => quant {\n    x :~ 1;\n    x = 2;\n    out x;\n}\n"
+          }
+        ]
+      }
+    },
+    {
+      "action": "wait_diagnostics",
+      "uri": "{FILE_URI:broken.obs}",
+      "exact_count": 0
+    },
+    {
+      "action": "request",
+      "id": 2,
+      "method": "shutdown",
+      "params": null,
+      "assert": {
+        "result_is_null": true
+      }
+    },
+    {
+      "action": "exit",
+      "expect_exit": 0
+    }
+  ]
+}

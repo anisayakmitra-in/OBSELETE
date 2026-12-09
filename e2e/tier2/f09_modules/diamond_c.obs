@@ -1,0 +1,5 @@
+use "./diamond_d.obs";
+
+from_c :: () => quant {
+    out diamond_d::base_val();
+}

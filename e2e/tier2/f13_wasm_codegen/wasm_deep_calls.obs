@@ -1,0 +1,9 @@
+f1 :: (x: quant) => quant { out x + 1; }
+f2 :: (x: quant) => quant { out f1(x) + 2; }
+f3 :: (x: quant) => quant { out f2(x) + 3; }
+f4 :: (x: quant) => quant { out f3(x) + 4; }
+f5 :: (x: quant) => quant { out f4(x) + 5; }
+
+apex :: () => quant {
+    out f5(27);
+}

@@ -1,0 +1,7 @@
+add :: (a: quant, b: quant) => quant {
+    out a + b;
+}
+
+test :: "addition_matches_42" {
+    guard(add(20, 22) == 42, "expected 42");
+}

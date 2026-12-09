@@ -66,3 +66,39 @@ fn module_qualified_runtime_calls_work() {
     "#;
     assert!(run_src(src).expect("module-qualified runtime calls") >= 10);
 }
+
+#[test]
+fn with_cap_loop_break_and_continue_scrub_without_leaks() {
+    let src = r#"
+        apex :: () => quant {
+            acc :~ 0;
+            i :~ 0;
+            while i < 5 {
+                i = i + 1;
+                with @FsCap as _fs {
+                    if i == 2 { continue; }
+                    if i == 4 { break; }
+                    acc = acc + i;
+                }
+            }
+            with @NetworkCap as _net {
+                scan k in 0..4 {
+                    with @ProcessCap as _proc {
+                        if k == 1 { continue; }
+                        if k == 2 { break; }
+                        acc = acc + 10;
+                    }
+                }
+                guard(tears() == 1, "outer @NetworkCap must stay live after inner loop break");
+            }
+            guard(tears() == 0, "all with-caps must be scrubbed on break/continue/exit");
+            out acc;
+        }
+    "#;
+    // while: i=1 (+1), i=2 (continue), i=3 (+3), i=4 (break) => 4; scan: k=0 (+10), k=1 (continue), k=2 (break) => 10; total = 14
+    assert_eq!(
+        run_src(src).expect("with_cap break/continue should scrub cleanly"),
+        14
+    );
+}
+

@@ -1,0 +1,13 @@
+test :: "fs_json_crypto_integration" {
+    with @FsCap as fs {
+        _ := fs_write(fs, "t3_17_payload.json", "{\"msg\":\"abc\"}");
+        raw := fs_read(fs, "t3_17_payload.json");
+        obj := json_parse(raw);
+        s := json_stringify(obj);
+        guard(str_contains(s, "abc"), "json roundtrip failed");
+        h := crypto_sha256("abc");
+        guard(h == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "sha256 mismatch");
+        _ := fs_remove(fs, "t3_17_payload.json");
+    }
+    guard(tears() == 0, "leaks detected");
+}

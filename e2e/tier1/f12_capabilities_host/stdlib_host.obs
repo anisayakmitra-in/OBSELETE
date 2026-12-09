@@ -1,0 +1,14 @@
+apex :: () => quant {
+    digest := crypto_sha256("abc");
+    guard(digest == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", "sha256 NIST vector failed");
+    t := time_now_ms();
+    guard(t > 0, "time_now_ms non-positive");
+    obj := json_parse("{\"k\":\"v\",\"n\":42}");
+    s := json_stringify(obj);
+    guard(str_contains(s, "42"), "json roundtrip missing 42");
+    secret := 98765;
+    zeroed := secret >> scrub;
+    guard(zeroed == 0, "scrub did not zero");
+    guard(tears() == 0, "leaks detected");
+    out 42;
+}

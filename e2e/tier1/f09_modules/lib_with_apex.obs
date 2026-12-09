@@ -1,0 +1,8 @@
+good_helper :: () => quant {
+    out 42;
+}
+
+apex :: () => quant {
+    moros("imported apex must never auto-execute");
+    out 99;
+}

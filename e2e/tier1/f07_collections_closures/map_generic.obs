@@ -1,0 +1,15 @@
+apex :: () => quant {
+    m :~ map_new();
+    map_insert(m, "alpha", 40);
+    map_insert(m, "beta", 2);
+    guard(map_contains(m, "alpha"), "missing key");
+    a := match map_get(m, "alpha") {
+        Option::Some(v) => v,
+        Option::None => 0,
+    };
+    b := match map_get(m, "beta") {
+        Option::Some(v) => v,
+        Option::None => 0,
+    };
+    out a + b;
+}

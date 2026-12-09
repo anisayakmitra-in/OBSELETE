@@ -1,0 +1,4 @@
+/// Computes the weighted telemetry score for Etas IDE.
+compute_metric :: (base: quant, weight: quant) => quant {
+    out base * weight;
+}

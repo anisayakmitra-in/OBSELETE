@@ -1,11 +1,13 @@
 // vault/os.obs - Operating System Syscall & Capability Abstractions
 // Written in pure OBSELETE (.obs)
 
+/// Captures process ID and capability permission mask metadata.
 form OsContext {
     process_id: quant,
     permission_mask: quant,
 }
 
+/// Computes an aligned virtual page offset metric.
 compute_os_page_offset :: (virtual_addr: quant, page_size: quant) => quant {
     offset := virtual_addr % page_size;
     page_index := virtual_addr / page_size;
@@ -13,32 +15,72 @@ compute_os_page_offset :: (virtual_addr: quant, page_size: quant) => quant {
     out (adjusted * 31) + offset;
 }
 
+/// Consumes an affine `@FsCap` capability token via `scrub`.
 os_consume_cap :: (cap: @FsCap) => quant {
     zeroed := cap >> scrub;
     out zeroed;
 }
 
+/// Reads an OS boundary endpoint while consuming `@FsCap`.
 os_read_channel :: (path: strand, cap: @FsCap) => quant {
     channel := acheron(path);
-    entropy := nyx();
+    guard(str_len(channel) > 0, "OS channel resolution failed");
     sanitized := os_consume_cap(cap);
     out sanitized + 42;
+}
+
+/// Returns current working directory using `@ProcessCap` and scrubs the token.
+current_dir :: (cap: @ProcessCap) => strand {
+    cwd := os_cwd(cap);
+    _ := cap >> scrub;
+    out cwd;
+}
+
+/// Reads an environment variable using `@ProcessCap` and scrubs the token.
+read_env :: (cap: @ProcessCap, key: strand) => strand {
+    val := os_env(cap, key);
+    _ := cap >> scrub;
+    out val;
+}
+
+/// Reads CLI arguments using `@ProcessCap` and scrubs the token.
+cli_args :: (cap: @ProcessCap) => Vec<strand> {
+    args := os_args(cap);
+    _ := cap >> scrub;
+    out args;
+}
+
+/// Runs a host command using `@ProcessCap` and scrubs the token.
+run_cmd :: (cap: @ProcessCap, cmd: strand) => strand {
+    output := process_run(cap, cmd);
+    _ := cap >> scrub;
+    out output;
+}
+
+test :: "vault_os_process_cap" {
+    guard(compute_os_page_offset(65536, 4096) > 0, "Page offset failed");
+    with @ProcessCap as proc {
+        cwd := current_dir(proc);
+        guard(str_len(cwd) > 0, "os_cwd returned empty path");
+    }
+    with @ProcessCap as proc_args {
+        args := cli_args(proc_args);
+        guard(vec_len(args) >= 0, "os_args invalid");
+    }
+    guard(leaks() == 0, "ProcessCap leak detected");
 }
 
 apex :: () => quant {
     page_metric := compute_os_page_offset(65536, 4096);
     guard(page_metric > 0, "Page metric computation failed");
 
-    marker := "os://kernel/v1";
-    channel := acheron(marker);
-    guard(marker != "", "Kernel channel marker cannot be empty");
+    with @ProcessCap as proc {
+        cwd := current_dir(proc);
+        guard(str_len(cwd) > 0, "Current working directory empty");
+    }
 
-    initial_cycles := cycles();
-    morbid();
-
-    reclaimed := reclaim();
-    active_leaks := leaks();
-    guard(active_leaks == 0, "No leaks allowed in OS kernel boundary");
-
-    out page_metric + reclaimed;
+    ctx := OsContext { process_id: 1, permission_mask: 7 };
+    guard(ctx.process_id == 1 && leaks() == 0, "No leaks allowed in OS kernel boundary");
+    _ := reclaim();
+    out 0;
 }

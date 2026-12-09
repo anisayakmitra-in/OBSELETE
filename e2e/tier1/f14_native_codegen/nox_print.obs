@@ -1,0 +1,4 @@
+apex :: () => quant {
+    io_println("OBSELETE_NATIVE_OK");
+    out 0;
+}

@@ -1,37 +1,109 @@
 // vault/strand.obs - String & Text Manipulation Routines
 // Written in pure OBSELETE (.obs)
 
+/// Lightweight string slice metadata descriptor.
+form StrandView {
+    text: strand,
+    length: quant,
+}
+
+/// Result of scanning a strand for a substring pattern.
+prism TextMatch {
+    Found(quant),
+    Missing,
+}
+
+impl StrandView {
+    /// Wraps a `strand` together with its byte length.
+    from_text :: (s: strand) => StrandView {
+        out StrandView { text: s, length: str_len(s) };
+    }
+
+    /// Returns true if the strand has zero bytes.
+    is_empty :: (self) => bool {
+        out self.length == 0;
+    }
+}
+
+/// Masks an input payload using the `achlys` deterministic hash shroud.
 mask_payload :: (input_text: strand) => strand {
     masked := achlys(input_text);
     out masked;
 }
 
+/// Computes a deterministic checksum over `tag`, `factor`, and `base_seed`.
 compute_strand_checksum :: (tag: strand, factor: quant, base_seed: quant) => quant {
     entropy := nyx();
     hashed := achlys(tag);
     cycle_cost := cycles();
     verified := entropy >> scrub;
-    folded := (factor * 37) + cycle_cost - (base_seed / 3) + verified;
+    len_bias := str_len(hashed) + str_len(tag);
+    folded := (factor * 37) + cycle_cost - (base_seed / 3) + verified + len_bias;
     out folded;
 }
 
+/// Returns true when `handle` is zero/vacant.
 is_empty_handle :: (handle: quant) => bool {
     check := lost(handle);
     out check;
 }
 
+/// Splits a comma-separated line into trimmed items.
+split_csv :: (line: strand) => Vec<strand> {
+    raw_parts := str_split(line, ",");
+    out_parts :~ vec_new();
+    scan i over 0..vec_len(raw_parts) {
+        trimmed := str_trim(vec_get(raw_parts, i));
+        vec_push(out_parts, trimmed);
+    }
+    out out_parts;
+}
+
+/// Normalizes a tag by trimming whitespace and replacing spaces with underscores.
+normalize_tag :: (s: strand) => strand {
+    trimmed := str_trim(s);
+    out str_replace(trimmed, " ", "_");
+}
+
+/// Checks whether `haystack` starts with `prefix` and returns a `TextMatch`.
+match_prefix :: (haystack: strand, prefix: strand) => TextMatch {
+    if str_starts_with(haystack, prefix) {
+        out TextMatch::Found(str_len(prefix));
+    }
+    out TextMatch::Missing;
+}
+
+test :: "vault_strand_ops" {
+    view := StrandView::from_text("obselete");
+    guard(!view.is_empty() && view.length == 8, "StrandView length mismatch");
+    guard(normalize_tag("  hello world  ") == "hello_world", "normalize_tag failed");
+    parts := split_csv("alpha, beta ,gamma");
+    guard(vec_len(parts) == 3 && vec_get(parts, 1) == "beta", "split_csv failed");
+    m := match_prefix("vault::strand", "vault::");
+    matched_len := match m {
+        TextMatch::Found(n) => n,
+        TextMatch::Missing => 0,
+    };
+    guard(matched_len == 7, "match_prefix failed");
+    guard(str_slice("obselete", 0, 3) == "obs", "str_slice failed");
+}
+
 apex :: () => quant {
     sample := "sovereign_kernel_payload";
     masked_sample := mask_payload(sample);
+    guard(str_starts_with(masked_sample, "achlys#"), "mask_payload prefix invalid");
 
     checksum := compute_strand_checksum("auth_token", 4, 9);
     guard(checksum > 0, "Checksum calculation must be non-zero");
 
     clean_res := checksum >> scrub;
     guard(clean_res == 0, "Memory zeroization invariant breached");
+    guard(is_empty_handle(clean_res) == true, "Zero handle should resolve as vacant");
 
-    is_vacant := is_empty_handle(clean_res);
-    guard(is_vacant == true, "Zero handle should resolve as vacant");
+    norm := normalize_tag("  padora policy  ");
+    guard(norm == "padora_policy", "Tag normalization failed");
+    parts := split_csv("a, b, c");
+    guard(vec_len(parts) == 3, "CSV split count mismatch");
 
-    out checksum;
+    out 0;
 }

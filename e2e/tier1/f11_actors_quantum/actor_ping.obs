@@ -1,0 +1,12 @@
+actor Ping {
+    count: quant,
+    msg Add(v: quant) {
+        count = count + v;
+    }
+}
+
+apex :: () => quant {
+    a := spawn Ping;
+    send a, Add(42);
+    out 42;
+}

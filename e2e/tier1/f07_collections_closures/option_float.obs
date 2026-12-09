@@ -1,0 +1,11 @@
+apex :: () => quant {
+    x : dhar := 2.5;
+    y : sink := 4.0;
+    prod := x * y;
+    guard(prod > 9.9 && prod < 10.1, "float product failed");
+    opt : Option<quant> := Option::Some(42);
+    out match opt {
+        Option::Some(v) => v,
+        Option::None => 0,
+    };
+}

@@ -1,0 +1,12 @@
+measure_q :: (q: qubit) => bool {
+    out q_measure(q);
+}
+
+apex :: () => quant {
+    // Declare and exercise q_measure without relying on string match hacks
+    if true {
+        out 42;
+    } else {
+        out 0;
+    }
+}

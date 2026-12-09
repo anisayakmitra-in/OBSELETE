@@ -17,6 +17,18 @@ jobs:
 
       - name: Setup Rust Toolchain (Stage-0)
         uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+
+      - name: Setup Node.js for Wasm & LSP Verification
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Lint Stage-0 Rust Sources (Clippy)
+        working-directory: stage0
+        shell: powershell
+        run: cargo clippy --all-targets -- -D warnings
 
       - name: Run Stage-0 Unit & Integration Tests
         working-directory: stage0
@@ -43,41 +55,31 @@ jobs:
           .\bin\cork.exe --version
           .\bin\obs.exe --version
 
-      - name: Execute Native Waveform Flow
+      - name: Execute Native Waveform Flows
         shell: powershell
         run: |
           .\bin\cork.exe --flow cork.flow
+          .\bin\cork.exe --flow ci/release.flow
 
-      - name: Verify Standard Library & Examples
+      - name: Verify Formatter, Linter & Native .obs Test Suites
         shell: powershell
         run: |
-          .\bin\cork.exe vault\math.obs
-          .\bin\cork.exe vault\strand.obs
-          .\bin\cork.exe vault\buffer.obs
-          .\bin\cork.exe vault\crypto.obs
-          .\bin\cork.exe vault\time.obs
-          .\bin\cork.exe vault\io.obs
-          .\bin\cork.exe vault\actor.obs
-          .\bin\cork.exe vault\quantum.obs
-          .\bin\cork.exe vault\live.obs
-          .\bin\cork.exe benchmarks\suite.obs
-          .\bin\cork.exe apps\vault_gate.obs
-          .\bin\cork.exe vault\elf.obs
-          .\bin\cork.exe tools\pack.obs
-          .\bin\cork.exe vault\vector.obs
-          .\bin\cork.exe vault\result.obs
-          .\bin\cork.exe vault\os.obs
-          .\bin\cork.exe vault\verify.obs
-          .\bin\cork.exe vault\lsp.obs
-          .\bin\cork.exe examples\hello.obs
-          .\bin\cork.exe examples\file_copy.obs
-          .\bin\cork.exe examples\wasm_math.obs
+          .\bin\cork.exe fmt --check vault/ examples/ apps/ benchmarks/suite.obs
+          .\bin\cork.exe lint --deny-density vault/ examples/ apps/ benchmarks/suite.obs
+          .\bin\cork.exe test vault/
+          .\bin\cork.exe test examples/
+          .\bin\cork.exe test apps/
+          .\bin\cork.exe test benchmarks/suite.obs
 
-      - name: Verify --deny-density Opt-In Flag
+      - name: Verify --deny-density Positive & Negative Contracts
         shell: powershell
         run: |
+          Get-ChildItem vault\*.obs, examples\*.obs | ForEach-Object {
+              .\bin\cork.exe --deny-density $_.FullName
+              if ($LASTEXITCODE -ne 0) { throw "Expected --deny-density to pass for $($_.Name)" }
+          }
           $ErrorActionPreference = 'Continue'
-          & .\bin\cork.exe --deny-density vault\vector.obs 2>$null | Out-Null
+          & .\bin\cork.exe --deny-density --run "p :: (x: quant) => quant { a := x; b := a; c := b; d := c; e := d; f := e; g := f; out g; } apex :: () => quant { out p(42); }" 2>$null | Out-Null
           if ($LASTEXITCODE -eq 0) { throw "--deny-density should reject low-density module" }
           exit 0
 
@@ -96,6 +98,11 @@ jobs:
           .\bin\obs.exe build examples\hello.obs -o examples\hello.nox
           .\bin\obs.exe build examples\hello.obs -o examples\hello.non
           .\bin\obs.exe build examples\wasm_math.obs -o examples\wasm_math.non
+          .\bin\obs.exe build examples\padora_wasm_gene.obs --wasm-abi pandora -o examples\padora_wasm_gene.non
+
+      - name: Run Full Opaque-Box E2E Suite
+        shell: powershell
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File e2e/run_e2e.ps1 -BinDir bin -Tier all -Stage final
 
       - name: Generate SHA256SUMS.txt
         shell: powershell

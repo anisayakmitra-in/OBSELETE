@@ -1,0 +1,86 @@
+{
+  "timeout_ms": 5000,
+  "steps": [
+    {
+      "action": "request",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "processId": null,
+        "rootUri": "{WORKDIR_URI}",
+        "capabilities": {}
+      },
+      "assert": {
+        "has_paths": [
+          "capabilities.completionProvider",
+          "capabilities.documentFormattingProvider"
+        ]
+      }
+    },
+    {
+      "action": "notify",
+      "method": "initialized",
+      "params": {}
+    },
+    {
+      "action": "notify",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:messy.obs}",
+          "languageId": "obselete",
+          "version": 1,
+          "text": "{FILE_TEXT:messy.obs}"
+        }
+      }
+    },
+    {
+      "action": "request",
+      "id": 2,
+      "method": "textDocument/completion",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:messy.obs}"
+        },
+        "position": {
+          "line": 2,
+          "character": 4
+        }
+      },
+      "assert": {
+        "min_array_len": 3
+      }
+    },
+    {
+      "action": "request",
+      "id": 3,
+      "method": "textDocument/formatting",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:messy.obs}"
+        },
+        "options": {
+          "tabSize": 4,
+          "insertSpaces": true
+        }
+      },
+      "assert": {
+        "min_array_len": 1,
+        "equals_file": "formatted.obs"
+      }
+    },
+    {
+      "action": "request",
+      "id": 4,
+      "method": "shutdown",
+      "params": null,
+      "assert": {
+        "result_is_null": true
+      }
+    },
+    {
+      "action": "exit",
+      "expect_exit": 0
+    }
+  ]
+}

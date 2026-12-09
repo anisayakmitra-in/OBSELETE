@@ -1,0 +1,3 @@
+apex :: () => bool {
+    out q_measure(42);
+}

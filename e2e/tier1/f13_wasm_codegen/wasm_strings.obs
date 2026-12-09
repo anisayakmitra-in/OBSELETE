@@ -1,0 +1,4 @@
+apex :: () => quant {
+    banner := "OBSELETE_WASM_MEM";
+    out 42;
+}

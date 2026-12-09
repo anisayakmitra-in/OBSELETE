@@ -1,0 +1,6 @@
+use "./diamond_b.obs";
+use "./diamond_c.obs";
+
+apex :: () => quant {
+    out diamond_b::from_b() + diamond_c::from_c();
+}

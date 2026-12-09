@@ -1,0 +1,11 @@
+leak_early :: (cap: @FsCap, flag: bool) => quant {
+    if flag {
+        out 1;
+    }
+    _ := cap >> scrub;
+    out 0;
+}
+
+apex :: () => quant {
+    out 0;
+}

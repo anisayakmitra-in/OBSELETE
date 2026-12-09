@@ -1,0 +1,69 @@
+// vault/map.obs - Key-Value Map Builders & Lookup Utilities
+// Written in pure OBSELETE (.obs)
+
+/// Counters summarizing map lookup activity.
+form MapMetrics {
+    entries: quant,
+    hits: quant,
+}
+
+/// Builds a `Map<strand, quant>` from parallel key and value vectors.
+map_from_pairs :: (keys: Vec<strand>, vals: Vec<quant>) => Map<strand, quant> {
+    n := vec_len(keys);
+    guard(n == vec_len(vals), "keys and vals length mismatch");
+    m :~ map_new();
+    scan i over 0..n {
+        map_insert(m, vec_get(keys, i), vec_get(vals, i));
+    }
+    out m;
+}
+
+/// Looks up `key` in `m`, returning `fallback` when absent.
+map_get_or :: (m: Map<strand, quant>, key: strand, fallback: quant) => quant {
+    out match map_get(m, key) {
+        Option::Some(v) => v,
+        Option::None => fallback,
+    };
+}
+
+/// Sums values in `m` across all keys in `keys`, returning `MapMetrics` via `map_sum_metrics`.
+map_sum_keys :: (m: Map<strand, quant>, keys: Vec<strand>) => quant {
+    total :~ 0;
+    scan i over 0..vec_len(keys) {
+        k := vec_get(keys, i);
+        total += map_get_or(m, k, 0);
+    }
+    out total;
+}
+
+/// Computes `MapMetrics` (entries present and hit count) across a key list.
+map_collect_metrics :: (m: Map<strand, quant>, keys: Vec<strand>) => MapMetrics {
+    hits :~ 0;
+    scan i over 0..vec_len(keys) {
+        if map_contains(m, vec_get(keys, i)) {
+            hits += 1;
+        }
+    }
+    out MapMetrics { entries: vec_len(keys), hits: hits };
+}
+
+test :: "vault_map_ops" {
+    keys :~ ["alpha", "beta", "gamma"];
+    vals :~ [10, 12, 20];
+    m := map_from_pairs(keys, vals);
+    guard(map_contains(m, "beta"), "map_contains failed");
+    guard(map_get_or(m, "beta", 0) == 12, "map_get_or hit failed");
+    guard(map_get_or(m, "missing", 99) == 99, "map_get_or fallback failed");
+    guard(map_sum_keys(m, keys) == 42, "map_sum_keys failed");
+    metrics := map_collect_metrics(m, ["alpha", "missing"]);
+    guard(metrics.entries == 2 && metrics.hits == 1, "map_collect_metrics failed");
+}
+
+apex :: () => quant {
+    m :~ Map::new();
+    m.insert("x", 20);
+    m.insert("y", 22);
+    guard(map_get_or(m, "x", 0) + map_get_or(m, "y", 0) == 42, "Map lookup sum mismatch");
+    guard(map_get_or(m, "z", -1) == -1, "Missing key fallback mismatch");
+    out 0;
+}

@@ -1,0 +1,5 @@
+apex :: () => quant {
+    not_an_actor := 123;
+    send not_an_actor, 42;
+    out 0;
+}

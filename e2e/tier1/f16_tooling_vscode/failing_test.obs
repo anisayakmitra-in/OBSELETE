@@ -1,0 +1,7 @@
+test :: "passing_case" {
+    guard(1 + 1 == 2, "ok");
+}
+
+test :: "deliberate_fail_case" {
+    guard(1 + 1 == 99, "expected deliberate failure");
+}

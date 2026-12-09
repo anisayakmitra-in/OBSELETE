@@ -1,0 +1,12 @@
+flow project_ci_fail {
+    step fmt_check {
+        action: "cork fmt --check lib.obs"
+    }
+    step failing_tests {
+        action: "cork test lib_fail_test.obs"
+    }
+    step unreachable_build {
+        src: "lib.obs"
+        target: "should_not_exist.nox"
+    }
+}

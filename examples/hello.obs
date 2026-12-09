@@ -1,5 +1,4 @@
 // examples/hello.obs - Minimal OBSELETE program compiling to .nox and .non
-
 apex :: () => quant {
     out 42;
 }

@@ -1,0 +1,11 @@
+apex :: () => quant {
+    max_i64 := 9223372036854775807;
+    min_i64 := -9223372036854775808;
+    guard(max_i64 > 0 && min_i64 < 0, "i64 extremes failed");
+    hex_v := 0x7fff_ffff;
+    bin_v := 0b1010;
+    oct_v := 0o77;
+    guard(hex_v == 2147483647, "hex failed");
+    guard(bin_v == 10 && oct_v == 63, "bin/oct failed");
+    out 42;
+}

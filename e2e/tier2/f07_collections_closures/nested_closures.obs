@@ -1,0 +1,8 @@
+make_adder :: (k: quant) => fn(quant) => quant {
+    out |x: quant| => quant { out x + k; };
+}
+
+apex :: () => quant {
+    add40 := make_adder(40);
+    out add40(2);
+}

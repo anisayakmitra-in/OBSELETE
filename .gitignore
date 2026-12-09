@@ -1,8 +1,10 @@
 target/
 **/target/
-bin/
+/bin/
 *.wasm
 *.non
 *.nox
 *.vsix
 SHA256SUMS.txt
+.agents/
+e2e/.tmp/

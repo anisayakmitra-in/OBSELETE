@@ -1,0 +1,5 @@
+apex :: () => quant {
+    arr :~ [10, 20, 30];
+    arr[1] = 32;
+    out arr[0] + arr[1];
+}

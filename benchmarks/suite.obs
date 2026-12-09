@@ -1,41 +1,88 @@
-// benchmarks/suite.obs - Instruction Cycles & Memory Benchmark Suite
-// Written in pure OBSELETE (.obs)
+// benchmarks/suite.obs - Multi-Subsystem Performance Benchmark Suite
+// Exercises spin loops, Vec<quant>, Map<strand, quant>, SHA-256, JSON, and wall clock.
 
-form BenchNode {
-    id: quant,
-    cycle_cost: quant,
+/// Computes iterative Fibonacci modulo 1_000_000_007 for `n` steps via `spin`.
+bench_fib_spin :: (n: quant) => quant {
+    a :~ 0;
+    b :~ 1;
+    i :~ 0;
+    spin i < n {
+        nxt := (a + b) % 1000000007;
+        a = b;
+        b = nxt;
+        i += 1;
+    }
+    out a;
 }
 
-bench_poly_hash :: (seed: quant, factor: quant) => quant {
-    p1 := (seed * 31 + factor) % 65537;
-    offset := (p1 / 17) - 13;
-    check := p1 > offset;
-    out p1 + offset;
+/// Allocates and sums `count` elements in a dynamic `Vec<quant>`.
+bench_vec_sum :: (count: quant) => quant {
+    v :~ Vec::new();
+    scan i over 0..count {
+        v.push((i * 7 + 3) % 97);
+    }
+    acc :~ 0;
+    scan j over 0..v.len() {
+        acc += v.get(j);
+    }
+    out acc;
 }
 
-bench_memory_scrub :: (sample_count: quant) => quant {
-    raw_entropy := nyx();
-    perturbed := chaos(raw_entropy);
-    zeroed := perturbed >> scrub;
-    out zeroed + sample_count;
+/// Inserts and looks up entries in a `Map<strand, quant>`.
+bench_map_roundtrip :: (rounds: quant) => quant {
+    m :~ Map::new();
+    hits :~ 0;
+    scan i over 0..rounds {
+        key := "k_" + str_from_int(i % 16);
+        m.insert(key, i + 1);
+        if m.contains(key) {
+            hits += 1;
+        }
+    }
+    out hits;
+}
+
+/// Benchmarks SHA-256 hashing and JSON serialization throughput.
+bench_crypto_json :: (iters: quant) => quant {
+    m :~ Map::new();
+    last_len :~ 0;
+    scan i over 0..iters {
+        digest := crypto_sha256("bench_payload_" + str_from_int(i));
+        m.insert("digest", digest);
+        encoded := json_stringify(m);
+        last_len = str_len(encoded);
+    }
+    out last_len;
+}
+
+test :: "bench_sanity" {
+    guard(bench_fib_spin(10) == 55, "Fibonacci benchmark sanity failed");
+    guard(bench_vec_sum(50) > 0, "Vector sum benchmark sanity failed");
+    guard(bench_map_roundtrip(20) == 20, "Map roundtrip benchmark sanity failed");
+    guard(bench_crypto_json(5) > 64, "Crypto/JSON benchmark sanity failed");
 }
 
 apex :: () => quant {
-    t0 := cycles();
-    hash_result := bench_poly_hash(12345, 997);
-    guard(hash_result > 0, "Poly hash benchmark failure");
+    wall_t0 := time_now_ms();
+    c0 := cycles();
 
-    scrub_result := bench_memory_scrub(3);
-    guard(scrub_result == 3, "Memory scrub benchmark failed");
+    fib := bench_fib_spin(40);
+    guard(fib > 0, "Fibonacci spin benchmark failed");
 
-    t1 := cycles();
-    duration := t1 - t0;
-    guard(duration >= 0, "Duration cannot be negative");
+    vsum := bench_vec_sum(1000);
+    guard(vsum > 0, "Vec<quant> 1000-element benchmark failed");
 
-    residual_leaks := leaks();
-    guard(residual_leaks == 0, "Residual leaks detected");
+    mhits := bench_map_roundtrip(200);
+    guard(mhits == 200, "Map<strand, quant> lookup benchmark failed");
 
-    morbid();
-    reclaimed := reclaim();
-    out (hash_result % 256) + reclaimed + duration;
+    jlen := bench_crypto_json(40);
+    guard(jlen > 64, "SHA-256 + JSON benchmark failed");
+
+    wall_t1 := time_now_ms();
+    elapsed_cycles := cycles() - c0;
+    guard(wall_t1 >= wall_t0 && elapsed_cycles >= 0, "Monotonic clock/cycle invariant failed");
+    guard(leaks() == 0, "Memory leak detected in benchmark suite");
+
+    _ := reclaim();
+    out 0;
 }

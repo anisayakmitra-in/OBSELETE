@@ -1,0 +1,4 @@
+apex :: () => quant {
+    data := fs_read("secret.txt");
+    out 0;
+}

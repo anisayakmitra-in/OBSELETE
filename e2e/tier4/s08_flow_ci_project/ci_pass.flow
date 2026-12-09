@@ -1,0 +1,22 @@
+flow project_ci {
+    step fmt_check {
+        action: "cork fmt --check lib.obs"
+    }
+    step static_check {
+        action: "cork check --json lib.obs"
+    }
+    step lint_check {
+        action: "cork lint lib.obs"
+    }
+    step unit_tests {
+        action: "cork test lib.obs"
+    }
+    step build_wasm {
+        src: "lib.obs"
+        target: "dist.non"
+    }
+    step build_native {
+        src: "lib.obs"
+        target: "dist.nox"
+    }
+}

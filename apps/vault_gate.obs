@@ -1,6 +1,5 @@
 // apps/vault_gate.obs - Zero-Trust Security Gate Application
 // Written in pure OBSELETE (.obs)
-
 form GateTicket {
     ticket_id: quant,
     security_clearance: quant,
@@ -8,6 +7,7 @@ form GateTicket {
 
 derive_security_token :: (subject: strand, clearance: quant) => quant {
     raw_shroud := achlys(subject);
+    guard(str_len(raw_shroud) > 0, "Shroud derivation failed");
     entropy := nyx();
     perturbed := chaos(entropy);
     token_hash := (entropy * 47) + (clearance * 29) + (perturbed % 512);

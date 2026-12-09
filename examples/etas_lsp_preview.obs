@@ -1,0 +1,52 @@
+// examples/etas_lsp_preview.obs - Etas IDE LSP Framing & Symbol Index Preview
+// Demonstrates multi-module vault usage for IDE diagnostics, framing, and indexing.
+use vault::lsp;
+use vault::strand;
+use vault::vector;
+
+/// Lightweight symbol entry indexed by Etas IDE.
+form EtasSymbol {
+    name: strand,
+    line: quant,
+    kind_code: quant,
+}
+
+impl EtasSymbol {
+    /// Creates an indexed symbol record.
+    create :: (name: strand, line: quant, kind_code: quant) => EtasSymbol {
+        out EtasSymbol { name: name, line: line, kind_code: kind_code };
+    }
+
+    /// Formats a compact JSON summary snippet for hover/symbol preview.
+    to_label :: (self) => strand {
+        out self.name + "@" + str_from_int(self.line);
+    }
+}
+
+/// Builds a JSON-RPC 2.0 notification frame for an indexed symbol count.
+build_etas_notification :: (symbols: Vec<strand>) => strand {
+    count := vec_len(symbols);
+    body := "{\"jsonrpc\":\"2.0\",\"method\":\"etas/symbols\",\"count\":" + str_from_int(count) + "}";
+    out lsp::format_rpc_frame(body);
+}
+
+test :: "etas_lsp_frame" {
+    sym := EtasSymbol::create("compute_metric", 12, 12);
+    guard(sym.to_label() == "compute_metric@12", "EtasSymbol label mismatch");
+    syms :~ strand::split_csv("apex, compute_metric, verify_cap");
+    frame := build_etas_notification(syms);
+    guard(str_starts_with(frame, "Content-Length:"), "Missing Content-Length header");
+    guard(str_contains(frame, "\"count\":3"), "Symbol count mismatch in frame");
+}
+
+apex :: () => quant {
+    syms :~ strand::split_csv("apex, validate_policy, scrub_cap");
+    guard(vec_len(syms) == 3, "Expected 3 indexed symbols");
+    frame := build_etas_notification(syms);
+    guard(lsp::verify_lsp_header(str_len(frame)), "LSP frame size validation failed");
+
+    sev := lsp::severity_code(lsp::LspSeverity::Error);
+    diag := lsp::encode_lsp_diagnostic(4, 10, sev);
+    guard(diag > 0 && vector::vec_in_bounds(vec_len(syms), 2), "Bounds or diag check failed");
+    out 0;
+}

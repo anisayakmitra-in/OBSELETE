@@ -1,0 +1,27 @@
+form Point {
+    x: quant,
+    y: quant,
+}
+
+sum_valid :: (items: Vec<Result<Point, strand>>) => Result<quant, strand> {
+    acc :~ 0;
+    scan i over 0..vec_len(items) {
+        r := vec_get(items, i);
+        p := r?;
+        acc += p.x + p.y;
+    }
+    out Result::Ok(acc);
+}
+
+apex :: () => quant {
+    items :~ vec_new();
+    vec_push(items, Result::Ok(Point { x: 10, y: 12 }));
+    vec_push(items, Result::Ok(Point { x: 8, y: 12 }));
+    extract := |res: Result<quant, strand>| => quant {
+        out match res {
+            Result::Ok(v) => v,
+            Result::Err(_) => 0,
+        };
+    };
+    out extract(sum_valid(items));
+}

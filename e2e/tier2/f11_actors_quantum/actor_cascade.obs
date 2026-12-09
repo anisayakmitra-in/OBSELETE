@@ -1,0 +1,22 @@
+actor Leaf {
+    total: quant,
+    msg Record(v: quant) {
+        total = total + v;
+        io_println("leaf:" + str_from_int(total));
+    }
+}
+
+actor Relay {
+    done: quant,
+    msg Forward(v: quant) {
+        l := spawn Leaf;
+        send l, Record(v * 2);
+        done = 1;
+    }
+}
+
+apex :: () => quant {
+    r := spawn Relay;
+    send r, Forward(21);
+    out 42;
+}

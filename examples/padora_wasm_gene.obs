@@ -1,0 +1,44 @@
+// examples/padora_wasm_gene.obs - Padora Zero-Import WebAssembly Gene (--wasm-abi pandora)
+// Compiles cleanly under `obs build examples/padora_wasm_gene.obs --wasm-abi pandora -o gene.non`
+// and runs standalone via `cork examples/padora_wasm_gene.obs`.
+
+/// Verdict produced by the Padora sandboxed gene entrypoint.
+prism GeneOutcome {
+    Allow(quant),
+    Deny(quant),
+}
+
+/// Evaluates raw payload byte length into a `GeneOutcome`.
+evaluate_gene :: (len: quant) => GeneOutcome {
+    if len == 0 {
+        out GeneOutcome::Deny(400);
+    }
+    if len > 256 {
+        out GeneOutcome::Deny(413);
+    }
+    out GeneOutcome::Allow(200);
+}
+
+/// Pandora Wasm ABI entrypoint exported as `(ptr, len) -> (ptr << 32 | len)`.
+pandora_entry :: (input: strand) => strand {
+    verdict := evaluate_gene(str_len(input));
+    out match verdict {
+        GeneOutcome::Allow(_) => "{\"ok\":true,\"status\":\"allow\",\"code\":200}",
+        GeneOutcome::Deny(code) => if code == 413 {
+            "{\"ok\":false,\"status\":\"deny\",\"code\":413}"
+        } else {
+            "{\"ok\":false,\"status\":\"deny\",\"code\":400}"
+        },
+    };
+}
+
+test :: "padora_gene_eval" {
+    r_ok := pandora_entry("{\"cmd\":\"eval\"}");
+    guard(str_contains(r_ok, "\"allow\"") && str_contains(r_ok, "200"), "Allow gene output mismatch");
+    r_empty := pandora_entry("");
+    guard(str_contains(r_empty, "400"), "Empty payload gene output mismatch");
+}
+
+apex :: () => quant {
+    out 0;
+}

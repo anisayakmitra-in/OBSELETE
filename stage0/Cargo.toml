@@ -5,10 +5,10 @@ edition = "2024"
 
 [[bin]]
 name = "cork"
-path = "src/main.rs"
+path = "src/bin/cork.rs"
 
 [[bin]]
 name = "obs"
-path = "src/main.rs"
+path = "src/bin/obs.rs"
 
 [dependencies]

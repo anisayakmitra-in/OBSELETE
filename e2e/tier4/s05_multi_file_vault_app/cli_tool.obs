@@ -1,0 +1,32 @@
+use vault::math;
+use vault::strand;
+use vault::vector;
+use vault::map;
+use vault::result;
+use vault::json;
+
+transform_values :: (nums: Vec<quant>) => quant {
+    acc :~ 0;
+    scan i over 0..vec_len(nums) {
+        acc += math::abs_val(vec_get(nums, i));
+    }
+    out acc;
+}
+
+apex :: () => quant {
+    with @ProcessCap as proc {
+        args := os_args(proc);
+        guard(vec_len(args) >= 0, "os_args accessible");
+    }
+    items :~ vec_new();
+    vec_push(items, -10);
+    vec_push(items, 12);
+    vec_push(items, -20);
+    total := transform_values(items);
+    m :~ map_new();
+    map_insert(m, "total", total);
+    out_json := json_stringify(m);
+    io_println(out_json);
+    guard(str_contains(out_json, "42"), "CLI tool JSON missing 42");
+    out total;
+}

@@ -1,0 +1,335 @@
+[
+  {
+    "id": "T4-01",
+    "tier": 4,
+    "feature": "F2+F6+F8+F9+F12",
+    "min_stage": "M3",
+    "name": "Padora-style capability-governed multi-file pipeline app",
+    "runner": "cli",
+    "tool": "cork",
+    "copy_dir": "e2e/tier4/s01_padora_cap_app",
+    "fixture": "e2e/tier4/s01_padora_cap_app/app.flow",
+    "args": [
+      "--flow",
+      "{FIXTURE}"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "[SUCCESS]",
+      "Int(42)"
+    ],
+    "file_exists": [
+      "{TMP}/audit_report.json"
+    ]
+  },
+  {
+    "id": "T4-02",
+    "tier": 4,
+    "feature": "F6+F13",
+    "min_stage": "M4",
+    "name": "Padora-style sandboxed zero-import Wasm gene (--wasm-abi pandora)",
+    "runner": "wasm",
+    "fixture": "e2e/tier4/s02_padora_wasm_gene/gene.obs",
+    "extra_build_args": [
+      "--wasm-abi",
+      "pandora"
+    ],
+    "wasm_abi": "pandora",
+    "wasm_invocations": [
+      {
+        "wasm_input": "{\"cmd\":\"eval\"}",
+        "expect_imports": 0,
+        "expect_output_json": true,
+        "output_contains": [
+          "allow",
+          "200"
+        ]
+      },
+      {
+        "wasm_input": "",
+        "expect_imports": 0,
+        "expect_output_json": true,
+        "output_contains": [
+          "deny",
+          "400"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T4-03",
+    "tier": 4,
+    "feature": "F3+F9+F15+F16",
+    "min_stage": "M5",
+    "name": "Etas-style IDE multi-file LSP editing session",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier4/s03_etas_lsp_session",
+    "script": "e2e/tier4/s03_etas_lsp_session/session.json"
+  },
+  {
+    "id": "T4-04",
+    "tier": 4,
+    "feature": "F4+F10+F11",
+    "min_stage": "M3",
+    "name": "Etas-style stateful time-travel L.I.V.E. debugging session",
+    "runner": "live",
+    "stdin_lines": [
+      "form Counter { val: quant, }",
+      "acc :~ 10;",
+      "bump :: (d: quant) => quant { out acc + d; }",
+      "acc = bump(12); acc",
+      "acc = bump(20); acc",
+      ":timeline",
+      ":rewind",
+      "acc",
+      ":step_back",
+      ":step_back",
+      "acc",
+      "q_fn :: (q: qubit) => bool { out q_measure(q); }",
+      "q_fn",
+      ":exit"
+    ],
+    "expect_exit": 0,
+    "stdout_order": [
+      "Int(22)",
+      "Int(42)",
+      "[T:0]",
+      "[T:4]",
+      "TIME-TRAVEL REWOUND",
+      "Int(22)",
+      "TIME-TRAVEL REWOUND",
+      "TIME-TRAVEL REWOUND",
+      "Int(10)",
+      "Bool(true)",
+      "FnRef(\"q_fn\")"
+    ]
+  },
+  {
+    "id": "T4-05",
+    "tier": 4,
+    "feature": "F5+F7+F9+F12+F16+F17",
+    "min_stage": "M6",
+    "name": "Multi-module vault/ CLI tool passes fmt --check, lint, --deny-density, and executes",
+    "runner": "multi",
+    "copy_dir": "e2e/tier4/s05_multi_file_vault_app",
+    "steps": [
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "fmt",
+          "{TMP}/cli_tool.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "fmt",
+          "--check",
+          "{TMP}/cli_tool.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "lint",
+          "--json",
+          "{TMP}/cli_tool.obs"
+        ],
+        "expect_exit": 0,
+        "json_assert": {
+          "command": "lint",
+          "ok": true
+        }
+      },
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "env": {
+          "OBSELETE_VAULT": "{REPO}/vault"
+        },
+        "args": [
+          "--deny-density",
+          "{TMP}/cli_tool.obs",
+          "--",
+          "run"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "42",
+          "Int(42)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T4-06",
+    "tier": 4,
+    "feature": "F10+F11+F16",
+    "min_stage": "M5",
+    "name": "Concurrent actor worker pipeline guarded by cork test",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "test",
+          "--json",
+          "e2e/tier4/s06_actor_pipeline/workers.obs"
+        ],
+        "expect_exit": 0,
+        "json_assert": {
+          "command": "test",
+          "ok": true
+        }
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "e2e/tier4/s06_actor_pipeline/workers.obs"
+        ],
+        "expect_exit": 0,
+        "stdout_order": [
+          "routed:14",
+          "agg:14",
+          "agg:42",
+          "Int(42)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T4-07",
+    "tier": 4,
+    "feature": "F5+F14",
+    "min_stage": "M4",
+    "name": "Native Windows standalone .nox utility executes directly with stdout and exit 42",
+    "runner": "native_nox",
+    "fixture": "e2e/tier4/s07_native_nox_cli/utility.obs",
+    "expect_exit": 42,
+    "stdout_contains": [
+      "OBSELETE_NOX_UTILITY_READY"
+    ]
+  },
+  {
+    "id": "T4-08",
+    "tier": 4,
+    "feature": "F2+F3+F13+F14+F16",
+    "min_stage": "M5",
+    "name": "Full project .flow CI orchestration green pass and fail-fast abort",
+    "runner": "multi",
+    "copy_dir": "e2e/tier4/s08_flow_ci_project",
+    "steps": [
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "fmt",
+          "{TMP}/lib.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "--flow",
+          "{TMP}/ci_pass.flow"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "[SUCCESS]"
+        ],
+        "file_is_wasm": [
+          "{TMP}/dist.non"
+        ],
+        "file_is_pe": [
+          "{TMP}/dist.nox"
+        ]
+      },
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "--flow",
+          "{TMP}/ci_fail.flow"
+        ],
+        "expect_exit_nonzero": true,
+        "file_not_exists": [
+          "{TMP}/should_not_exist.nox"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T4-09",
+    "tier": 4,
+    "feature": "F12",
+    "min_stage": "M3",
+    "name": "Security and localhost HTTP telemetry collector with SHA-256, scrub, and FS audit",
+    "runner": "tcp_localhost",
+    "fixture": "e2e/tier4/s09_crypto_fs_audit/collector.obs",
+    "http_mode": true,
+    "http_response_body": "{\"node\":\"edge-01\",\"metric\":42}",
+    "expect_exit": 0,
+    "stdout_contains": [
+      "digest:",
+      "Int(42)"
+    ],
+    "file_contains": [
+      {
+        "path": "{TMP}/telemetry_audit.json",
+        "contains": "edge-01"
+      },
+      {
+        "path": "{TMP}/telemetry_audit.json",
+        "contains": "42"
+      }
+    ]
+  },
+  {
+    "id": "T4-10",
+    "tier": 4,
+    "feature": "F13+F14+F17+F18",
+    "min_stage": "M6",
+    "name": "Self-hosted compiler.obs and cork.flow ecosystem parity (.non + .nox real execution)",
+    "runner": "multi",
+    "steps": [
+      {
+        "runner": "ps_check",
+        "check_type": "cork_flow_artifacts"
+      },
+      {
+        "runner": "cli",
+        "tool": "cork",
+        "args": [
+          "compiler.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "runner": "wasm",
+        "fixture": "compiler.obs",
+        "wasm_abi": "default",
+        "wasm_fn": "main",
+        "expect_nonzero": true
+      },
+      {
+        "runner": "native_nox",
+        "fixture": "compiler.obs",
+        "expect_exit_nonzero": true
+      }
+    ]
+  }
+]

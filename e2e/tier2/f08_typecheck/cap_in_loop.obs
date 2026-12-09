@@ -1,0 +1,10 @@
+apex :: () => quant {
+    with @FsCap as fs {
+        i :~ 0;
+        spin i < 2 {
+            _ := fs >> scrub;
+            i += 1;
+        }
+    }
+    out 0;
+}

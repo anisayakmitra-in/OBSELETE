@@ -1,0 +1,12 @@
+apex :: () => quant {
+    with @ProcessCap as proc {
+        v := os_env(proc, "OBS_TEST_VAR");
+        cwd := os_cwd(proc);
+        args := os_args(proc);
+        io_println(v);
+        guard(v == "hello", "os_env mismatch");
+        guard(str_len(cwd) > 0, "os_cwd empty");
+        guard(vec_len(args) >= 1, "os_args missing arg1");
+    }
+    out 42;
+}

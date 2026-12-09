@@ -1,0 +1,5 @@
+use "./cycle_b.obs";
+
+apex :: () => quant {
+    out 1;
+}

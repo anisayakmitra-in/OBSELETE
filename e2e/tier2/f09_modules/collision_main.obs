@@ -1,0 +1,6 @@
+use "./mod_a.obs" as ma;
+use "./mod_b.obs" as mb;
+
+apex :: () => quant {
+    out ma::foo() + mb::foo();
+}

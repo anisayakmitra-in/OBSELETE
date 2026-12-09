@@ -1,15 +1,22 @@
 {
   "name": "obselete-syntax",
   "displayName": "OBSELETE Language Support",
-  "description": "Syntax highlighting and language support for OBSELETE (.obs) and Waveform Orchestration (.flow)",
+  "description": "Syntax highlighting, snippets, formatting, and LSP support for OBSELETE (.obs) and Waveform Orchestration (.flow)",
   "version": "0.0.1",
   "publisher": "obselete-lang",
   "engines": {
     "vscode": "^1.75.0"
   },
   "categories": [
-    "Programming Languages"
+    "Programming Languages",
+    "Linters",
+    "Formatters"
   ],
+  "activationEvents": [
+    "onLanguage:obselete",
+    "onLanguage:flow"
+  ],
+  "main": "./extension.js",
   "contributes": {
     "languages": [
       {
@@ -35,6 +42,37 @@
         "language": "flow",
         "scopeName": "source.flow",
         "path": "./syntaxes/flow.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "obselete.lsp.restart",
+        "title": "OBSELETE: Restart Language Server"
+      },
+      {
+        "command": "obselete.fmt.file",
+        "title": "OBSELETE: Format Current File"
+      }
+    ],
+    "configuration": {
+      "title": "OBSELETE",
+      "properties": {
+        "obselete.lsp.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable the built-in OBSELETE language server (cork lsp)."
+        },
+        "obselete.lsp.path": {
+          "type": "string",
+          "default": "cork",
+          "description": "Path to the cork executable used to launch the languageServer (cork lsp)."
+        }
+      }
+    },
+    "snippets": [
+      {
+        "language": "obselete",
+        "path": "./snippets/obselete.json"
       }
     ]
   }

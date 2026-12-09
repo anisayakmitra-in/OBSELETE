@@ -1,0 +1,1673 @@
+[
+  {
+    "id": "T1-F01-01",
+    "tier": 1,
+    "feature": "F1",
+    "min_stage": "baseline",
+    "name": "cork --version and obs --version succeed",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "--version"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "OBSELETE",
+          "(cork)"
+        ]
+      },
+      {
+        "tool": "obs",
+        "args": [
+          "--version"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "OBSELETE",
+          "(obs)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T1-F01-02",
+    "tier": 1,
+    "feature": "F1",
+    "min_stage": "baseline",
+    "name": "cork --help and obs -h print usage",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "--help"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "--live",
+          "--flow",
+          "build",
+          "--version"
+        ]
+      },
+      {
+        "tool": "obs",
+        "args": [
+          "-h"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "--live",
+          "--flow",
+          "build",
+          "--version"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T1-F01-03",
+    "tier": 1,
+    "feature": "F1",
+    "min_stage": "M1",
+    "name": "Version parity 0.0.4 matches Cargo.toml",
+    "runner": "ps_check",
+    "check_type": "version_parity_cargo"
+  },
+  {
+    "id": "T1-F01-04",
+    "tier": 1,
+    "feature": "F1",
+    "min_stage": "M1",
+    "name": "Separate bin/cork.rs and bin/obs.rs build with 0 Cargo warnings",
+    "runner": "ps_check",
+    "check_type": "cargo_zero_warnings"
+  },
+  {
+    "id": "T1-F01-05",
+    "tier": 1,
+    "feature": "F1",
+    "min_stage": "M1",
+    "name": ".gitignore excludes .agents/ cleanly",
+    "runner": "ps_check",
+    "check_type": "gitignore_check"
+  },
+  {
+    "id": "T1-F02-01",
+    "tier": 1,
+    "feature": "F2",
+    "min_stage": "baseline",
+    "name": "Missing .flow file errors cleanly",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--flow",
+      "e2e/tier1/f02_flow/does_not_exist.flow"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "Error reading .flow file"
+    ]
+  },
+  {
+    "id": "T1-F02-02",
+    "tier": 1,
+    "feature": "F2",
+    "min_stage": "M1",
+    "name": "Sequential action execution runs commands in declaration order",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--flow",
+      "{FIXTURE}"
+    ],
+    "fixture": "e2e/tier1/f02_flow/seq.flow",
+    "expect_exit": 0,
+    "stdout_order": [
+      "Int(11)",
+      "Int(22)",
+      "[SUCCESS]"
+    ]
+  },
+  {
+    "id": "T1-F02-03",
+    "tier": 1,
+    "feature": "F2",
+    "min_stage": "M1",
+    "name": "Escaped quote unescaping executes nested inline code",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--flow",
+      "{FIXTURE}"
+    ],
+    "fixture": "e2e/tier1/f02_flow/quoted.flow",
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F02-04",
+    "tier": 1,
+    "feature": "F2",
+    "min_stage": "M1",
+    "name": "src and target step invokes obs build",
+    "runner": "cli",
+    "tool": "cork",
+    "copy_dir": "e2e/tier1/f02_flow",
+    "fixture": "e2e/tier1/f02_flow/build_step.flow",
+    "args": [
+      "--flow",
+      "{FIXTURE}"
+    ],
+    "expect_exit": 0,
+    "file_is_wasm": [
+      "{TMP}/out.non"
+    ]
+  },
+  {
+    "id": "T1-F02-05",
+    "tier": 1,
+    "feature": "F2",
+    "min_stage": "M1",
+    "name": "dry-run skips execution and non-zero step aborts fail-fast",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "copy_dir": "e2e/tier1/f02_flow",
+        "fixture": "e2e/tier1/f02_flow/fail_fast.flow",
+        "args": [
+          "--flow",
+          "{FIXTURE}",
+          "--dry-run"
+        ],
+        "expect_exit": 0,
+        "file_not_exists": [
+          "{TMP}/marker.non",
+          "{TMP}/after_fail.non"
+        ]
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "--flow",
+          "{TMP}/fail_fast.flow"
+        ],
+        "cwd": "{TMP}",
+        "expect_exit_nonzero": true,
+        "file_exists": [
+          "{TMP}/marker.non"
+        ],
+        "file_not_exists": [
+          "{TMP}/after_fail.non"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T1-F03-01",
+    "tier": 1,
+    "feature": "F3",
+    "min_stage": "baseline",
+    "name": "Invalid .obs exits non-zero with line and col",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f03_diagnostics/syntax_err.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "syntax_err.obs:2:10"
+    ]
+  },
+  {
+    "id": "T1-F03-02",
+    "tier": 1,
+    "feature": "F3",
+    "min_stage": "M1",
+    "name": "cork check --json emits structured diagnostics envelope",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "--json",
+          "e2e/tier1/f03_diagnostics/valid.obs"
+        ],
+        "expect_exit": 0,
+        "json_assert": {
+          "version": "0.0.4",
+          "command": "check",
+          "ok": true,
+          "min_diagnostics": 0,
+          "max_diagnostics": 0
+        }
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "--json",
+          "e2e/tier1/f03_diagnostics/type_err.obs"
+        ],
+        "expect_exit": 1,
+        "json_assert": {
+          "version": "0.0.4",
+          "command": "check",
+          "ok": false,
+          "min_diagnostics": 1,
+          "diagnostic_code_regex": "^OBS-E\\d{4}$",
+          "diagnostic_has_line_col": true
+        }
+      }
+    ]
+  },
+  {
+    "id": "T1-F03-03",
+    "tier": 1,
+    "feature": "F3",
+    "min_stage": "M1",
+    "name": "Human diagnostic renders OBS-Exxxx, file:line:col, snippet and caret",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier1/f03_diagnostics/type_err.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E",
+      "type_err.obs:",
+      "^"
+    ]
+  },
+  {
+    "id": "T1-F03-04",
+    "tier": 1,
+    "feature": "F3",
+    "min_stage": "M1",
+    "name": "Multi-error recovery reports at least 2 diagnostics in one pass",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "--json",
+      "e2e/tier1/f03_diagnostics/multi_err.obs"
+    ],
+    "expect_exit": 1,
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "check",
+      "ok": false,
+      "min_diagnostics": 2,
+      "diagnostic_lines": [
+        3,
+        7
+      ]
+    }
+  },
+  {
+    "id": "T1-F03-05",
+    "tier": 1,
+    "feature": "F3",
+    "min_stage": "M1",
+    "name": "cork ast --json and cork symbols --json expose program structure",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "ast",
+          "--json",
+          "e2e/tier1/f03_diagnostics/sample.obs"
+        ],
+        "expect_exit": 0,
+        "json_assert": {
+          "version": "0.0.4",
+          "command": "ast",
+          "ok": true,
+          "result_not_null": true,
+          "result_contains": [
+            "compute",
+            "Point"
+          ]
+        }
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "symbols",
+          "--json",
+          "e2e/tier1/f03_diagnostics/sample.obs"
+        ],
+        "expect_exit": 0,
+        "json_assert": {
+          "version": "0.0.4",
+          "command": "symbols",
+          "ok": true,
+          "result_not_null": true,
+          "result_contains": [
+            "compute",
+            "Point"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "T1-F04-01",
+    "tier": 1,
+    "feature": "F4",
+    "min_stage": "baseline",
+    "name": ":timeline and :exit in L.I.V.E.",
+    "runner": "live",
+    "stdin_lines": [
+      "apex :: () => quant { out 7; }",
+      ":timeline",
+      ":exit"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(7)",
+      "[T:0]"
+    ]
+  },
+  {
+    "id": "T1-F04-02",
+    "tier": 1,
+    "feature": "F4",
+    "min_stage": "M1",
+    "name": "Stateful bindings persist across L.I.V.E. turns",
+    "runner": "live",
+    "stdin_lines": [
+      "x := 40;",
+      "x + 2",
+      ":exit"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "42"
+    ]
+  },
+  {
+    "id": "T1-F04-03",
+    "tier": 1,
+    "feature": "F4",
+    "min_stage": "M1",
+    "name": "User-defined functions persist across L.I.V.E. turns",
+    "runner": "live",
+    "stdin_lines": [
+      "sq :: (n: quant) => quant { out n * n; }",
+      "sq(9)",
+      ":exit"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "81"
+    ]
+  },
+  {
+    "id": "T1-F04-04",
+    "tier": 1,
+    "feature": "F4",
+    "min_stage": "M1",
+    "name": ":rewind restores prior VM state",
+    "runner": "live",
+    "stdin_lines": [
+      "x :~ 10;",
+      "x",
+      "x = 99;",
+      "x",
+      ":rewind",
+      ":rewind",
+      "x",
+      ":exit"
+    ],
+    "expect_exit": 0,
+    "stdout_order": [
+      "Int(10)",
+      "Int(99)",
+      "Int(10)"
+    ]
+  },
+  {
+    "id": "T1-F04-05",
+    "tier": 1,
+    "feature": "F4",
+    "min_stage": "M1",
+    "name": "Real q_measure compiles and runs without string hack",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "e2e/tier1/f04_live/q_measure_valid.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "e2e/tier1/f04_live/q_measure_valid.obs"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "Int(42)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T1-F05-01",
+    "tier": 1,
+    "feature": "F5",
+    "min_stage": "baseline",
+    "name": "Arithmetic, comparisons, logic and single-arg pipe",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--run",
+      "inc :: (n: quant) => quant { out n + 1; } apex :: () => quant { out 41 >> inc; }"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F05-02",
+    "tier": 1,
+    "feature": "F5",
+    "min_stage": "M2",
+    "name": "spin loop with break and continue",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f05_loops_ops/spin_loop.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(16)"
+    ]
+  },
+  {
+    "id": "T1-F05-03",
+    "tier": 1,
+    "feature": "F5",
+    "min_stage": "M2",
+    "name": "scan x over a..b range iteration",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f05_loops_ops/scan_range.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(15)"
+    ]
+  },
+  {
+    "id": "T1-F05-04",
+    "tier": 1,
+    "feature": "F5",
+    "min_stage": "M2",
+    "name": "canon constants and axiom type aliases",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f05_loops_ops/canon_axiom.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F05-05",
+    "tier": 1,
+    "feature": "F5",
+    "min_stage": "M2",
+    "name": "Bitwise ops and pipe call arg precedence",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f05_loops_ops/bitwise_pipe.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F06-01",
+    "tier": 1,
+    "feature": "F6",
+    "min_stage": "M2",
+    "name": "form struct literal construction and field read",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f06_structs_adts/form_read.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F06-02",
+    "tier": 1,
+    "feature": "F6",
+    "min_stage": "M2",
+    "name": "Mutable form field assignment",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f06_structs_adts/form_mut.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F06-03",
+    "tier": 1,
+    "feature": "F6",
+    "min_stage": "M2",
+    "name": "impl methods and Type::fn associated functions",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f06_structs_adts/impl_methods.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F06-04",
+    "tier": 1,
+    "feature": "F6",
+    "min_stage": "M2",
+    "name": "prism tagged union with payloads and match destructuring",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f06_structs_adts/prism_match.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F06-05",
+    "tier": 1,
+    "feature": "F6",
+    "min_stage": "M2",
+    "name": "Question mark error propagation operator on Result",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f06_structs_adts/try_op.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F07-01",
+    "tier": 1,
+    "feature": "F7",
+    "min_stage": "M2",
+    "name": "Array literal indexing and element mutation",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f07_collections_closures/array_ops.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F07-02",
+    "tier": 1,
+    "feature": "F7",
+    "min_stage": "M2",
+    "name": "Vec<T> push, pop, and len operations",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f07_collections_closures/vec_generic.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F07-03",
+    "tier": 1,
+    "feature": "F7",
+    "min_stage": "M2",
+    "name": "Map<K, V> insert, get, and contains operations",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f07_collections_closures/map_generic.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F07-04",
+    "tier": 1,
+    "feature": "F7",
+    "min_stage": "M2",
+    "name": "Closures with environment capture and higher-order call",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f07_collections_closures/closure_capture.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F07-05",
+    "tier": 1,
+    "feature": "F7",
+    "min_stage": "M2",
+    "name": "Option<T> and dhar/single/sink float aliases",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f07_collections_closures/option_float.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F08-01",
+    "tier": 1,
+    "feature": "F8",
+    "min_stage": "baseline",
+    "name": "Linear unconsumed and use-after-move rejected",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "e2e/tier1/f08_typecheck/leaked_cap.obs"
+        ],
+        "expect_exit": 1,
+        "stderr_contains": [
+          "OBS-E0204"
+        ]
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "e2e/tier1/f08_typecheck/double_use.obs"
+        ],
+        "expect_exit": 1,
+        "stderr_contains": [
+          "OBS-E0205"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T1-F08-02",
+    "tier": 1,
+    "feature": "F8",
+    "min_stage": "baseline",
+    "name": "Asymmetric branch linear consumption rejected and with @Cap accepted",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "e2e/tier1/f08_typecheck/branch_leak.obs"
+        ],
+        "expect_exit": 1,
+        "stderr_contains": [
+          "OBS-E0204"
+        ]
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "e2e/tier1/f08_typecheck/with_cap_valid.obs"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "Int(42)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T1-F08-03",
+    "tier": 1,
+    "feature": "F8",
+    "min_stage": "M2",
+    "name": "Function call arity and parameter type mismatch rejected",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "e2e/tier1/f08_typecheck/wrong_arity.obs"
+        ],
+        "expect_exit": 1,
+        "stderr_contains": [
+          "OBS-E"
+        ]
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "e2e/tier1/f08_typecheck/wrong_param_type.obs"
+        ],
+        "expect_exit": 1,
+        "stderr_contains": [
+          "OBS-E"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T1-F08-04",
+    "tier": 1,
+    "feature": "F8",
+    "min_stage": "M2",
+    "name": "if/else result type unification enforced",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "e2e/tier1/f08_typecheck/if_expr_ok.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "e2e/tier1/f08_typecheck/if_branch_mismatch.obs"
+        ],
+        "expect_exit": 1,
+        "stderr_contains": [
+          "OBS-E"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T1-F08-05",
+    "tier": 1,
+    "feature": "F8",
+    "min_stage": "M2",
+    "name": "MemberAccess validates field existence and field type",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "e2e/tier1/f08_typecheck/bad_field.obs"
+        ],
+        "expect_exit": 1,
+        "stderr_contains": [
+          "OBS-E"
+        ]
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "e2e/tier1/f08_typecheck/bad_field_assign.obs"
+        ],
+        "expect_exit": 1,
+        "stderr_contains": [
+          "OBS-E"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T1-F09-01",
+    "tier": 1,
+    "feature": "F9",
+    "min_stage": "M2",
+    "name": "Relative import use './helper.obs' and helper::compute()",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f09_modules/main_rel.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F09-02",
+    "tier": 1,
+    "feature": "F9",
+    "min_stage": "M2",
+    "name": "use vault::math resolves via vault/ root",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f09_modules/import_vault.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F09-03",
+    "tier": 1,
+    "feature": "F9",
+    "min_stage": "M2",
+    "name": "Module aliasing use './helper.obs' as h",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f09_modules/alias_import.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F09-04",
+    "tier": 1,
+    "feature": "F9",
+    "min_stage": "M2",
+    "name": "Entry-point isolation prevents imported apex auto-run",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f09_modules/importer.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F09-05",
+    "tier": 1,
+    "feature": "F9",
+    "min_stage": "M2",
+    "name": "Circular import detection A -> B -> A",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier1/f09_modules/cycle_a.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E"
+    ]
+  },
+  {
+    "id": "T1-F10-01",
+    "tier": 1,
+    "feature": "F10",
+    "min_stage": "baseline",
+    "name": "Recursive Int execution and guard",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--run",
+      "f :: (n: quant) => quant { if n <= 1 { out 1; } out n * f(n - 1); } apex :: () => quant { guard(f(5) == 120, \"fact\"); out 42; }"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F10-02",
+    "tier": 1,
+    "feature": "F10",
+    "min_stage": "M3",
+    "name": "f64 float ALU and Str concatenation/comparison in VM",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f10_vm_delta/vm_float_str.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F10-03",
+    "tier": 1,
+    "feature": "F10",
+    "min_stage": "M3",
+    "name": "Runtime Struct, Enum, Vec, Map, and Closure execution",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f10_vm_delta/vm_composites.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F10-04",
+    "tier": 1,
+    "feature": "F10",
+    "min_stage": "M3",
+    "name": "Checked overflow and div-by-zero return clean VM error",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "e2e/tier1/f10_vm_delta/div_zero.obs"
+        ],
+        "expect_exit": 1,
+        "stderr_contains": [
+          "VM Runtime Error"
+        ],
+        "stderr_not_contains": [
+          "panicked at"
+        ]
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "e2e/tier1/f10_vm_delta/overflow.obs"
+        ],
+        "expect_exit": 1,
+        "stderr_contains": [
+          "VM Runtime Error"
+        ],
+        "stderr_not_contains": [
+          "panicked at"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T1-F10-05",
+    "tier": 1,
+    "feature": "F10",
+    "min_stage": "M3",
+    "name": "50k-iteration loop completes fast with delta history rewind",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f10_vm_delta/loop_50k.obs"
+    ],
+    "timeout_ms": 3000,
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F11-01",
+    "tier": 1,
+    "feature": "F11",
+    "min_stage": "M3",
+    "name": "Single actor spawn, send, and msg execution",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f11_actors_quantum/actor_ping.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F11-02",
+    "tier": 1,
+    "feature": "F11",
+    "min_stage": "M3",
+    "name": "Multi-actor deterministic scheduling and ordering",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f11_actors_quantum/actor_chain.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "21",
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F11-03",
+    "tier": 1,
+    "feature": "F11",
+    "min_stage": "M3",
+    "name": "Actor mailbox FIFO message ordering across sends",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f11_actors_quantum/actor_fifo.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_order": [
+      "10",
+      "30",
+      "42"
+    ]
+  },
+  {
+    "id": "T1-F11-04",
+    "tier": 1,
+    "feature": "F11",
+    "min_stage": "M3",
+    "name": "Real q_measure collapses qubit in VM",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f11_actors_quantum/qubit_collapse.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_regex": [
+      "collapsed:(true|false)"
+    ]
+  },
+  {
+    "id": "T1-F11-05",
+    "tier": 1,
+    "feature": "F11",
+    "min_stage": "M3",
+    "name": "Qubit no-cloning rejects double measurement",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier1/f11_actors_quantum/qubit_double_measure.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E0205"
+    ]
+  },
+  {
+    "id": "T1-F12-01",
+    "tier": 1,
+    "feature": "F12",
+    "min_stage": "baseline",
+    "name": "fs_read without @FsCap fails typecheck",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f12_capabilities_host/missing_fscap.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E0206",
+      "FsCap"
+    ]
+  },
+  {
+    "id": "T1-F12-02",
+    "tier": 1,
+    "feature": "F12",
+    "min_stage": "M3",
+    "name": "@FsCap real file write, exists, list_dir, read, and remove",
+    "runner": "cli",
+    "tool": "cork",
+    "work_in_tmp": true,
+    "fixture": "e2e/tier1/f12_capabilities_host/fs_roundtrip.obs",
+    "args": [
+      "{FIXTURE}"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F12-03",
+    "tier": 1,
+    "feature": "F12",
+    "min_stage": "M3",
+    "name": "@NetworkCap localhost HTTP loopback request",
+    "runner": "tcp_localhost",
+    "fixture": "e2e/tier1/f12_capabilities_host/net_loopback.obs",
+    "http_mode": true,
+    "http_response_body": "{\"status\":\"ok\",\"port\":true}",
+    "expect_exit": 0,
+    "stdout_contains": [
+      "ok",
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F12-04",
+    "tier": 1,
+    "feature": "F12",
+    "min_stage": "M3",
+    "name": "@ProcessCap os_env, os_cwd, and os_args",
+    "runner": "cli",
+    "tool": "cork",
+    "env": {
+      "OBS_TEST_VAR": "hello"
+    },
+    "args": [
+      "e2e/tier1/f12_capabilities_host/proc_env.obs",
+      "--",
+      "arg1"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "hello",
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F12-05",
+    "tier": 1,
+    "feature": "F12",
+    "min_stage": "M3",
+    "name": "json_parse, json_stringify, crypto_sha256, time_now_ms, and scrub",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier1/f12_capabilities_host/stdlib_host.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T1-F13-01",
+    "tier": 1,
+    "feature": "F13",
+    "min_stage": "baseline",
+    "name": "Minimal .obs compiles to .non and runs via Node = 42",
+    "runner": "wasm",
+    "fixture": "examples/hello.obs",
+    "wasm_abi": "default",
+    "wasm_fn": "main",
+    "expect_value": 42
+  },
+  {
+    "id": "T1-F13-02",
+    "tier": 1,
+    "feature": "F13",
+    "min_stage": "M4",
+    "name": "Multi-function recursion examples/wasm_math.obs -> .non returns 42",
+    "runner": "wasm",
+    "fixture": "examples/wasm_math.obs",
+    "wasm_abi": "default",
+    "wasm_fn": "main",
+    "expect_value": 42
+  },
+  {
+    "id": "T1-F13-03",
+    "tier": 1,
+    "feature": "F13",
+    "min_stage": "M4",
+    "name": "Wasm locals, if/else, and spin loop codegen",
+    "runner": "wasm",
+    "fixture": "e2e/tier1/f13_wasm_codegen/wasm_loop.obs",
+    "wasm_abi": "default",
+    "wasm_fn": "main",
+    "expect_value": 42
+  },
+  {
+    "id": "T1-F13-04",
+    "tier": 1,
+    "feature": "F13",
+    "min_stage": "M4",
+    "name": "Wasm memory export and static string data segment",
+    "runner": "wasm",
+    "fixture": "e2e/tier1/f13_wasm_codegen/wasm_strings.obs",
+    "wasm_abi": "default",
+    "wasm_fn": "main",
+    "expect_value": 42,
+    "memory_contains": [
+      "OBSELETE_WASM_MEM"
+    ]
+  },
+  {
+    "id": "T1-F13-05",
+    "tier": 1,
+    "feature": "F13",
+    "min_stage": "M4",
+    "name": "--wasm-abi pandora emits zero-import Pandora Gene ABI",
+    "runner": "wasm",
+    "fixture": "e2e/tier1/f13_wasm_codegen/pandora_gene.obs",
+    "extra_build_args": [
+      "--wasm-abi",
+      "pandora"
+    ],
+    "wasm_abi": "pandora",
+    "wasm_input": "{\"ping\":1}",
+    "expect_imports": 0,
+    "expect_output_json": true,
+    "output_contains": [
+      "ok"
+    ]
+  },
+  {
+    "id": "T1-F14-01",
+    "tier": 1,
+    "feature": "F14",
+    "min_stage": "baseline",
+    "name": "Minimal .obs emits PE32+ .nox and exits 42",
+    "runner": "native_nox",
+    "fixture": "examples/hello.obs",
+    "expect_exit": 42
+  },
+  {
+    "id": "T1-F14-02",
+    "tier": 1,
+    "feature": "F14",
+    "min_stage": "M4",
+    "name": "Multi-function calls and locals in .nox",
+    "runner": "native_nox",
+    "fixture": "e2e/tier1/f14_native_codegen/nox_calls.obs",
+    "expect_exit": 42
+  },
+  {
+    "id": "T1-F14-03",
+    "tier": 1,
+    "feature": "F14",
+    "min_stage": "M4",
+    "name": "if/else, spin loop, / and % in .nox",
+    "runner": "native_nox",
+    "fixture": "e2e/tier1/f14_native_codegen/nox_ctrl_div.obs",
+    "expect_exit": 42
+  },
+  {
+    "id": "T1-F14-04",
+    "tier": 1,
+    "feature": "F14",
+    "min_stage": "M4",
+    "name": ".rdata strings and kernel32.dll WriteFile stdout in .nox",
+    "runner": "native_nox",
+    "fixture": "e2e/tier1/f14_native_codegen/nox_print.obs",
+    "expect_exit": 0,
+    "stdout_contains": [
+      "OBSELETE_NATIVE_OK"
+    ]
+  },
+  {
+    "id": "T1-F14-05",
+    "tier": 1,
+    "feature": "F14",
+    "min_stage": "M4",
+    "name": "examples/wasm_math.obs compiles to .nox and exits 42",
+    "runner": "native_nox",
+    "fixture": "examples/wasm_math.obs",
+    "expect_exit": 42
+  },
+  {
+    "id": "T1-F15-01",
+    "tier": 1,
+    "feature": "F15",
+    "min_stage": "M5",
+    "name": "LSP initialize/initialized/shutdown/exit lifecycle",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier1/f15_lsp",
+    "script": "e2e/tier1/f15_lsp/lifecycle.json"
+  },
+  {
+    "id": "T1-F15-02",
+    "tier": 1,
+    "feature": "F15",
+    "min_stage": "M5",
+    "name": "LSP didOpen and didChange emit real-time publishDiagnostics",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier1/f15_lsp",
+    "script": "e2e/tier1/f15_lsp/diagnostics.json"
+  },
+  {
+    "id": "T1-F15-03",
+    "tier": 1,
+    "feature": "F15",
+    "min_stage": "M5",
+    "name": "LSP hover returns type, @Cap linear state, and /// docs",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier1/f15_lsp",
+    "script": "e2e/tier1/f15_lsp/hover.json"
+  },
+  {
+    "id": "T1-F15-04",
+    "tier": 1,
+    "feature": "F15",
+    "min_stage": "M5",
+    "name": "LSP definition and documentSymbol",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier1/f15_lsp",
+    "script": "e2e/tier1/f15_lsp/def_sym.json"
+  },
+  {
+    "id": "T1-F15-05",
+    "tier": 1,
+    "feature": "F15",
+    "min_stage": "M5",
+    "name": "LSP completion and formatting",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier1/f15_lsp",
+    "script": "e2e/tier1/f15_lsp/comp_fmt.json"
+  },
+  {
+    "id": "T1-F16-01",
+    "tier": 1,
+    "feature": "F16",
+    "min_stage": "baseline",
+    "name": "--deny-density rejects low-density slop",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--deny-density",
+      "e2e/tier1/f16_tooling_vscode/slop_fixture.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E0301"
+    ]
+  },
+  {
+    "id": "T1-F16-02",
+    "tier": 1,
+    "feature": "F16",
+    "min_stage": "M5",
+    "name": "cork fmt and cork fmt --check canonical idempotent formatting",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "work_in_tmp": true,
+        "fixture": "e2e/tier1/f16_tooling_vscode/messy.obs",
+        "args": [
+          "fmt",
+          "--check",
+          "{FIXTURE}"
+        ],
+        "expect_exit_nonzero": true
+      },
+      {
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "fmt",
+          "{TMP}/messy.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "fmt",
+          "--check",
+          "{TMP}/messy.obs"
+        ],
+        "expect_exit": 0
+      }
+    ]
+  },
+  {
+    "id": "T1-F16-03",
+    "tier": 1,
+    "feature": "F16",
+    "min_stage": "M5",
+    "name": "cork lint --json flags unused bindings",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "lint",
+      "--json",
+      "e2e/tier1/f16_tooling_vscode/unused_var.obs"
+    ],
+    "expect_exit": 0,
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "lint",
+      "ok": true,
+      "min_diagnostics": 1,
+      "diagnostic_severity": "warning"
+    }
+  },
+  {
+    "id": "T1-F16-04",
+    "tier": 1,
+    "feature": "F16",
+    "min_stage": "M5",
+    "name": "cork test --json passes valid suite and fails broken suite",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "test",
+          "--json",
+          "e2e/tier1/f16_tooling_vscode/sample_tests.obs"
+        ],
+        "expect_exit": 0,
+        "json_assert": {
+          "version": "0.0.4",
+          "command": "test",
+          "ok": true,
+          "result_not_null": true
+        }
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "test",
+          "--json",
+          "e2e/tier1/f16_tooling_vscode/failing_test.obs"
+        ],
+        "expect_exit": 1,
+        "stdout_contains": [
+          "deliberate_fail_case"
+        ],
+        "json_assert": {
+          "version": "0.0.4",
+          "command": "test",
+          "ok": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "T1-F16-05",
+    "tier": 1,
+    "feature": "F16",
+    "min_stage": "M5",
+    "name": "editors/vscode manifests and TextMate grammars valid and complete",
+    "runner": "ps_check",
+    "check_type": "vscode_json_check"
+  },
+  {
+    "id": "T1-F17-01",
+    "tier": 1,
+    "feature": "F17",
+    "min_stage": "baseline",
+    "name": "All 15 original vault/*.obs modules run standalone exit 0",
+    "runner": "ps_check",
+    "check_type": "vault_all_run",
+    "vault_mode": "original15"
+  },
+  {
+    "id": "T1-F17-02",
+    "tier": 1,
+    "feature": "F17",
+    "min_stage": "M6",
+    "name": "vault/json.obs and vault/map.obs run standalone and import cleanly",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "vault/json.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "vault/map.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "e2e/tier1/f17_vault_apps/import_json_map.obs"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "Int(42)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T1-F17-03",
+    "tier": 1,
+    "feature": "F17",
+    "min_stage": "M6",
+    "name": "All vault/*.obs modules pass cork --deny-density",
+    "runner": "ps_check",
+    "check_type": "vault_all_deny_density"
+  },
+  {
+    "id": "T1-F17-04",
+    "tier": 1,
+    "feature": "F17",
+    "min_stage": "M6",
+    "name": "All examples/ and apps/ programs including Padora/Etas demos run cleanly",
+    "runner": "ps_check",
+    "check_type": "examples_apps_all_run"
+  },
+  {
+    "id": "T1-F17-05",
+    "tier": 1,
+    "feature": "F17",
+    "min_stage": "M6",
+    "name": "compiler.obs, benchmarks/suite.obs, apps/vault_gate.obs, tools/pack.obs run exit 0",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "compiler.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "benchmarks/suite.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "apps/vault_gate.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "tools/pack.obs"
+        ],
+        "expect_exit": 0
+      }
+    ]
+  },
+  {
+    "id": "T1-F18-01",
+    "tier": 1,
+    "feature": "F18",
+    "min_stage": "baseline",
+    "name": "cork.flow parses cleanly",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--flow",
+      "cork.flow"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "[SUCCESS]"
+    ]
+  },
+  {
+    "id": "T1-F18-02",
+    "tier": 1,
+    "feature": "F18",
+    "min_stage": "M6",
+    "name": "cork --flow cork.flow executes all steps and produces compiler.nox and compiler.non",
+    "runner": "ps_check",
+    "check_type": "cork_flow_artifacts"
+  },
+  {
+    "id": "T1-F18-03",
+    "tier": 1,
+    "feature": "F18",
+    "min_stage": "M6",
+    "name": "docs/SPEC.md documents canonical syntax and --legacy-syntax",
+    "runner": "ps_check",
+    "check_type": "docs_spec_sync"
+  },
+  {
+    "id": "T1-F18-04",
+    "tier": 1,
+    "feature": "F18",
+    "min_stage": "M6",
+    "name": "README, ARCHITECTURE, CHANGELOG, and docs/index.html synced to 0.0.4",
+    "runner": "ps_check",
+    "check_type": "docs_version_sync"
+  },
+  {
+    "id": "T1-F18-05",
+    "tier": 1,
+    "feature": "F18",
+    "min_stage": "M6",
+    "name": ".github/workflows/ci.yml parity check passes locally",
+    "runner": "ps_check",
+    "check_type": "ci_parity_check"
+  }
+]

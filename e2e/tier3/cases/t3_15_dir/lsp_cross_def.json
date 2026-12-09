@@ -1,0 +1,82 @@
+{
+  "timeout_ms": 5000,
+  "steps": [
+    {
+      "action": "request",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "processId": null,
+        "rootUri": "{WORKDIR_URI}",
+        "capabilities": {}
+      },
+      "assert": {
+        "has_paths": [
+          "capabilities.definitionProvider"
+        ]
+      }
+    },
+    {
+      "action": "notify",
+      "method": "initialized",
+      "params": {}
+    },
+    {
+      "action": "notify",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:lib.obs}",
+          "languageId": "obselete",
+          "version": 1,
+          "text": "{FILE_TEXT:lib.obs}"
+        }
+      }
+    },
+    {
+      "action": "notify",
+      "method": "textDocument/didOpen",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:main.obs}",
+          "languageId": "obselete",
+          "version": 1,
+          "text": "{FILE_TEXT:main.obs}"
+        }
+      }
+    },
+    {
+      "action": "request",
+      "id": 2,
+      "method": "textDocument/definition",
+      "params": {
+        "textDocument": {
+          "uri": "{FILE_URI:main.obs}"
+        },
+        "position": {
+          "line": 3,
+          "character": 15
+        }
+      },
+      "assert": {
+        "result_is_null": false,
+        "path_contains": {
+          "uri": "lib.obs"
+        }
+      }
+    },
+    {
+      "action": "request",
+      "id": 3,
+      "method": "shutdown",
+      "params": null,
+      "assert": {
+        "result_is_null": true
+      }
+    },
+    {
+      "action": "exit",
+      "expect_exit": 0
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+apex :: () => quant {
+    fsum := 1.5 + 2.5;
+    guard(fsum == 4.0, "float sum failed");
+    joined := "ob" + "selete";
+    guard(joined == "obselete", "string concat failed");
+    out 42;
+}

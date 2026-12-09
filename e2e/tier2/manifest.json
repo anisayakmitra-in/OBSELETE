@@ -1,0 +1,1600 @@
+[
+  {
+    "id": "T2-F01-01",
+    "tier": 2,
+    "feature": "F1",
+    "min_stage": "M1",
+    "name": "cork and obs with zero arguments exit 0 with help",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "Usage"
+        ]
+      },
+      {
+        "tool": "obs",
+        "args": [],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "Usage"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T2-F01-02",
+    "tier": 2,
+    "feature": "F1",
+    "min_stage": "M1",
+    "name": "Unknown CLI flag exits non-zero cleanly",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--nonexistent-flag-xyz"
+    ],
+    "expect_exit_nonzero": true
+  },
+  {
+    "id": "T2-F01-03",
+    "tier": 2,
+    "feature": "F1",
+    "min_stage": "M1",
+    "name": "--legacy-syntax and --deny-density work in both flag orders",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "--deny-density",
+          "--legacy-syntax",
+          "e2e/tier2/f01_hygiene/legacy_slop.obs"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "Int(37)"
+        ]
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "--legacy-syntax",
+          "--deny-density",
+          "e2e/tier2/f01_hygiene/legacy_slop.obs"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "Int(37)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T2-F01-04",
+    "tier": 2,
+    "feature": "F1",
+    "min_stage": "M1",
+    "name": "Copied cork.exe and obs.exe preserve binary behavior",
+    "runner": "ps_check",
+    "check_type": "cork_copy_cli_parity"
+  },
+  {
+    "id": "T2-F01-05",
+    "tier": 2,
+    "feature": "F1",
+    "min_stage": "M1",
+    "name": "Path with spaces runs cleanly under cork and obs build",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "e2e/tier2/f01_hygiene/dir with spaces/test.obs"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "Int(42)"
+        ]
+      },
+      {
+        "tool": "obs",
+        "args": [
+          "build",
+          "e2e/tier2/f01_hygiene/dir with spaces/test.obs",
+          "-o",
+          "{TMP}/spaced out.non"
+        ],
+        "expect_exit": 0,
+        "file_is_wasm": [
+          "{TMP}/spaced out.non"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T2-F02-01",
+    "tier": 2,
+    "feature": "F2",
+    "min_stage": "M1",
+    "name": "Empty .flow executes 0 steps and exits 0",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--flow",
+      "e2e/tier2/f02_flow/empty.flow"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "[SUCCESS]"
+    ]
+  },
+  {
+    "id": "T2-F02-02",
+    "tier": 2,
+    "feature": "F2",
+    "min_stage": "M1",
+    "name": "Duplicate keys in step block preserved in order",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--flow",
+      "e2e/tier2/f02_flow/dup_keys.flow"
+    ],
+    "expect_exit": 0,
+    "stdout_order": [
+      "alpha",
+      "beta",
+      "[SUCCESS]"
+    ]
+  },
+  {
+    "id": "T2-F02-03",
+    "tier": 2,
+    "feature": "F2",
+    "min_stage": "M1",
+    "name": ".flow string escapes unescape accurately",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--flow",
+      "e2e/tier2/f02_flow/escapes.flow"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F02-04",
+    "tier": 2,
+    "feature": "F2",
+    "min_stage": "M1",
+    "name": "Malformed .flow reports error with accurate line number",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--flow",
+      "e2e/tier2/f02_flow/malformed.flow"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "malformed.flow:3:"
+    ]
+  },
+  {
+    "id": "T2-F02-05",
+    "tier": 2,
+    "feature": "F2",
+    "min_stage": "M1",
+    "name": "Declarative-only ci/release.flow succeeds cleanly with exit 0",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "--flow",
+      "ci/release.flow"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "[SUCCESS]"
+    ]
+  },
+  {
+    "id": "T2-F03-01",
+    "tier": 2,
+    "feature": "F3",
+    "min_stage": "M1",
+    "name": "Empty/comment-only .obs handles check --json without panicking",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "--json",
+      "e2e/tier2/f03_diagnostics/empty.obs"
+    ],
+    "expect_exit": 0,
+    "stderr_not_contains": [
+      "panicked"
+    ],
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "check",
+      "ok": true
+    }
+  },
+  {
+    "id": "T2-F03-02",
+    "tier": 2,
+    "feature": "F3",
+    "min_stage": "M1",
+    "name": "Unclosed nested block comment reports clean lexer error without hang",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "--json",
+      "e2e/tier2/f03_diagnostics/unclosed_comment.obs"
+    ],
+    "timeout_ms": 5000,
+    "expect_exit": 1,
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "check",
+      "ok": false,
+      "min_diagnostics": 1,
+      "diagnostic_has_line_col": true
+    }
+  },
+  {
+    "id": "T2-F03-03",
+    "tier": 2,
+    "feature": "F3",
+    "min_stage": "M1",
+    "name": "UTF-8 multi-byte characters preserve accurate 1-based line and col",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "--json",
+      "e2e/tier2/f03_diagnostics/utf8_col.obs"
+    ],
+    "expect_exit": 1,
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "check",
+      "ok": false,
+      "min_diagnostics": 1,
+      "diagnostic_lines": [
+        3
+      ],
+      "diagnostic_has_line_col": true
+    }
+  },
+  {
+    "id": "T2-F03-04",
+    "tier": 2,
+    "feature": "F3",
+    "min_stage": "M1",
+    "name": "Multiline raw string preserves accurate post-string line number",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "--json",
+      "e2e/tier2/f03_diagnostics/multiline_raw.obs"
+    ],
+    "expect_exit": 1,
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "check",
+      "ok": false,
+      "min_diagnostics": 1,
+      "diagnostic_lines": [
+        5
+      ]
+    }
+  },
+  {
+    "id": "T2-F03-05",
+    "tier": 2,
+    "feature": "F3",
+    "min_stage": "M1",
+    "name": "Very long single-line syntax error (>500 chars) renders without panic",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f03_diagnostics/long_line.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E"
+    ],
+    "stderr_not_contains": [
+      "panicked",
+      "byte index"
+    ]
+  },
+  {
+    "id": "T2-F04-01",
+    "tier": 2,
+    "feature": "F4",
+    "min_stage": "M1",
+    "name": ":rewind at genesis [T:0] errors safely and stays at [T:0]",
+    "runner": "live",
+    "stdin_lines": [
+      ":rewind",
+      ":timeline",
+      ":exit"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "genesis",
+      "[T:0]"
+    ]
+  },
+  {
+    "id": "T2-F04-02",
+    "tier": 2,
+    "feature": "F4",
+    "min_stage": "M1",
+    "name": ":step_back alias behaves identically to :rewind",
+    "runner": "live",
+    "stdin_lines": [
+      "a :~ 5;",
+      "a",
+      "a = 50;",
+      "a",
+      ":step_back",
+      ":step_back",
+      "a",
+      ":exit"
+    ],
+    "expect_exit": 0,
+    "stdout_order": [
+      "Int(5)",
+      "Int(50)",
+      "Int(5)"
+    ]
+  },
+  {
+    "id": "T2-F04-03",
+    "tier": 2,
+    "feature": "F4",
+    "min_stage": "M1",
+    "name": "Syntax/type error in L.I.V.E. does not corrupt prior persistent bindings",
+    "runner": "live",
+    "stdin_lines": [
+      "keep := 42;",
+      "bad := \"str\" + 1;",
+      "keep",
+      ":exit"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "ERROR",
+      "42"
+    ]
+  },
+  {
+    "id": "T2-F04-04",
+    "tier": 2,
+    "feature": "F4",
+    "min_stage": "M1",
+    "name": "Shadowing binding/fn in L.I.V.E. and rewinding restores prior definition",
+    "runner": "live",
+    "stdin_lines": [
+      "f :: () => quant { out 10; }",
+      "f()",
+      "f :: () => quant { out 99; }",
+      "f()",
+      ":rewind",
+      ":rewind",
+      "f()",
+      ":exit"
+    ],
+    "expect_exit": 0,
+    "stdout_order": [
+      "10",
+      "99",
+      "10"
+    ]
+  },
+  {
+    "id": "T2-F04-05",
+    "tier": 2,
+    "feature": "F4",
+    "min_stage": "M1",
+    "name": "EOF on stdin terminates L.I.V.E. cleanly with exit 0",
+    "runner": "live",
+    "stdin_lines": [
+      "x := 42;",
+      "x"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "42"
+    ]
+  },
+  {
+    "id": "T2-F05-01",
+    "tier": 2,
+    "feature": "F5",
+    "min_stage": "M2",
+    "name": "Zero-iteration spin false and empty range scan execute 0 times",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f05_loops_ops/zero_iters.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F05-02",
+    "tier": 2,
+    "feature": "F5",
+    "min_stage": "M2",
+    "name": "Nested spin inside scan isolates inner break and outer continue",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f05_loops_ops/nested_break_continue.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F05-03",
+    "tier": 2,
+    "feature": "F5",
+    "min_stage": "M2",
+    "name": "continue inside spin preserves loop state and scope cleanup",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f05_loops_ops/spin_continue.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F05-04",
+    "tier": 2,
+    "feature": "F5",
+    "min_stage": "M2",
+    "name": "Chained pipes associate left-to-right",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f05_loops_ops/chained_pipes.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F05-05",
+    "tier": 2,
+    "feature": "F5",
+    "min_stage": "M2",
+    "name": "i64 min/max and hex/bin/oct literals evaluate accurately",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f05_loops_ops/int_bases_limits.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F06-01",
+    "tier": 2,
+    "feature": "F6",
+    "min_stage": "M2",
+    "name": "Empty form and nested form field access",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f06_structs_adts/empty_nested.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F06-02",
+    "tier": 2,
+    "feature": "F6",
+    "min_stage": "M2",
+    "name": "Missing field in form literal rejected at compile time",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f06_structs_adts/missing_field.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E"
+    ]
+  },
+  {
+    "id": "T2-F06-03",
+    "tier": 2,
+    "feature": "F6",
+    "min_stage": "M2",
+    "name": "Non-exhaustive match on prism rejected at compile time",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f06_structs_adts/non_exhaustive.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E"
+    ]
+  },
+  {
+    "id": "T2-F06-04",
+    "tier": 2,
+    "feature": "F6",
+    "min_stage": "M2",
+    "name": "? operator in non-Result/Option function rejected at compile time",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f06_structs_adts/try_bad_ctx.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E"
+    ]
+  },
+  {
+    "id": "T2-F06-05",
+    "tier": 2,
+    "feature": "F6",
+    "min_stage": "M2",
+    "name": "Recursive impl method calls and mutable self receiver",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f06_structs_adts/recursive_impl.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F07-01",
+    "tier": 2,
+    "feature": "F7",
+    "min_stage": "M2",
+    "name": "Empty array len 0 and out-of-bounds index yields clean VM error",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f07_collections_closures/oob_array.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "VM Runtime Error"
+    ],
+    "stderr_not_contains": [
+      "panicked"
+    ]
+  },
+  {
+    "id": "T2-F07-02",
+    "tier": 2,
+    "feature": "F7",
+    "min_stage": "M2",
+    "name": "Map missing-key lookup returns None and overwrite updates value",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f07_collections_closures/map_missing_overwrite.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F07-03",
+    "tier": 2,
+    "feature": "F7",
+    "min_stage": "M2",
+    "name": "Nested closure returned from factory captures parameter",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f07_collections_closures/nested_closures.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F07-04",
+    "tier": 2,
+    "feature": "F7",
+    "min_stage": "M2",
+    "name": "f64 NaN, -0.0, and negative float comparisons",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f07_collections_closures/float_edge.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F07-05",
+    "tier": 2,
+    "feature": "F7",
+    "min_stage": "M2",
+    "name": "Type mismatch inside Vec<quant> rejected at compile time",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f07_collections_closures/vec_type_mismatch.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E"
+    ]
+  },
+  {
+    "id": "T2-F08-01",
+    "tier": 2,
+    "feature": "F8",
+    "min_stage": "M2",
+    "name": "Consuming linear @Cap inside spin loop rejected statically",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f08_typecheck/cap_in_loop.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E"
+    ]
+  },
+  {
+    "id": "T2-F08-02",
+    "tier": 2,
+    "feature": "F8",
+    "min_stage": "M2",
+    "name": "Early out inside if leaking outer linear cap rejected",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f08_typecheck/early_return_leak.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "Linear"
+    ]
+  },
+  {
+    "id": "T2-F08-03",
+    "tier": 2,
+    "feature": "F8",
+    "min_stage": "M2",
+    "name": "if without else in value position rejected",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f08_typecheck/if_no_else_value.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E"
+    ]
+  },
+  {
+    "id": "T2-F08-04",
+    "tier": 2,
+    "feature": "F8",
+    "min_stage": "M2",
+    "name": "Assigning to immutable := binding rejected",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f08_typecheck/assign_immutable.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E0202"
+    ]
+  },
+  {
+    "id": "T2-F08-05",
+    "tier": 2,
+    "feature": "F8",
+    "min_stage": "M2",
+    "name": "Nested with @FsCap scopes isolate inner and outer tokens",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f08_typecheck/nested_with_cap.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F09-01",
+    "tier": 2,
+    "feature": "F9",
+    "min_stage": "M2",
+    "name": "Missing import file reports OBS-Exxxx pointing to use line",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "--json",
+      "e2e/tier2/f09_modules/missing_import.obs"
+    ],
+    "expect_exit": 1,
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "check",
+      "ok": false,
+      "min_diagnostics": 1,
+      "diagnostic_lines": [
+        1
+      ]
+    }
+  },
+  {
+    "id": "T2-F09-02",
+    "tier": 2,
+    "feature": "F9",
+    "min_stage": "M2",
+    "name": "Diamond dependency A->B,C->D compiles D once cleanly",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f09_modules/diamond_a.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F09-03",
+    "tier": 2,
+    "feature": "F9",
+    "min_stage": "M2",
+    "name": "Self-import A -> A caught cleanly by cycle detector",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f09_modules/self_cycle.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E"
+    ]
+  },
+  {
+    "id": "T2-F09-04",
+    "tier": 2,
+    "feature": "F9",
+    "min_stage": "M2",
+    "name": "OBSELETE_VAULT env var resolves vault::math from temp dir",
+    "runner": "cli",
+    "tool": "cork",
+    "work_in_tmp": true,
+    "fixture": "e2e/tier2/f09_modules/env_vault_main.obs",
+    "env": {
+      "OBSELETE_VAULT": "{REPO}/e2e/tier2/f09_modules/custom_vault"
+    },
+    "args": [
+      "{FIXTURE}"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F09-05",
+    "tier": 2,
+    "feature": "F9",
+    "min_stage": "M2",
+    "name": "Name collision across two imported modules disambiguated by alias",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f09_modules/collision_main.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F10-01",
+    "tier": 2,
+    "feature": "F10",
+    "min_stage": "M3",
+    "name": "Deep recursion depth 200 completes cleanly without Rust stack overflow",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f10_vm_delta/deep_rec.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F10-02",
+    "tier": 2,
+    "feature": "F10",
+    "min_stage": "M3",
+    "name": "i64::MIN / -1 produces clean VM overflow error without panic",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f10_vm_delta/min_div_neg1.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "VM Runtime Error"
+    ],
+    "stderr_not_contains": [
+      "panicked"
+    ]
+  },
+  {
+    "id": "T2-F10-03",
+    "tier": 2,
+    "feature": "F10",
+    "min_stage": "M3",
+    "name": "Empty string, unicode equality, and escape sequences",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f10_vm_delta/str_escapes.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F10-04",
+    "tier": 2,
+    "feature": "F10",
+    "min_stage": "M3",
+    "name": "match with wildcard and multi-payload binds preserves VM stack",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f10_vm_delta/match_stack_balance.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F10-05",
+    "tier": 2,
+    "feature": "F10",
+    "min_stage": "M3",
+    "name": "Multiple :rewind steps across function calls restore caller state",
+    "runner": "live",
+    "stdin_lines": [
+      "x :~ 10;",
+      "addx :: (d: quant) => quant { out x + d; }",
+      "x = addx(32);",
+      "x",
+      "x = 999;",
+      "x",
+      ":rewind",
+      ":rewind",
+      "x",
+      ":rewind",
+      ":rewind",
+      ":rewind",
+      "x",
+      ":exit"
+    ],
+    "expect_exit": 0,
+    "stdout_order": [
+      "Int(42)",
+      "Int(999)",
+      "Int(42)",
+      "Int(10)"
+    ]
+  },
+  {
+    "id": "T2-F11-01",
+    "tier": 2,
+    "feature": "F11",
+    "min_stage": "M3",
+    "name": "Cascading actor->actor spawn and send drains deterministically",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f11_actors_quantum/actor_cascade.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "leaf:42",
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F11-02",
+    "tier": 2,
+    "feature": "F11",
+    "min_stage": "M3",
+    "name": "Actor spawned with 0 messages exits cleanly without deadlock",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f11_actors_quantum/actor_idle.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F11-03",
+    "tier": 2,
+    "feature": "F11",
+    "min_stage": "M3",
+    "name": "Sending to non-actor target rejected at compile time",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f11_actors_quantum/bad_send_target.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E"
+    ]
+  },
+  {
+    "id": "T2-F11-04",
+    "tier": 2,
+    "feature": "F11",
+    "min_stage": "M3",
+    "name": "Passing qubit to helper function consumes caller linear qubit",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f11_actors_quantum/qubit_helper_consume.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E0205"
+    ]
+  },
+  {
+    "id": "T2-F11-05",
+    "tier": 2,
+    "feature": "F11",
+    "min_stage": "M3",
+    "name": "q_measure on non-qubit rejected with TypeMismatch",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f11_actors_quantum/qubit_bad_type.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E0203"
+    ]
+  },
+  {
+    "id": "T2-F12-01",
+    "tier": 2,
+    "feature": "F12",
+    "min_stage": "M3",
+    "name": "fs_read on nonexistent file returns clean runtime error without panic",
+    "runner": "cli",
+    "tool": "cork",
+    "work_in_tmp": true,
+    "fixture": "e2e/tier2/f12_capabilities_host/fs_nonexistent.obs",
+    "args": [
+      "{FIXTURE}"
+    ],
+    "expect_exit_nonzero": true,
+    "stderr_not_contains": [
+      "panicked"
+    ]
+  },
+  {
+    "id": "T2-F12-02",
+    "tier": 2,
+    "feature": "F12",
+    "min_stage": "M3",
+    "name": "Passing non-linear FsCap rejected as InvalidCapabilityType",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "e2e/tier2/f12_capabilities_host/cap_non_linear.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_contains": [
+      "OBS-E0207"
+    ]
+  },
+  {
+    "id": "T2-F12-03",
+    "tier": 2,
+    "feature": "F12",
+    "min_stage": "M3",
+    "name": "fs_mkdir on already-existing directory handled idempotently",
+    "runner": "cli",
+    "tool": "cork",
+    "work_in_tmp": true,
+    "fixture": "e2e/tier2/f12_capabilities_host/fs_mkdir_existing.obs",
+    "args": [
+      "{FIXTURE}"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F12-04",
+    "tier": 2,
+    "feature": "F12",
+    "min_stage": "M3",
+    "name": "json_parse on malformed JSON fails cleanly without panic",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f12_capabilities_host/json_bad_escape.obs"
+    ],
+    "expect_exit": 1,
+    "stderr_not_contains": [
+      "panicked"
+    ]
+  },
+  {
+    "id": "T2-F12-05",
+    "tier": 2,
+    "feature": "F12",
+    "min_stage": "M3",
+    "name": "crypto_sha256 empty string NIST vector and crypto_random_bytes(0)",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f12_capabilities_host/crypto_empty.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F13-01",
+    "tier": 2,
+    "feature": "F13",
+    "min_stage": "M4",
+    "name": "Negative integer and LEB128 boundaries in .non Wasm",
+    "runner": "wasm",
+    "fixture": "e2e/tier2/f13_wasm_codegen/wasm_leb128_neg.obs",
+    "wasm_abi": "default",
+    "wasm_fn": "main",
+    "expect_value": -42
+  },
+  {
+    "id": "T2-F13-02",
+    "tier": 2,
+    "feature": "F13",
+    "min_stage": "M4",
+    "name": "Program with no entry point fails obs build .non cleanly",
+    "runner": "wasm",
+    "fixture": "e2e/tier2/f13_wasm_codegen/no_entry.obs",
+    "expect_build_fail": true
+  },
+  {
+    "id": "T2-F13-03",
+    "tier": 2,
+    "feature": "F13",
+    "min_stage": "M4",
+    "name": "Pandora ABI handles empty and 4KB input payloads without corruption",
+    "runner": "wasm",
+    "fixture": "e2e/tier2/f13_wasm_codegen/pandora_echo.obs",
+    "extra_build_args": [
+      "--wasm-abi",
+      "pandora"
+    ],
+    "wasm_abi": "pandora",
+    "wasm_invocations": [
+      {
+        "wasm_input": "",
+        "expect_imports": 0,
+        "expect_output_json": true,
+        "output_contains": [
+          "len"
+        ]
+      },
+      {
+        "wasm_input_repeat_len": 4096,
+        "expect_imports": 0,
+        "expect_output_json": true,
+        "output_contains": [
+          "big"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T2-F13-04",
+    "tier": 2,
+    "feature": "F13",
+    "min_stage": "M4",
+    "name": "Nested if/else inside spin loop passes WebAssembly.validate",
+    "runner": "wasm",
+    "fixture": "e2e/tier2/f13_wasm_codegen/wasm_nested_ctrl.obs",
+    "wasm_abi": "default",
+    "wasm_fn": "main",
+    "expect_value": 42
+  },
+  {
+    "id": "T2-F13-05",
+    "tier": 2,
+    "feature": "F13",
+    "min_stage": "M4",
+    "name": "Deeply nested function call chain in .non returns exact value",
+    "runner": "wasm",
+    "fixture": "e2e/tier2/f13_wasm_codegen/wasm_deep_calls.obs",
+    "wasm_abi": "default",
+    "wasm_fn": "main",
+    "expect_value": 42
+  },
+  {
+    "id": "T2-F14-01",
+    "tier": 2,
+    "feature": "F14",
+    "min_stage": "M4",
+    "name": "Program with no entry point fails obs build .nox cleanly",
+    "runner": "native_nox",
+    "fixture": "e2e/tier2/f14_native_codegen/no_entry.obs",
+    "expect_build_fail": true
+  },
+  {
+    "id": "T2-F14-02",
+    "tier": 2,
+    "feature": "F14",
+    "min_stage": "M4",
+    "name": "Large >512B .rdata string prints completely via WriteFile in .nox",
+    "runner": "native_nox",
+    "fixture": "e2e/tier2/f14_native_codegen/nox_big_rdata.obs",
+    "expect_exit": 0,
+    "stdout_contains": [
+      "OBSELETE_RDATA_"
+    ],
+    "stdout_min_length": 530
+  },
+  {
+    "id": "T2-F14-03",
+    "tier": 2,
+    "feature": "F14",
+    "min_stage": "M4",
+    "name": "Negative integer exit code in .nox",
+    "runner": "native_nox",
+    "fixture": "e2e/tier2/f14_native_codegen/nox_negative.obs",
+    "expect_exit": -42
+  },
+  {
+    "id": "T2-F14-04",
+    "tier": 2,
+    "feature": "F14",
+    "min_stage": "M4",
+    "name": "Forward-called helper functions link offsets properly in .nox",
+    "runner": "native_nox",
+    "fixture": "e2e/tier2/f14_native_codegen/nox_forward_calls.obs",
+    "expect_exit": 42
+  },
+  {
+    "id": "T2-F14-05",
+    "tier": 2,
+    "feature": "F14",
+    "min_stage": "M4",
+    "name": "100-iteration loop with WriteFile maintains Windows x64 stack alignment",
+    "runner": "native_nox",
+    "fixture": "e2e/tier2/f14_native_codegen/nox_loop_100_print.obs",
+    "expect_exit": 42,
+    "stdout_contains": [
+      "tick"
+    ]
+  },
+  {
+    "id": "T2-F15-01",
+    "tier": 2,
+    "feature": "F15",
+    "min_stage": "M5",
+    "name": "LSP malformed JSON-RPC and unknown method return error without crash",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier2/f15_lsp",
+    "script": "e2e/tier2/f15_lsp/malformed_rpc.json"
+  },
+  {
+    "id": "T2-F15-02",
+    "tier": 2,
+    "feature": "F15",
+    "min_stage": "M5",
+    "name": "LSP hover/definition at out-of-range position returns null cleanly",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier2/f15_lsp",
+    "script": "e2e/tier2/f15_lsp/oob_positions.json"
+  },
+  {
+    "id": "T2-F15-03",
+    "tier": 2,
+    "feature": "F15",
+    "min_stage": "M5",
+    "name": "LSP rapid didChange sequence replaces stale diagnostics",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier2/f15_lsp",
+    "script": "e2e/tier2/f15_lsp/rapid_didchange.json"
+  },
+  {
+    "id": "T2-F15-04",
+    "tier": 2,
+    "feature": "F15",
+    "min_stage": "M5",
+    "name": "LSP Windows file URI and multiple open documents track independently",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier2/f15_lsp",
+    "script": "e2e/tier2/f15_lsp/win_uri_multi_doc.json"
+  },
+  {
+    "id": "T2-F15-05",
+    "tier": 2,
+    "feature": "F15",
+    "min_stage": "M5",
+    "name": "LSP exit notification before shutdown exits cleanly",
+    "runner": "lsp",
+    "copy_dir": "e2e/tier2/f15_lsp",
+    "script": "e2e/tier2/f15_lsp/early_exit.json"
+  },
+  {
+    "id": "T2-F16-01",
+    "tier": 2,
+    "feature": "F16",
+    "min_stage": "M5",
+    "name": "cork fmt preserves //, nested /* */, and /// comments",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "work_in_tmp": true,
+        "fixture": "e2e/tier2/f16_tooling_vscode/comments_fmt.obs",
+        "args": [
+          "fmt",
+          "{FIXTURE}"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "tool": "cork",
+        "cwd": "{TMP}",
+        "args": [
+          "check",
+          "{TMP}/comments_fmt.obs"
+        ],
+        "expect_exit": 0,
+        "file_contains": [
+          {
+            "path": "{TMP}/comments_fmt.obs",
+            "contains": "/// Doc comment preserved"
+          },
+          {
+            "path": "{TMP}/comments_fmt.obs",
+            "contains": "/* outer /* nested */ comment */"
+          },
+          {
+            "path": "{TMP}/comments_fmt.obs",
+            "contains": "// inline comment"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T2-F16-02",
+    "tier": 2,
+    "feature": "F16",
+    "min_stage": "M5",
+    "name": "cork fmt --check on syntax error exits non-zero without overwriting file",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "work_in_tmp": true,
+        "fixture": "e2e/tier2/f16_tooling_vscode/broken_fmt.obs",
+        "args": [
+          "fmt",
+          "--check",
+          "{FIXTURE}"
+        ],
+        "expect_exit_nonzero": true,
+        "file_contains": [
+          {
+            "path": "{TMP}/broken_fmt.obs",
+            "contains": "broken := ;"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T2-F16-03",
+    "tier": 2,
+    "feature": "F16",
+    "min_stage": "M5",
+    "name": "cork lint --json on clean idiomatic code returns ok: true and 0 diagnostics",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "lint",
+      "--json",
+      "e2e/tier2/f16_tooling_vscode/clean_idiomatic.obs"
+    ],
+    "expect_exit": 0,
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "lint",
+      "ok": true,
+      "max_diagnostics": 0
+    }
+  },
+  {
+    "id": "T2-F16-04",
+    "tier": 2,
+    "feature": "F16",
+    "min_stage": "M5",
+    "name": "cork test on directory with 0 test blocks reports cleanly",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "test",
+      "--json",
+      "e2e/tier2/f16_tooling_vscode/no_tests_dir"
+    ],
+    "expect_exit": 0,
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "test",
+      "ok": true
+    }
+  },
+  {
+    "id": "T2-F16-05",
+    "tier": 2,
+    "feature": "F16",
+    "min_stage": "M5",
+    "name": "cork --legacy-syntax works alongside check --json",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "check",
+      "--json",
+      "--legacy-syntax",
+      "e2e/tier2/f16_tooling_vscode/legacy_valid.obs"
+    ],
+    "expect_exit": 0,
+    "json_assert": {
+      "version": "0.0.4",
+      "command": "check",
+      "ok": true
+    }
+  },
+  {
+    "id": "T2-F17-01",
+    "tier": 2,
+    "feature": "F17",
+    "min_stage": "M6",
+    "name": "Importing 6 vault::* modules simultaneously causes zero symbol collisions",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f17_vault_apps/import_six_vault.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F17-02",
+    "tier": 2,
+    "feature": "F17",
+    "min_stage": "M6",
+    "name": "vault/ discovery works from external temp cwd via OBSELETE_VAULT",
+    "runner": "cli",
+    "tool": "cork",
+    "work_in_tmp": true,
+    "fixture": "e2e/tier1/f09_modules/import_vault.obs",
+    "env": {
+      "OBSELETE_VAULT": "{REPO}/vault"
+    },
+    "args": [
+      "{FIXTURE}"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F17-03",
+    "tier": 2,
+    "feature": "F17",
+    "min_stage": "M6",
+    "name": "Legacy examples pass both cork run and cork check --json",
+    "runner": "cli",
+    "commands": [
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "--json",
+          "examples/hello.obs"
+        ],
+        "expect_exit": 0,
+        "json_assert": {
+          "ok": true
+        }
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "--json",
+          "examples/file_copy.obs"
+        ],
+        "expect_exit": 0,
+        "json_assert": {
+          "ok": true
+        }
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "check",
+          "--json",
+          "examples/wasm_math.obs"
+        ],
+        "expect_exit": 0,
+        "json_assert": {
+          "ok": true
+        }
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "examples/file_copy.obs"
+        ],
+        "expect_exit": 0
+      },
+      {
+        "tool": "cork",
+        "args": [
+          "examples/wasm_math.obs"
+        ],
+        "expect_exit": 0,
+        "stdout_contains": [
+          "Int(42)"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "T2-F17-04",
+    "tier": 2,
+    "feature": "F17",
+    "min_stage": "M6",
+    "name": "vault/vector and vault/result edge bounds behave deterministically",
+    "runner": "cli",
+    "tool": "cork",
+    "args": [
+      "e2e/tier2/f17_vault_apps/vault_edge_bounds.obs"
+    ],
+    "expect_exit": 0,
+    "stdout_contains": [
+      "Int(42)"
+    ]
+  },
+  {
+    "id": "T2-F17-05",
+    "tier": 2,
+    "feature": "F17",
+    "min_stage": "M6",
+    "name": "cork test across examples/ exits 0",
+    "runner": "ps_check",
+    "check_type": "examples_test_sweep"
+  },
+  {
+    "id": "T2-F18-01",
+    "tier": 2,
+    "feature": "F18",
+    "min_stage": "M6",
+    "name": "cork.flow execution leaves zero modified tracked repo files",
+    "runner": "ps_check",
+    "check_type": "flow_clean_git"
+  },
+  {
+    "id": "T2-F18-02",
+    "tier": 2,
+    "feature": "F18",
+    "min_stage": "M6",
+    "name": "Every documented CLI subcommand exits 0 on valid input",
+    "runner": "ps_check",
+    "check_type": "cli_docs_commands"
+  },
+  {
+    "id": "T2-F18-03",
+    "tier": 2,
+    "feature": "F18",
+    "min_stage": "M6",
+    "name": "Zero invisible Unicode watermarks in docs and root Markdown files",
+    "runner": "ps_check",
+    "check_type": "docs_no_watermarks"
+  },
+  {
+    "id": "T2-F18-04",
+    "tier": 2,
+    "feature": "F18",
+    "min_stage": "M6",
+    "name": "All relative Markdown links in README, ARCHITECTURE, and SPEC resolve",
+    "runner": "ps_check",
+    "check_type": "docs_links_exist"
+  },
+  {
+    "id": "T2-F18-05",
+    "tier": 2,
+    "feature": "F18",
+    "min_stage": "M6",
+    "name": "stage0/Cargo.toml [dependencies] remains strictly empty",
+    "runner": "ps_check",
+    "check_type": "cargo_zero_deps"
+  }
+]

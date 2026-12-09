@@ -1,0 +1,10 @@
+use vault::math;
+use vault::strand;
+use vault::json;
+
+apex :: () => quant {
+    m := math::abs_val(-42);
+    encoded := json_stringify("ok");
+    guard(str_len(encoded) >= 4 && m == 42, "vault multi-import mismatch");
+    out m;
+}

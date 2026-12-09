@@ -1,0 +1,3 @@
+compute42 :: (base: quant) => quant {
+    out (base * 2) + 2;
+}

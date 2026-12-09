@@ -1,0 +1,14 @@
+collapse :: (q: qubit) => bool {
+    out q_measure(q);
+}
+
+apex :: () => quant {
+    q := q_alloc();
+    res := collapse(q);
+    if res {
+        io_println("collapsed:true");
+    } else {
+        io_println("collapsed:false");
+    }
+    out 42;
+}

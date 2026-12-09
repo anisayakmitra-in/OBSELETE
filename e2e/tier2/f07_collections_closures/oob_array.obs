@@ -1,0 +1,6 @@
+apex :: () => quant {
+    empty := [];
+    guard(vec_len(empty) == 0, "empty array len should be 0");
+    arr := [10, 20];
+    out arr[99];
+}

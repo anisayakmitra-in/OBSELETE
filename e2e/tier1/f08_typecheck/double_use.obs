@@ -1,0 +1,9 @@
+double_use :: (cap: @FsCap) => quant {
+    a := cap >> scrub;
+    b := cap >> scrub;
+    out a + b;
+}
+
+apex :: () => quant {
+    out 0;
+}

@@ -1,0 +1,5 @@
+use vault::math;
+
+apex :: () => quant {
+    out math::vault_probe();
+}

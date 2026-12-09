@@ -1,38 +1,70 @@
-// vault/time.obs - Execution Telemetry & Cycle Accounting
+// vault/time.obs - Execution Telemetry, Epoch Clock & Cycle Accounting
 // Written in pure OBSELETE (.obs)
 
+/// Tracks cycle telemetry start and elapsed deltas.
 form ExecutionProfile {
     start_cycle: quant,
     elapsed_cycles: quant,
 }
 
+impl ExecutionProfile {
+    /// Captures the current VM cycle baseline.
+    begin :: () => ExecutionProfile {
+        out ExecutionProfile { start_cycle: cycles(), elapsed_cycles: 0 };
+    }
+
+    /// Computes elapsed cycles since `begin()`.
+    finish :: (mut self) => quant {
+        now := cycles();
+        self.elapsed_cycles = now - self.start_cycle;
+        out self.elapsed_cycles;
+    }
+}
+
+/// Computes elapsed cycles since `prior_cycles`.
 compute_cycle_delta :: (prior_cycles: quant) => quant {
     current_cycles := cycles();
     delta := current_cycles - prior_cycles;
     out delta;
 }
 
+/// Returns wall-clock Unix epoch milliseconds as `i64`.
+now_epoch_ms :: () => i64 {
+    out time_now_ms();
+}
+
+/// Computes non-negative elapsed milliseconds since `start_ms`.
+elapsed_ms :: (start_ms: i64) => i64 {
+    now := time_now_ms();
+    if now >= start_ms {
+        out now - start_ms;
+    }
+    out 0;
+}
+
+test :: "vault_time_monotonic" {
+    t0 := now_epoch_ms();
+    guard(t0 > 0, "Epoch ms must be positive");
+    prof :~ ExecutionProfile::begin();
+    acc :~ 0;
+    scan i over 0..10 {
+        acc += i;
+    }
+    guard(acc == 45, "Loop accumulator failed");
+    dc := prof.finish();
+    guard(dc >= 0 && elapsed_ms(t0) >= 0, "Elapsed time negative");
+}
+
 apex :: () => quant {
+    t0 := now_epoch_ms();
+    guard(t0 > 0, "Wall clock timestamp must be positive");
+
     initial_cycles := cycles();
     fade();
-
     cost := compute_cycle_delta(initial_cycles);
     guard(cost >= 0, "Non-negative cycle duration required");
 
-    scaled := (cost * 137) / 29 + 17;
-    modulus := scaled % 1024;
-
-    marker := "telemetry_timestamp_epoch";
-    hashed_anchor := achlys(marker);
-    past := wept();
-
-    entropy_metric := nyx();
-    perturbed := chaos(entropy_metric);
-    scrubbed := perturbed >> scrub;
-    guard(scrubbed == 0, "Time state zeroization failure");
-
-    is_vacant := lost(scrubbed);
-    guard(is_vacant == true, "Scrubbed handle must be vacant");
-
-    out modulus + scrubbed;
+    dt := elapsed_ms(t0);
+    guard(dt >= 0 && leaks() == 0, "Elapsed time or leak check failed");
+    out 0;
 }

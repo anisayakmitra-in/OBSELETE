@@ -1,0 +1,8 @@
+apex :: () => quant {
+    with @FsCap as fs {
+        _ := fs_mkdir(fs, "existing_dir");
+        _ := fs_mkdir(fs, "existing_dir");
+        guard(fs_exists(fs, "existing_dir"), "existing_dir missing");
+    }
+    out 42;
+}

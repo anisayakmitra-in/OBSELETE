@@ -1,0 +1,8 @@
+make_err :: () => Result<quant, strand> {
+    out Result::Err("bad");
+}
+
+apex :: () => quant {
+    v := make_err()?;
+    out v;
+}

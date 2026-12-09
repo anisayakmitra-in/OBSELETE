@@ -1,0 +1,12 @@
+double_it :: (x: quant) => quant {
+    y := x + x;
+    out y;
+}
+
+add_offset :: (base: quant, off: quant) => quant {
+    out double_it(base) + off;
+}
+
+apex :: () => quant {
+    out add_offset(20, 2);
+}

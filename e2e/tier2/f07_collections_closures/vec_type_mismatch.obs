@@ -1,0 +1,5 @@
+apex :: () => quant {
+    v : Vec<quant> :~ vec_new();
+    vec_push(v, "wrong_type");
+    out 0;
+}

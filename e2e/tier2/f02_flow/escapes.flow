@@ -1,0 +1,5 @@
+flow escapes_demo {
+    step win_escape {
+        action: "cork shade \"apex :: () => quant { s := \\\"a\\nb\\tc\\\"; guard(s != \\\"\\\" && s == \\\"a\\nb\\tc\\\", \\\"esc\\\"); out 42; }\""
+    }
+}

@@ -1,0 +1,4 @@
+apex :: () => quant {
+    broken := ;
+    out 1;
+}

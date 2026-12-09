@@ -1,0 +1,7 @@
+apex :: () => quant {
+    h := crypto_sha256("");
+    guard(h == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "empty sha256 mismatch");
+    rnd := crypto_random_bytes(0);
+    guard(vec_len(rnd) == 0, "random_bytes(0) non-empty");
+    out 42;
+}

@@ -1,11 +1,24 @@
 // vault/math.obs - Mathematical Primitives & Vector Operations
 // Written in pure OBSELETE (.obs)
+canon MATH_SCALE: quant = 1000;
 
+/// Two-dimensional integer coordinate vector.
 form Vec2 {
     x: quant,
     y: quant,
 }
 
+/// Computes the dot product of `(x1, y1)` and `(x2, y2)`.
+vec2_dot :: (x1: quant, y1: quant, x2: quant, y2: quant) => quant {
+    out (x1 * x2) + (y1 * y2);
+}
+
+/// Computes the squared Euclidean magnitude of `(x, y)`.
+vec2_mag_sq :: (x: quant, y: quant) => quant {
+    out (x * x) + (y * y);
+}
+
+/// Clamps `val` to `[min_val, max_val]`, scales by `factor / 2`, and wraps modulo `MATH_SCALE`.
 clamp_and_scale :: (val: quant, min_val: quant, max_val: quant, factor: quant) => quant {
     result :~ val;
     if result < min_val {
@@ -14,25 +27,72 @@ clamp_and_scale :: (val: quant, min_val: quant, max_val: quant, factor: quant) =
         result = max_val;
     }
     scaled := (result * factor) / 2;
-    out scaled % 1000;
+    out scaled % MATH_SCALE;
 }
 
+/// Computes the squared Euclidean distance between `(x1, y1)` and `(x2, y2)`.
 distance_squared :: (x1: quant, y1: quant, x2: quant, y2: quant) => quant {
     dx := x2 - x1;
     dy := y2 - y1;
     out (dx * dx) + (dy * dy);
 }
 
+/// Returns the absolute value of `n`.
+abs_val :: (n: quant) => quant {
+    if n < 0 {
+        out -n;
+    }
+    out n;
+}
+
+/// Computes the greatest common divisor of `a` and `b` using Euclid's algorithm.
+gcd :: (a: quant, b: quant) => quant {
+    x :~ abs_val(a);
+    y :~ abs_val(b);
+    spin y != 0 {
+        rem := x % y;
+        x = y;
+        y = rem;
+    }
+    out x;
+}
+
+/// Computes `(base ^ exp) mod modulus` via binary exponentiation.
+pow_mod :: (base: quant, exp: quant, modulus: quant) => quant {
+    guard(modulus > 0, "Modulus must be positive");
+    res :~ 1 % modulus;
+    b :~ base % modulus;
+    e :~ exp;
+    spin e > 0 {
+        if (e & 1) == 1 {
+            res = (res * b) % modulus;
+        }
+        b = (b * b) % modulus;
+        e = e / 2;
+    }
+    out res;
+}
+
+test :: "vault_math_ops" {
+    guard(abs_val(-42) == 42, "abs_val failed");
+    guard(gcd(1071, 462) == 21, "gcd failed");
+    guard(pow_mod(2, 10, 1000) == 24, "pow_mod failed");
+    v1 := Vec2 { x: 3, y: 4 };
+    v2 := Vec2 { x: 2, y: 5 };
+    guard(vec2_mag_sq(v1.x, v1.y) == 25, "vec2_mag_sq failed");
+    guard(vec2_dot(v1.x, v1.y, v2.x, v2.y) == 26, "vec2_dot failed");
+    half: dhar := 10.0 + ((20.0 - 10.0) * 0.5);
+    guard(half > 14.9 && half < 15.1, "dhar lerp failed");
+}
+
 apex :: () => quant {
     dist := distance_squared(0, 0, 3, 4);
     guard(dist == 25, "Distance squared math failure");
-
     cs := clamp_and_scale(150, 0, 100, 3);
     guard(cs == 150, "Clamp scale failure");
-
-    entropy_tag := nyx();
-    cycle_cost := cycles();
-    norm := dist + (entropy_tag % 17) + cycle_cost;
-
-    out norm;
+    guard(abs_val(-42) == 42, "Absolute value check failed");
+    guard(gcd(84, 30) == 6, "GCD invariant failed");
+    guard(pow_mod(3, 5, 100) == 43, "Modular exponentiation failed");
+    guard(vec2_mag_sq(3, 4) == 25, "Vec2 magnitude failed");
+    out 0;
 }

@@ -1,0 +1,9 @@
+bad_q :: (q: qubit) => bool {
+    m1 := q_measure(q);
+    m2 := q_measure(q);
+    out m1 && m2;
+}
+
+apex :: () => quant {
+    out 0;
+}

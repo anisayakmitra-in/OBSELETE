@@ -1,0 +1,10 @@
+fn old_dense(n: i32) -> i32 {
+    if n <= 1 {
+        return n;
+    }
+    return (n * 3) + 7;
+}
+
+fn main() -> i32 {
+    return old_dense(10);
+}

@@ -1,0 +1,18 @@
+apex :: () => quant {
+    acc :~ 0;
+    scan outer over 0..5 {
+        if outer == 2 {
+            continue;
+        }
+        j :~ 0;
+        spin j < 10 {
+            j += 1;
+            if j > 3 {
+                break;
+            }
+            acc += 1;
+        }
+    }
+    // 4 outer iterations * 3 inner iterations = 12
+    out acc + 30;
+}

@@ -1,0 +1,8 @@
+/// Consumes an @FsCap token safely.
+consume_fs :: (cap: @FsCap) => quant {
+    out cap >> scrub;
+}
+
+apex :: () => quant {
+    out 0;
+}

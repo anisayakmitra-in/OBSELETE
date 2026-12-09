@@ -1,0 +1,6 @@
+compute::(a:quant,b:quant)=>quant{
+out a+b;
+}
+apex::()=>quant{
+out compute(20,22);
+}

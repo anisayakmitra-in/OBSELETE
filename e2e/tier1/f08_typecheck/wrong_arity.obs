@@ -1,0 +1,7 @@
+add2 :: (a: quant, b: quant) => quant {
+    out a + b;
+}
+
+apex :: () => quant {
+    out add2(1);
+}

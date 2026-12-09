@@ -1,0 +1,10 @@
+canon BASE : quant = 40;
+axiom Score = quant;
+
+bump :: (s: Score) => Score {
+    out s + 2;
+}
+
+apex :: () => quant {
+    out bump(BASE);
+}

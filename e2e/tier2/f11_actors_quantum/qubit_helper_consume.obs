@@ -1,0 +1,13 @@
+consume_q :: (q: qubit) => bool {
+    out q_measure(q);
+}
+
+bad_caller :: (q: qubit) => bool {
+    a := consume_q(q);
+    b := q_measure(q);
+    out a && b;
+}
+
+apex :: () => quant {
+    out 0;
+}

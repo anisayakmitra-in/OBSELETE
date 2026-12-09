@@ -1,0 +1,23 @@
+prism GeneVerdict {
+    Allow(quant),
+    Deny(quant),
+}
+
+classify_payload :: (len: quant) => GeneVerdict {
+    if len > 0 {
+        out GeneVerdict::Allow(200);
+    }
+    out GeneVerdict::Deny(400);
+}
+
+pandora_entry :: (input: strand) => strand {
+    v := classify_payload(str_len(input));
+    out match v {
+        GeneVerdict::Allow(_) => "{\"ok\":true,\"verdict\":\"allow\",\"code\":200}",
+        GeneVerdict::Deny(_) => "{\"ok\":false,\"verdict\":\"deny\",\"code\":400}",
+    };
+}
+
+apex :: () => quant {
+    out 0;
+}

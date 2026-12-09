@@ -1,0 +1,55 @@
+{
+  "timeout_ms": 5000,
+  "steps": [
+    {
+      "action": "request",
+      "id": 1,
+      "method": "initialize",
+      "params": {
+        "processId": null,
+        "rootUri": "{WORKDIR_URI}",
+        "capabilities": {}
+      },
+      "assert": {
+        "has_paths": [
+          "capabilities"
+        ]
+      }
+    },
+    {
+      "action": "notify",
+      "method": "initialized",
+      "params": {}
+    },
+    {
+      "action": "raw",
+      "raw_frame": "Content-Length: 10\r\n\r\n{bad_json!"
+    },
+    {
+      "action": "request",
+      "id": 2,
+      "method": "obselete/nonexistentMethod",
+      "params": {},
+      "assert": {
+        "expect_error": true,
+        "error_codes": [
+          -32601,
+          -32600
+        ]
+      }
+    },
+    {
+      "action": "request",
+      "id": 3,
+      "method": "shutdown",
+      "params": null,
+      "assert": {
+        "result_is_null": true
+      }
+    },
+    {
+      "action": "exit",
+      "expect_exit": 0
+    }
+  ]
+}

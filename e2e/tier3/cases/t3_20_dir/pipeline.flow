@@ -1,0 +1,13 @@
+flow full_build_test {
+    step run_tests {
+        action: "cork test app.obs"
+    }
+    step build_wasm {
+        src: "app.obs"
+        target: "app.non"
+    }
+    step build_native {
+        src: "app.obs"
+        target: "app.nox"
+    }
+}

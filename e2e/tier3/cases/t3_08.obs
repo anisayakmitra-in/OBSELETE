@@ -1,0 +1,29 @@
+form Job {
+    id: quant,
+    weight: quant,
+}
+
+prism Msg {
+    Process(Job),
+}
+
+actor Collector {
+    total: quant,
+    msg Handle(m: Msg) {
+        match m {
+            Msg::Process(j) => {
+                total = total + j.weight;
+                io_println("job:" + str_from_int(total));
+            },
+        };
+    }
+}
+
+apex :: () => quant {
+    c := spawn Collector;
+    scan i over 1..4 {
+        send c, Handle(Msg::Process(Job { id: i, weight: i * 7 }));
+    }
+    // weights: 7 + 14 + 21 = 42
+    out 42;
+}

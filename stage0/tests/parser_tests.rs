@@ -309,3 +309,317 @@ fn test_parse_realistic_obselete_full_program() {
         other => panic!("expected function, found {:?}", other),
     }
 }
+
+#[test]
+fn test_parse_loops_const_type_alias() {
+    let source = r#"
+        canon BASE : quant = 40;
+        axiom Score = quant;
+
+        apex :: () => Score {
+            acc :~ BASE;
+            scan i over 1..6 {
+                if (i % 2) == 0 {
+                    continue;
+                }
+                acc += i;
+            }
+            spin acc < 100 {
+                acc = (acc & 255) | ((1 << 2) ^ 1);
+                break;
+            }
+            out acc;
+        }
+    "#;
+    let tokens = tokenize(source).expect("lexing failed");
+    let program = obselete::parse(&tokens).expect("parsing failed");
+    assert_eq!(program.items.len(), 3);
+    assert!(matches!(program.items[0], obselete::ast::Item::Const(_)));
+    assert!(matches!(
+        program.items[1],
+        obselete::ast::Item::TypeDecl(obselete::ast::TypeDecl::Alias { .. })
+    ));
+    if let obselete::ast::Item::Function(f) = &program.items[2] {
+        assert!(matches!(f.body.stmts[1], obselete::ast::Stmt::For { .. }));
+        assert!(matches!(f.body.stmts[2], obselete::ast::Stmt::While { .. }));
+    } else {
+        panic!("expected function");
+    }
+}
+
+#[test]
+fn test_parse_pipe_call_precedence() {
+    let tokens = tokenize("4 >> step_a(1) >> step_b(2)").expect("lexing failed");
+    let expr = parse_expr(&tokens).expect("parsing failed");
+    match expr.kind {
+        ExprKind::Call { callee, args } => {
+            assert!(matches!(callee.kind, ExprKind::Ident(ref s) if s == "step_b"));
+            assert_eq!(args.len(), 2);
+            assert!(matches!(args[1].kind, ExprKind::Int { ref raw, .. } if raw == "2"));
+            match &args[0].kind {
+                ExprKind::Call {
+                    callee: inner_callee,
+                    args: inner_args,
+                } => {
+                    assert!(matches!(inner_callee.kind, ExprKind::Ident(ref s) if s == "step_a"));
+                    assert_eq!(inner_args.len(), 2);
+                    assert!(matches!(inner_args[0].kind, ExprKind::Int { ref raw, .. } if raw == "4"));
+                    assert!(matches!(inner_args[1].kind, ExprKind::Int { ref raw, .. } if raw == "1"));
+                }
+                other => panic!("expected inner call, found {:?}", other),
+            }
+        }
+        other => panic!("expected outer call, found {:?}", other),
+    }
+}
+
+#[test]
+fn test_parse_form_impl_prism_match_try() {
+    let source = r#"
+        form Point { x: quant, y: quant }
+        prism Shape { Circle(quant), Rect(quant, quant), Unit }
+        impl Point {
+            new :: (x: quant, y: quant) => Point {
+                out Point { x: x, y: y };
+            }
+            bump :: (mut self, dx: quant) => quant {
+                self.x += dx;
+                out self.x;
+            }
+        }
+        apply_op :: (p: mut Point, s: Shape) => Result<quant, strand> {
+            v := parse_pos(p.x)?;
+            out match s {
+                Shape::Circle(r) => {
+                    p.x = r;
+                    Result::Ok(v + r)
+                },
+                _ => Result::Ok(v),
+            };
+        }
+    "#;
+    let tokens = tokenize(source).expect("lexing failed");
+    let program = obselete::parse(&tokens).expect("parsing failed");
+    assert_eq!(program.items.len(), 4);
+    assert!(matches!(program.items[2], obselete::ast::Item::Impl(_)));
+}
+
+#[test]
+fn test_parse_arrays_closures_and_nested_generics() {
+    let source = r#"
+        apply :: (f: fn(quant) => quant, items: Vec<Result<quant, strand>>) => quant {
+            arr :~ [10, 20, 30];
+            empty := [];
+            arr[1] = 32;
+            g := |n: quant| => quant { out n + 1; };
+            h := || => 42;
+            m : Map<strand, Option<Vec<quant>>> :~ map_new();
+            out f(arr[1]) + g(1) + h();
+        }
+    "#;
+    let tokens = tokenize(source).expect("lexing failed");
+    let program = obselete::parse(&tokens).expect("parsing nested generics & closures failed");
+    assert_eq!(program.items.len(), 1);
+    if let obselete::ast::Item::Function(f) = &program.items[0] {
+        assert!(matches!(
+            f.params[0].ty,
+            obselete::ast::Type::Function { .. }
+        ));
+        assert!(matches!(
+            f.params[1].ty,
+            obselete::ast::Type::Generic { ref name, .. } if name == "Vec"
+        ));
+    } else {
+        panic!("expected function");
+    }
+}
+
+#[test]
+fn test_parse_use_qualified_paths_and_json_roundtrip() {
+    let source = r#"
+        /// Module docstring
+        use "./helper.obs";
+        use "./other.obs" as h;
+        use vault::math;
+        use vault::strand as st;
+
+        apex :: () => quant {
+            x := h::compute(1);
+            y := math::abs_val(-2);
+            out x + y;
+        }
+    "#;
+    let tokens = tokenize(source).expect("lexing failed");
+    let program = obselete::parse(&tokens).expect("parsing failed");
+    assert_eq!(program.items.len(), 5);
+    let json = obselete::ast::program_to_json(&program, "test.obs", source);
+    let items = json.get("items").and_then(|v| v.as_array()).expect("items array");
+    assert_eq!(items.len(), 5);
+    assert_eq!(items[0].get("kind").and_then(|v| v.as_str()), Some("use"));
+    assert_eq!(items[2].get("target").and_then(|v| v.as_str()), Some("vault::math"));
+}
+
+#[test]
+fn test_parse_recovering_blocks_paths_local_canon_and_doc_comments() {
+    let source = r#"
+        form Point { x: quant }
+        prism Res { Ok(quant), Err(strand) }
+        impl Point {
+            ping :: (x: quant) => quant {
+                out x;
+            }
+        }
+        make_ok :: (v: quant) => Res {
+            /// comment inside body
+            Point::ping(v);
+            /// doc before local canon
+            canon OFFSET : quant = 42;
+            Res::Ok(v + OFFSET)
+        }
+        trailing_doc :: () => quant {
+            out 0;
+            /// trailing doc before brace
+        }
+    "#;
+    let tokens = tokenize(source).expect("lexing failed");
+    let strict_prog = obselete::parse(&tokens).expect("strict parse failed");
+    let (rec_prog, errs) = obselete::parse_recovering(&tokens);
+    assert!(errs.is_empty(), "expected 0 recovery errors, got {:?}", errs);
+    assert_eq!(rec_prog.items.len(), 5);
+    assert_eq!(rec_prog, strict_prog);
+}
+
+#[test]
+fn test_parse_recovering_missing_rbrace_recovery_and_generic_fn() {
+    let source = r#"
+        first :: () => quant {
+            x := 1;
+        /// doc for second
+        second :: () => quant {
+            out 2;
+        }
+        third :: () => quant {
+            y := 3;
+        id<T> :: (v: T) => T {
+            out v;
+        }
+        fourth :: () => quant {
+            z := 4;
+        canon G : quant = 9;
+        fifth :: () => quant {
+            out G;
+        }
+    "#;
+    let tokens = tokenize(source).expect("lexing failed");
+    let (prog, errs) = obselete::parse_recovering(&tokens);
+    assert_eq!(errs.len(), 3, "expected 3 Expected RBrace errors, got {:?}", errs);
+    for err in &errs {
+        assert!(err.message.contains("Expected RBrace"), "unexpected error: {:?}", err);
+    }
+    assert_eq!(prog.items.len(), 6, "expected 6 items, got {:?}", prog.items);
+    if let obselete::ast::Item::Function(second) = &prog.items[1] {
+        assert_eq!(second.name, "second");
+        assert_eq!(second.doc.as_deref(), Some("doc for second"));
+    } else {
+        panic!("expected second function at index 1");
+    }
+    if let obselete::ast::Item::Function(id_fn) = &prog.items[3] {
+        assert_eq!(id_fn.name, "id");
+        assert_eq!(id_fn.type_params, vec!["T".to_string()]);
+    } else {
+        panic!("expected id function at index 3");
+    }
+    if let obselete::ast::Item::Function(fourth) = &prog.items[4] {
+        assert_eq!(fourth.name, "fourth");
+        assert_eq!(fourth.body.stmts.len(), 2);
+    } else {
+        panic!("expected fourth function at index 4");
+    }
+
+    // Also test synchronize_stmt recovery across broken statements before Point::ping(1); and missing RBrace + id<T>
+    let sync_src = r#"
+        bad_then_path :: () => quant {
+            x := ;
+            Point::ping(1);
+            out 0;
+        }
+        bad_then_missing_rbrace :: () => quant {
+            x := ;
+        id<T> :: (v: T) => T {
+            out v;
+        }
+    "#;
+    let sync_tokens = tokenize(sync_src).expect("lexing failed");
+    let (sync_prog, sync_errs) = obselete::parse_recovering(&sync_tokens);
+    assert_eq!(sync_prog.items.len(), 3);
+    assert!(
+        sync_errs.iter().any(|e| e.message.contains("Expected RBrace")),
+        "expected Expected RBrace error in {:?}",
+        sync_errs
+    );
+    if let obselete::ast::Item::Function(f0) = &sync_prog.items[0] {
+        assert_eq!(f0.body.stmts.len(), 2, "Point::ping(1) and out 0 should be recovered");
+    } else {
+        panic!("expected first function");
+    }
+}
+
+#[test]
+fn test_parse_impl_nested_generic_target() {
+    let source = r#"
+        impl Box<Vec<T>> {
+            len :: (self) => quant { out 0; }
+        }
+        impl<T> Box<Vec<T>> {
+            get :: (self) => quant { out 1; }
+        }
+        impl mod::Box<Option<Vec<quant>>> {
+            ping :: () => quant { out 2; }
+        }
+    "#;
+    let tokens = tokenize(source).expect("lexing failed");
+    let strict_prog = obselete::parse(&tokens).expect("strict parse failed");
+    let (rec_prog, errs) = obselete::parse_recovering(&tokens);
+    assert!(errs.is_empty(), "expected 0 errors, got {:?}", errs);
+    assert_eq!(rec_prog, strict_prog);
+    assert_eq!(rec_prog.items.len(), 3);
+
+    match &rec_prog.items[0] {
+        obselete::ast::Item::Impl(imp0) => {
+            assert_eq!(imp0.target, "Box");
+            assert!(imp0.type_params.is_empty());
+        }
+        other => panic!("expected Impl, got {:?}", other),
+    }
+    match &rec_prog.items[1] {
+        obselete::ast::Item::Impl(imp1) => {
+            assert_eq!(imp1.target, "Box");
+            assert_eq!(imp1.type_params, vec!["T".to_string()]);
+        }
+        other => panic!("expected Impl, got {:?}", other),
+    }
+    match &rec_prog.items[2] {
+        obselete::ast::Item::Impl(imp2) => {
+            assert_eq!(imp2.target, "mod::Box");
+            assert!(imp2.type_params.is_empty());
+        }
+        other => panic!("expected Impl, got {:?}", other),
+    }
+}
+
+#[test]
+fn t5_parser_01_contextual_actor_module_name_in_use_expr_type() {
+    let src = r#"
+        use vault::actor;
+        use vault::actor as act;
+        use "./helper.obs" as h;
+
+        worker :: (x: actor::ActorHandle) => quant {
+            y := act::route_actor_envelope(1, 2, 3);
+            out y + x.actor_id;
+        }
+    "#;
+    let tokens = tokenize(src).expect("lexing failed");
+    let prog = obselete::parse(&tokens).expect("parsing contextual actor module path failed");
+    assert_eq!(prog.items.len(), 4);
+}

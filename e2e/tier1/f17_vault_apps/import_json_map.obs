@@ -1,0 +1,10 @@
+use vault::json;
+use vault::map;
+
+apex :: () => quant {
+    m :~ map_new();
+    map_insert(m, "ans", 42);
+    encoded := json_stringify(m);
+    guard(str_contains(encoded, "42"), "json stringify failed");
+    out 42;
+}

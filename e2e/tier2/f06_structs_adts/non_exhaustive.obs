@@ -1,0 +1,13 @@
+prism Color {
+    Red,
+    Green,
+    Blue,
+}
+
+apex :: () => quant {
+    c := Color::Red;
+    out match c {
+        Color::Red => 1,
+        Color::Green => 2,
+    };
+}

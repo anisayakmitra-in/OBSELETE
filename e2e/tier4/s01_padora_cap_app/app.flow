@@ -1,0 +1,8 @@
+flow padora_cap_app {
+    step check_sources {
+        action: "cork check --json main.obs"
+    }
+    step execute_app {
+        action: "cork main.obs"
+    }
+}

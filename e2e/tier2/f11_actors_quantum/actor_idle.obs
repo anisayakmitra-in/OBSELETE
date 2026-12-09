@@ -1,0 +1,11 @@
+actor Idle {
+    n: quant,
+    msg Ping(v: quant) {
+        n = v;
+    }
+}
+
+apex :: () => quant {
+    _ := spawn Idle;
+    out 42;
+}

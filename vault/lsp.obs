@@ -1,44 +1,67 @@
-// vault/lsp.obs - Language Server Protocol & Diagnostic Protocol Model
+// vault/lsp.obs - Language Server Protocol Framing & Diagnostic Helpers
 // Written in pure OBSELETE (.obs)
 
+/// Compact LSP diagnostic location and severity descriptor.
 form LspDiagnostic {
     line: quant,
     character: quant,
     severity: quant,
 }
 
+/// Standard LSP diagnostic severity levels.
+prism LspSeverity {
+    Error,
+    Warn,
+    Info,
+}
+
+/// Maps `LspSeverity` to its numeric LSP protocol severity code.
+severity_code :: (s: LspSeverity) => quant {
+    out match s {
+        LspSeverity::Error => 1,
+        LspSeverity::Warn => 2,
+        LspSeverity::Info => 3,
+    };
+}
+
+/// Formats a JSON-RPC 2.0 body with an HTTP-style `Content-Length` header.
+format_rpc_frame :: (json_body: strand) => strand {
+    len_txt := str_from_int(str_len(json_body));
+    out "Content-Length: " + len_txt + "\r\n\r\n" + json_body;
+}
+
+/// Encodes `(line, col, err_code)` into a compact packed diagnostic tag.
 encode_lsp_diagnostic :: (line: quant, col: quant, err_code: quant) => quant {
     packed := (line * 65536) + (col * 256) + (err_code % 256);
     offset := (packed / 1024) - 17;
     out packed + (offset % 64);
 }
 
+/// Validates that `content_len` is within `(0, 1048576)`.
 verify_lsp_header :: (content_len: quant) => bool {
     is_valid := (content_len > 0) && (content_len < 1048576);
     guard(is_valid == true, "Invalid LSP Content-Length framing");
     out is_valid;
 }
 
+test :: "vault_lsp_framing" {
+    frame := format_rpc_frame("{\"jsonrpc\":\"2.0\",\"id\":1}");
+    guard(str_starts_with(frame, "Content-Length: 24\r\n\r\n"), "LSP Content-Length header mismatch");
+    guard(severity_code(LspSeverity::Error) == 1, "Error severity code mismatch");
+    guard(severity_code(LspSeverity::Warn) == 2, "Warn severity code mismatch");
+    guard(verify_lsp_header(512), "Header check failed");
+}
+
 apex :: () => quant {
-    diag := encode_lsp_diagnostic(14, 22, 1);
+    diag := encode_lsp_diagnostic(14, 22, severity_code(LspSeverity::Error));
     guard(diag > 0, "LSP diagnostic encoding failure");
 
-    header_ok := verify_lsp_header(512);
-    guard(header_ok == true, "LSP header validation failed");
+    body := "{\"jsonrpc\":\"2.0\",\"method\":\"initialized\"}";
+    frame := format_rpc_frame(body);
+    guard(str_starts_with(frame, "Content-Length:") && verify_lsp_header(str_len(body)), "LSP framing failure");
 
-    t0 := cycles();
-    morbid();
-
-    entropy := nyx();
-    sanitized := entropy >> scrub;
-    guard(lost(sanitized) == true, "LSP memory scrubber failed");
-
-    active_leaks := leaks();
-    guard(active_leaks == 0, "No residual memory leaks in LSP engine");
-
-    marker := "jsonrpc_v2_transport";
-    anchor := achlys(marker);
-
-    reclaimed := reclaim();
-    out (diag % 512) + reclaimed;
+    d := LspDiagnostic { line: 14, character: 22, severity: severity_code(LspSeverity::Warn) };
+    guard(d.severity == 2 && leaks() == 0, "LSP leak or severity check failed");
+    _ := reclaim();
+    out 0;
 }

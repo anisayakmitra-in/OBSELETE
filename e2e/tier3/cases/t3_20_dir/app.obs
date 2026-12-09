@@ -1,0 +1,13 @@
+use vault::math;
+
+compute :: (x: quant) => quant {
+    out math::abs_val(x) + 2;
+}
+
+test :: "vault_compute_42" {
+    guard(compute(-40) == 42, "compute failed");
+}
+
+apex :: () => quant {
+    out compute(-40);
+}

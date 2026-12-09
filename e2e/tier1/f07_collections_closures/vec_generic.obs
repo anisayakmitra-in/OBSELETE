@@ -1,0 +1,9 @@
+apex :: () => quant {
+    v :~ vec_new();
+    vec_push(v, 12);
+    vec_push(v, 30);
+    vec_push(v, 99);
+    _ := vec_pop(v);
+    guard(vec_len(v) == 2, "vec_len mismatch");
+    out vec_get(v, 0) + vec_get(v, 1);
+}

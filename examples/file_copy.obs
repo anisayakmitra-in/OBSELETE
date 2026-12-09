@@ -1,5 +1,4 @@
 // examples/file_copy.obs - Capability-safe file copy proof (@FsCap cannot leak on error paths)
-
 copy_with_cap :: (src: strand, dst: strand, cap: @FsCap, allow_write: bool) => quant {
     src_chan := acheron(src);
     dst_chan := acheron(dst);
@@ -13,6 +12,18 @@ copy_with_cap :: (src: strand, dst: strand, cap: @FsCap, allow_write: bool) => q
         aborted := cap >> scrub;
         out aborted;
     }
+}
+
+test :: "file_copy_cap_branches" {
+    with @FsCap as fs_ok {
+        r1 := copy_with_cap("os://fs/in", "os://fs/out", fs_ok, true);
+        guard(r1 == 1, "allow_write branch failed");
+    }
+    with @FsCap as fs_abort {
+        r2 := copy_with_cap("os://fs/in", "os://fs/out", fs_abort, false);
+        guard(r2 == 0, "abort branch failed");
+    }
+    guard(leaks() == 0, "Capability leak on file_copy test");
 }
 
 apex :: () => quant {

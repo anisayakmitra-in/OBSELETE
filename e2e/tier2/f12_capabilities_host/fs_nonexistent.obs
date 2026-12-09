@@ -1,0 +1,7 @@
+apex :: () => quant {
+    with @FsCap as fs {
+        res := fs_read(fs, "definitely_missing_file_xyz.txt");
+        io_println(res);
+    }
+    out 0;
+}

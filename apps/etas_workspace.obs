@@ -1,0 +1,77 @@
+// apps/etas_workspace.obs - Etas IDE Workspace Analyzer & Checkpoint Runner
+// Integrates vault::lsp, vault::verify, vault::live, and vault::result.
+use vault::lsp;
+use vault::verify;
+use vault::live;
+use vault::result;
+
+/// Workspace file analysis summary.
+form WorkspaceFile {
+    path: strand,
+    line_count: quant,
+    clean: bool,
+}
+
+/// Diagnostic classification for Etas workspace checks.
+prism DiagOutcome {
+    Clean(quant),
+    Flagged(strand),
+}
+
+impl WorkspaceFile {
+    /// Constructs a workspace entry.
+    open :: (path: strand, lines: quant, clean: bool) => WorkspaceFile {
+        out WorkspaceFile { path: path, line_count: lines, clean: clean };
+    }
+
+    /// Evaluates file cleanliness and validates line bounds.
+    inspect :: (self) => DiagOutcome {
+        if !self.clean {
+            out DiagOutcome::Flagged(self.path);
+        }
+        status := verify::prove_slice_bounds(0, self.line_count);
+        out match status {
+            verify::ProofStatus::Proven(off) => DiagOutcome::Clean(off),
+            verify::ProofStatus::Violated(msg) => DiagOutcome::Flagged(msg),
+        };
+    }
+}
+
+/// Runs a checkpointed workspace scan across `files` and returns verified offset sum.
+analyze_workspace :: (files: Vec<WorkspaceFile>) => Result<quant, strand> {
+    total_off :~ 0;
+    checkpoints :~ vec_new();
+    scan i over 0..vec_len(files) {
+        wf := vec_get(files, i);
+        res := match wf.inspect() {
+            DiagOutcome::Clean(off) => Result::Ok(off),
+            DiagOutcome::Flagged(err) => Result::Err(err),
+        }?;
+        total_off += res;
+        vec_push(checkpoints, i + 1);
+    }
+    folded := live::fold_checkpoints(checkpoints);
+    guard(folded > 0, "Checkpoint fold failed");
+    out Result::Ok(total_off);
+}
+
+test :: "etas_workspace_diag" {
+    files :~ [WorkspaceFile::open("vault/math.obs", 100, true), WorkspaceFile::open("vault/lsp.obs", 68, true),];
+    score := result::unwrap_quant_or(analyze_workspace(files), -1);
+    guard(score == 32, "Workspace clean offset sum mismatch");
+
+    bad :~ [WorkspaceFile::open("broken.obs", 10, false)];
+    err_score := result::unwrap_quant_or(analyze_workspace(bad), -99);
+    guard(err_score == -99, "Workspace flagged path failed");
+}
+
+apex :: () => quant {
+    files :~ [WorkspaceFile::open("examples/hello.obs", 6, true), WorkspaceFile::open("examples/wasm_math.obs", 16, true), WorkspaceFile::open("examples/padora_policy.obs", 60, true),];
+    score := result::unwrap_quant_or(analyze_workspace(files), -1);
+    guard(score == 48, "Workspace analysis score mismatch");
+
+    frame := lsp::format_rpc_frame("{\"jsonrpc\":\"2.0\",\"method\":\"workspace/ready\"}");
+    guard(str_starts_with(frame, "Content-Length:") && tears() == 0, "LSP frame or tear check failed");
+    _ := reclaim();
+    out 0;
+}

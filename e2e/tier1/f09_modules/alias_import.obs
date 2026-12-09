@@ -1,0 +1,5 @@
+use "./helper.obs" as h;
+
+apex :: () => quant {
+    out h::compute(21);
+}
